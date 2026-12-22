@@ -1,0 +1,38 @@
+import { useCallback, useEffect, useState } from 'react'
+import { POIN, SKENARIO, type Aksi } from '../data/skenario.ts'
+
+export type Jawaban = Record<string, Aksi>
+const KUNCI = 'suspect:jawaban'
+const AKSI = new Set(['klik', 'balas', 'abaikan', 'verifikasi', 'lapor'])
+
+function baca(): Jawaban {
+  try {
+    const x: unknown = JSON.parse(localStorage.getItem(KUNCI) ?? '{}')
+    if (!x || typeof x !== 'object') return {}
+    const kenal = new Set(SKENARIO.map((s) => s.id))
+    return Object.fromEntries(Object.entries(x).filter(([k, v]) => kenal.has(k) && AKSI.has(v as string)))
+  } catch { return {} }
+}
+
+/** Hanya pilihan permainan yang disimpan. Pesan yang ditempel tidak pernah disimpan. */
+export function useJawaban() {
+  const [jawaban, setJawaban] = useState<Jawaban>(baca)
+  useEffect(() => { try { localStorage.setItem(KUNCI, JSON.stringify(jawaban)) } catch { /* mode privat */ } }, [jawaban])
+  const jawab = useCallback((id: string, a: Aksi) => setJawaban((j) => (j[id] ? j : { ...j, [id]: a })), [])
+  const ulang = useCallback(() => setJawaban({}), [])
+  return { jawaban, jawab, ulang }
+}
+
+export const skorDari = (j: Jawaban) => SKENARIO.reduce((n, s) => n + (j[s.id] ? POIN[s.pilihan[j[s.id]].level] : 0), 0)
+
+export function useRute() {
+  const ambil = () => location.hash.replace(/^#\/?/, '')
+  const [rute, setRute] = useState(ambil)
+  useEffect(() => {
+    const f = () => { setRute(ambil()); window.scrollTo(0, 0) }
+    addEventListener('hashchange', f)
+    return () => removeEventListener('hashchange', f)
+  }, [])
+  return rute
+}
+export const pergi = (r: string) => { location.hash = '#/' + r }

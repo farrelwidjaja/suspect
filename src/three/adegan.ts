@@ -1,0 +1,495 @@
+import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import type { JenisLangkah, Langkah } from '../data/skenario.ts'
+
+export type Simpul = 'ponsel' | 'server' | 'rekening' | 'kontak'
+export interface LabelPos { x: number; y: number; tampak: boolean }
+export interface Bingkai { simpul: Record<Simpul, LabelPos>; muatan: LabelPos }
+
+export const DURASI_LANGKAH = 4.2
+
+const WARNA: Record<JenisLangkah, number> = { data: 0x6cc4ff, uang: 0xff7a68, kendali: 0xffc629, sebar: 0xffa03a }
+const RUTE: Record<JenisLangkah, [Simpul, Simpul]> = {
+  data: ['ponsel', 'server'], uang: ['ponsel', 'rekening'], kendali: ['server', 'ponsel'], sebar: ['ponsel', 'kontak'],
+}
+const TITIK: Record<Simpul, THREE.Vector3> = {
+  ponsel: new THREE.Vector3(-3.1, 1.75, 1.2),
+  server: new THREE.Vector3(0.1, 2.1, -2.1),
+  rekening: new THREE.Vector3(3.2, 1.35, 1.0),
+  kontak: new THREE.Vector3(0.1, 0.75, 3.1),
+}
+const TINGGI_LABEL: Record<Simpul, number> = { ponsel: 1.75, server: 1.65, rekening: 1.15, kontak: 0.75 }
+const JUMLAH = 9
+
+const halus = (t: number) => t * t * (3 - 2 * t)
+const jepit = (t: number) => Math.min(1, Math.max(0, t))
+
+function kanvas(w: number, h: number, gambar: (c: CanvasRenderingContext2D) => void) {
+  const el = document.createElement('canvas')
+  el.width = w; el.height = h
+  gambar(el.getContext('2d')!)
+  const t = new THREE.CanvasTexture(el)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.anisotropy = 4
+  return t
+}
+function kotak(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, isi: string) {
+  c.fillStyle = isi; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill()
+}
+
+/** Diorama kampung malam: ponsel pemain, server penipu, dan rekening penampung. */
+export class Adegan {
+  private renderer: THREE.WebGLRenderer
+  private scene = new THREE.Scene()
+  private kamera = new THREE.PerspectiveCamera(34, 1, 0.1, 80)
+  private buang: { dispose(): void }[] = []
+  private jalur = {} as Record<JenisLangkah, { kurva: THREE.QuadraticBezierCurve3; pipa: THREE.Mesh<THREE.TubeGeometry, THREE.MeshBasicMaterial> }>
+  private muatan = {} as Record<JenisLangkah, THREE.InstancedMesh>
+  private layarAman!: THREE.MeshBasicMaterial
+  private layarBahaya!: THREE.MeshBasicMaterial
+  private lampuServer!: THREE.InstancedMesh
+  private sinarServer!: THREE.PointLight
+  private sinarPonsel!: THREE.PointLight
+  private ponsel = new THREE.Group()
+  private kontak = new THREE.Group()
+  private tumpukan!: THREE.InstancedMesh
+  private cincin!: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>
+  private langkah: Langkah[] = []
+  private waktu = 0
+  private awal = 0
+  private terakhir = 0
+  private bingkai = 0
+  private lebar = 1
+  private tinggi = 1
+  private jarak = 12
+  private fokus = new THREE.Vector3(0, 1.1, 0)
+  private aktif = false
+  private lambat = 0
+  private rasio = 1
+
+  constructor(
+    private wadah: HTMLElement,
+    private tenang: boolean,
+    private saatBingkai: (b: Bingkai) => void,
+    private saatLangkah: (i: number) => void,
+    private ulangTerus = false,
+  ) {
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' })
+    this.rasio = Math.min(window.devicePixelRatio || 1, 2)
+    this.renderer.setPixelRatio(this.rasio)
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping
+    this.renderer.toneMappingExposure = 1.25
+    this.renderer.domElement.setAttribute('aria-hidden', 'true')
+    wadah.appendChild(this.renderer.domElement)
+    this.scene.background = new THREE.Color(0x0a2c21)
+    this.scene.fog = new THREE.Fog(0x0a2c21, 13, 30)
+    this.bangun()
+  }
+
+  private catat<T extends { dispose(): void }>(x: T) { this.buang.push(x); return x }
+  private bahan(warna: number, kasar = 0.7, logam = 0) {
+    return this.catat(new THREE.MeshStandardMaterial({ color: warna, roughness: kasar, metalness: logam }))
+  }
+
+  private bangun() {
+    const s = this.scene
+    s.add(new THREE.HemisphereLight(0xb9e6d2, 0x0b2a20, 1.5))
+    const bulan = new THREE.DirectionalLight(0xe9f6ff, 2.2)
+    bulan.position.set(-5, 9, 7)
+    s.add(bulan)
+
+    const tanah = new THREE.Mesh(this.catat(new THREE.CircleGeometry(34, 48)), this.bahan(0x12442f, 1))
+    tanah.rotation.x = -Math.PI / 2
+    s.add(tanah)
+    this.kampung()
+
+    // Alas bundar di bawah tiap benda
+    const alas = this.catat(new THREE.CylinderGeometry(1.25, 1.35, 0.16, 48))
+    const bibir = this.catat(new THREE.TorusGeometry(1.27, 0.035, 8, 64))
+    const bahanAlas = this.bahan(0x1d6a4b, 0.6)
+    const warnaBibir: [Simpul, number][] = [['ponsel', 0xffffff], ['server', 0xff5a4a], ['rekening', 0xff5a4a]]
+    for (const [n, w] of warnaBibir) {
+      const a = new THREE.Mesh(alas, bahanAlas)
+      a.position.set(TITIK[n].x, 0.08, TITIK[n].z)
+      const b = new THREE.Mesh(bibir, this.catat(new THREE.MeshBasicMaterial({ color: w })))
+      b.rotation.x = Math.PI / 2
+      b.position.set(TITIK[n].x, 0.16, TITIK[n].z)
+      s.add(a, b)
+    }
+
+    this.buatPonsel()
+    this.buatServer()
+    this.buatRekening()
+    this.buatKontak()
+    this.buatJalur()
+  }
+
+  private kampung() {
+    let benih = 7
+    const acak = () => ((benih = (benih * 16807) % 2147483647) / 2147483647)
+    const rumah: { x: number; z: number; w: number; h: number; d: number; r: number }[] = []
+    for (let i = 0; i < 400 && rumah.length < 74; i++) {
+      const x = (acak() - 0.5) * 34, z = -4.8 - acak() * 15
+      const sisi = Math.abs(x) > 6.4 && acak() < 0.45
+      const zz = sisi ? -4 + acak() * 7 : z
+      const w = 0.9 + acak() * 0.6, h = 0.55 + acak() * 0.35, d = 0.9 + acak() * 0.5
+      if (rumah.some((q) => Math.hypot(q.x - x, q.z - zz) < 1.75)) continue
+      rumah.push({ x, z: zz, w, h, d, r: (acak() - 0.5) * 0.5 })
+    }
+    const badan = new THREE.InstancedMesh(this.catat(new THREE.BoxGeometry(1, 1, 1)), this.bahan(0x7fa692, 0.95), rumah.length)
+    const atapGeo = this.catat(new THREE.CylinderGeometry(0.001, 0.78, 1, 4))
+    atapGeo.rotateY(Math.PI / 4)
+    const atap = new THREE.InstancedMesh(atapGeo, this.bahan(0x8b4a35, 0.9), rumah.length)
+    const jendela = new THREE.InstancedMesh(this.catat(new THREE.PlaneGeometry(0.17, 0.2)), this.catat(new THREE.MeshBasicMaterial({ color: 0xffd36b })), rumah.length * 2)
+    const o = new THREE.Object3D()
+    const c = new THREE.Color()
+    rumah.forEach((q, i) => {
+      o.position.set(q.x, q.h / 2, q.z); o.rotation.set(0, q.r, 0); o.scale.set(q.w, q.h, q.d); o.updateMatrix()
+      badan.setMatrixAt(i, o.matrix)
+      badan.setColorAt(i, c.setHSL(0.4 + acak() * 0.08, 0.2, 0.42 + acak() * 0.25))
+      o.position.y = q.h + 0.21; o.scale.set(q.w * 1.12, 0.42, q.d * 1.12); o.updateMatrix()
+      atap.setMatrixAt(i, o.matrix)
+      atap.setColorAt(i, c.setHSL(0.035 + acak() * 0.02, 0.4, 0.55 + acak() * 0.25))
+      for (const k of [0, 1]) {
+        const dx = (k - 0.5) * q.w * 0.5
+        o.position.set(q.x + dx * Math.cos(q.r) + (q.d / 2 + 0.006) * Math.sin(q.r), q.h * 0.52, q.z - dx * Math.sin(q.r) + (q.d / 2 + 0.006) * Math.cos(q.r))
+        o.scale.setScalar(1); o.updateMatrix()
+        jendela.setMatrixAt(i * 2 + k, o.matrix)
+        jendela.setColorAt(i * 2 + k, c.set(acak() < 0.72 ? 0xffd36b : 0x20463a))
+      }
+    })
+    this.scene.add(badan, atap, jendela)
+    this.buang.push(badan, atap, jendela)
+  }
+
+  private buatPonsel() {
+    const badan = new THREE.Mesh(this.catat(new RoundedBoxGeometry(1.5, 2.75, 0.2, 5, 0.1)), this.bahan(0x15201b, 0.35, 0.3))
+    const muka = this.catat(new THREE.PlaneGeometry(1.34, 2.55))
+    const aman = this.catat(kanvas(268, 510, (c) => {
+      kotak(c, 0, 0, 268, 510, 0, '#e5efe9')
+      kotak(c, 0, 0, 268, 74, 0, '#0b5d3f')
+      kotak(c, 18, 18, 38, 38, 19, '#ffffff')
+      kotak(c, 70, 28, 120, 16, 8, '#ffffff')
+      kotak(c, 16, 100, 200, 84, 14, '#ffffff')
+      kotak(c, 32, 120, 160, 12, 6, '#8fa79b'); kotak(c, 32, 146, 110, 12, 6, '#8fa79b')
+      kotak(c, 16, 202, 214, 118, 14, '#ffffff')
+      kotak(c, 32, 222, 180, 12, 6, '#8fa79b'); kotak(c, 32, 248, 140, 12, 6, '#8fa79b')
+      kotak(c, 32, 276, 150, 26, 8, '#1557a8')
+      kotak(c, 100, 340, 152, 56, 14, '#bfe6cf'); kotak(c, 116, 362, 110, 12, 6, '#4b7a62')
+      kotak(c, 16, 446, 236, 44, 22, '#ffffff')
+    }))
+    const bahaya = this.catat(kanvas(268, 510, (c) => {
+      kotak(c, 0, 0, 268, 510, 0, '#8e1411')
+      for (let y = -40; y < 560; y += 46) { c.fillStyle = 'rgba(255,255,255,.07)'; c.beginPath(); c.moveTo(0, y); c.lineTo(268, y - 60); c.lineTo(268, y - 38); c.lineTo(0, y + 22); c.fill() }
+      c.fillStyle = '#ffc629'; c.beginPath(); c.moveTo(134, 128); c.lineTo(226, 290); c.lineTo(42, 290); c.closePath(); c.fill()
+      c.lineJoin = 'round'; c.lineWidth = 16; c.strokeStyle = '#ffc629'; c.stroke()
+      kotak(c, 125, 176, 18, 62, 9, '#8e1411'); c.beginPath(); c.arc(134, 262, 11, 0, 7); c.fill()
+      kotak(c, 44, 348, 180, 16, 8, '#ffffff'); kotak(c, 74, 380, 120, 16, 8, '#ffffff')
+    }))
+    this.layarAman = this.catat(new THREE.MeshBasicMaterial({ map: aman, toneMapped: false }))
+    this.layarBahaya = this.catat(new THREE.MeshBasicMaterial({ map: bahaya, toneMapped: false, transparent: true, opacity: 0 }))
+    const a = new THREE.Mesh(muka, this.layarAman); a.position.z = 0.102
+    const b = new THREE.Mesh(muka, this.layarBahaya); b.position.z = 0.106
+    this.ponsel.add(badan, a, b)
+    this.ponsel.position.copy(TITIK.ponsel)
+    this.ponsel.rotation.set(-0.08, 0.34, 0)
+    this.sinarPonsel = new THREE.PointLight(0xffffff, 5, 6)
+    this.sinarPonsel.position.set(TITIK.ponsel.x + 0.5, 1.8, TITIK.ponsel.z + 1.6)
+    this.scene.add(this.ponsel, this.sinarPonsel)
+  }
+
+  private buatServer() {
+    const g = new THREE.Group()
+    const rak = new THREE.Mesh(this.catat(new RoundedBoxGeometry(1.7, 3, 1.1, 4, 0.07)), this.bahan(0x25302c, 0.45, 0.4))
+    rak.position.y = 1.66
+    g.add(rak)
+    const unit = this.catat(new RoundedBoxGeometry(1.46, 0.34, 0.1, 2, 0.03))
+    const bahanUnit = this.bahan(0x3d4b45, 0.5, 0.4)
+    const garis = this.catat(new THREE.BoxGeometry(0.62, 0.035, 0.02))
+    const bahanGaris = this.bahan(0x1a2320, 0.8)
+    const led = this.catat(new THREE.SphereGeometry(0.042, 10, 8))
+    this.lampuServer = new THREE.InstancedMesh(led, this.catat(new THREE.MeshBasicMaterial({ toneMapped: false })), 18)
+    const o = new THREE.Object3D()
+    for (let i = 0; i < 6; i++) {
+      const y = 0.52 + i * 0.45
+      const u = new THREE.Mesh(unit, bahanUnit); u.position.set(0, y, 0.55); g.add(u)
+      for (const k of [-0.06, 0.06]) { const l = new THREE.Mesh(garis, bahanGaris); l.position.set(-0.28, y + k, 0.605); g.add(l) }
+      for (let k = 0; k < 3; k++) {
+        o.position.set(0.28 + k * 0.14, y, 0.61); o.updateMatrix()
+        this.lampuServer.setMatrixAt(i * 3 + k, o.matrix)
+        this.lampuServer.setColorAt(i * 3 + k, new THREE.Color(0xff4a3a))
+      }
+    }
+    g.add(this.lampuServer)
+    this.buang.push(this.lampuServer)
+    g.position.set(TITIK.server.x, 0, TITIK.server.z)
+    this.sinarServer = new THREE.PointLight(0xff3b2a, 10, 7)
+    this.sinarServer.position.set(TITIK.server.x, 2, TITIK.server.z + 1.9)
+    this.scene.add(g, this.sinarServer)
+  }
+
+  private buatRekening() {
+    const g = new THREE.Group()
+    const brankas = new THREE.Mesh(this.catat(new RoundedBoxGeometry(1.6, 1.5, 1.15, 4, 0.08)), this.bahan(0x56645e, 0.4, 0.55))
+    brankas.position.set(0, 0.92, -0.25)
+    const pintu = new THREE.Mesh(this.catat(new RoundedBoxGeometry(1.3, 1.2, 0.08, 3, 0.04)), this.bahan(0x74847d, 0.35, 0.55))
+    pintu.position.set(0, 0.92, 0.34)
+    const roda = new THREE.Mesh(this.catat(new THREE.TorusGeometry(0.2, 0.035, 10, 32)), this.bahan(0xffc629, 0.35, 0.4))
+    roda.position.set(0.12, 0.95, 0.42)
+    const poros = new THREE.Mesh(this.catat(new THREE.CylinderGeometry(0.07, 0.07, 0.1, 20)), roda.material)
+    poros.rotation.x = Math.PI / 2; poros.position.copy(roda.position)
+    g.add(brankas, pintu, roda, poros)
+    const nota = this.texUang()
+    this.tumpukan = new THREE.InstancedMesh(this.catat(new THREE.BoxGeometry(0.5, 0.05, 0.25)), this.catat(new THREE.MeshStandardMaterial({ map: nota, roughness: 0.8 })), 30)
+    const o = new THREE.Object3D()
+    for (let i = 0; i < 30; i++) {
+      const tumpuk = i % 3
+      o.position.set(-0.52 + tumpuk * 0.54, 0.2 + Math.floor(i / 3) * 0.052, 0.82 + (tumpuk === 1 ? 0.1 : 0))
+      o.rotation.y = ((i * 37) % 10 - 5) * 0.025
+      o.updateMatrix()
+      this.tumpukan.setMatrixAt(i, o.matrix)
+    }
+    this.tumpukan.count = 3
+    this.buang.push(this.tumpukan)
+    g.add(this.tumpukan)
+    g.position.set(TITIK.rekening.x, 0, TITIK.rekening.z)
+    g.rotation.y = -0.3
+    this.scene.add(g)
+  }
+
+  private uang?: THREE.CanvasTexture
+  private texUang() {
+    return (this.uang ??= this.catat(kanvas(160, 80, (c) => {
+      kotak(c, 0, 0, 160, 80, 0, '#e4574f')
+      c.strokeStyle = '#ffd9d2'; c.lineWidth = 4; c.strokeRect(6, 6, 148, 68)
+      c.fillStyle = '#ffd9d2'; c.beginPath(); c.arc(80, 40, 22, 0, 7); c.fill()
+      c.fillStyle = '#a82a23'; c.font = '700 24px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('Rp', 80, 42)
+    })))
+  }
+
+  private buatKontak() {
+    const geo = this.catat(new RoundedBoxGeometry(0.46, 0.82, 0.08, 3, 0.04))
+    const muka = this.catat(new THREE.PlaneGeometry(0.4, 0.74))
+    const bahan = this.bahan(0x15201b, 0.4, 0.3)
+    const layar = this.catat(new THREE.MeshBasicMaterial({ color: 0xd9e9e0, toneMapped: false }))
+    for (let i = 0; i < 4; i++) {
+      const p = new THREE.Group()
+      const l = new THREE.Mesh(muka, layar); l.position.z = 0.042
+      p.add(new THREE.Mesh(geo, bahan), l)
+      p.position.set((i - 1.5) * 0.66, 0.44, Math.abs(i - 1.5) * -0.16)
+      p.rotation.set(-0.25, (1.5 - i) * 0.12, 0)
+      this.kontak.add(p)
+    }
+    this.kontak.position.set(TITIK.kontak.x, 0, TITIK.kontak.z)
+    this.kontak.visible = false
+    this.scene.add(this.kontak)
+  }
+
+  private buatJalur() {
+    const strip = this.catat(kanvas(64, 8, (c) => {
+      c.clearRect(0, 0, 64, 8); c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(0, 0, 64, 8)
+      const g = c.createLinearGradient(0, 0, 40, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,1)')
+      c.fillStyle = g; c.fillRect(0, 0, 40, 8)
+    }))
+    const dokumen = this.catat(kanvas(128, 160, (c) => {
+      kotak(c, 0, 0, 128, 160, 0, '#e8f6ff'); kotak(c, 0, 0, 128, 34, 0, '#2c86c9')
+      for (let i = 0; i < 4; i++) kotak(c, 16, 54 + i * 24, i % 2 ? 66 : 96, 11, 5, '#7bb4da')
+    }))
+    const kotakData = this.catat(new RoundedBoxGeometry(0.34, 0.43, 0.05, 2, 0.02))
+    const lembar = this.catat(new THREE.BoxGeometry(0.56, 0.28, 0.02))
+    const bola = this.catat(new THREE.OctahedronGeometry(0.15))
+    const amplop = this.catat(new RoundedBoxGeometry(0.4, 0.27, 0.06, 2, 0.02))
+    const bahan: Record<JenisLangkah, THREE.Material> = {
+      data: new THREE.MeshBasicMaterial({ map: dokumen, toneMapped: false }),
+      uang: new THREE.MeshBasicMaterial({ map: this.texUang(), toneMapped: false }),
+      kendali: new THREE.MeshBasicMaterial({ color: WARNA.kendali, toneMapped: false }),
+      sebar: new THREE.MeshBasicMaterial({ color: WARNA.sebar, toneMapped: false }),
+    }
+    const bentuk: Record<JenisLangkah, THREE.BufferGeometry> = { data: kotakData, uang: lembar, kendali: bola, sebar: amplop }
+    for (const j of Object.keys(RUTE) as JenisLangkah[]) {
+      const [a, b] = RUTE[j].map((n) => TITIK[n])
+      const tengah = a.clone().lerp(b, 0.5)
+      tengah.y += j === 'uang' ? 3 : j === 'sebar' ? 1.5 : 2.1
+      if (j === 'uang') tengah.z += 1.2
+      if (j === 'data') tengah.x -= 0.5
+      if (j === 'kendali') { tengah.x -= 1.1; tengah.z += 0.8 }
+      const kurva = new THREE.QuadraticBezierCurve3(a, tengah, b)
+      const peta = this.catat(strip.clone())
+      peta.wrapS = THREE.RepeatWrapping
+      peta.repeat.set(7, 1)
+      const pipa = new THREE.Mesh(
+        this.catat(new THREE.TubeGeometry(kurva, 48, 0.06, 8)),
+        this.catat(new THREE.MeshBasicMaterial({ color: WARNA[j], map: peta, transparent: true, opacity: 0, toneMapped: false, depthWrite: false })),
+      )
+      this.jalur[j] = { kurva, pipa }
+      const m = new THREE.InstancedMesh(bentuk[j], this.catat(bahan[j]), JUMLAH)
+      m.frustumCulled = false; m.visible = false
+      this.muatan[j] = m
+      this.buang.push(m)
+      this.scene.add(pipa, m)
+    }
+    this.cincin = new THREE.Mesh(this.catat(new THREE.RingGeometry(0.86, 1, 48)), this.catat(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, toneMapped: false, depthWrite: false })))
+    this.cincin.rotation.x = -Math.PI / 2
+    this.scene.add(this.cincin)
+  }
+
+  ukur() {
+    this.lebar = Math.max(1, this.wadah.clientWidth)
+    this.tinggi = Math.max(1, this.wadah.clientHeight)
+    this.renderer.setSize(this.lebar, this.tinggi, false)
+    const aspek = this.lebar / this.tinggi
+    this.kamera.aspect = aspek
+    const setengah = Math.tan(THREE.MathUtils.degToRad(this.kamera.fov / 2))
+    // Muat 9,4 satuan mendatar dan 6,2 satuan tegak di titik fokus.
+    this.jarak = Math.max(4.7 / (setengah * aspek) + 1.4, 3.1 / setengah + 1.2)
+    const kabut = this.scene.fog as THREE.Fog
+    kabut.near = this.jarak + 3; kabut.far = this.jarak + 19
+    this.kamera.updateProjectionMatrix()
+    if (!this.aktif) this.gambar(0)
+  }
+
+  mainkan(langkah: Langkah[]) {
+    this.langkah = langkah
+    this.waktu = 0
+    this.awal = this.tenang ? 0 : 0.7
+    this.bingkaiLangkah = -1
+    this.kontak.visible = langkah.some((l) => l.jenis === 'sebar')
+    this.mulai()
+  }
+  /** Lompat ke satu langkah saat pemain mengetuk daftar penjelasan. */
+  lompat(i: number) { this.waktu = this.awal + i * DURASI_LANGKAH + 0.01; this.mulai() }
+
+  mulai() {
+    if (this.aktif) return
+    this.aktif = true
+    this.terakhir = performance.now()
+    this.bingkai = requestAnimationFrame(this.putar)
+  }
+  jeda() { this.aktif = false; cancelAnimationFrame(this.bingkai) }
+
+  private putar = (kini: number) => {
+    if (!this.aktif) return
+    const nyata = (kini - this.terakhir) / 1000
+    this.terakhir = kini
+    // Perangkat lemah: turunkan resolusi sekali daripada membiarkan gerak tersendat.
+    if (nyata > 0.045 && nyata < 0.5) this.lambat++
+    else this.lambat = Math.max(0, this.lambat - 1)
+    if (this.lambat > 24 && this.rasio > 1) { this.rasio = 1; this.renderer.setPixelRatio(1); this.ukur(); this.lambat = 0 }
+    this.gambar(Math.min(nyata, 0.1))
+    this.bingkai = requestAnimationFrame(this.putar)
+  }
+
+  private bingkaiLangkah = -1
+  private obj = new THREE.Object3D()
+  private v = new THREE.Vector3()
+
+  private gambar(dt: number) {
+    this.waktu += dt
+    const total = this.langkah.length * DURASI_LANGKAH
+    let t = this.waktu - this.awal
+    if (this.ulangTerus && t > total + 1.2) { this.waktu = 0; this.bingkaiLangkah = -1; t = -this.awal }
+    const i = this.langkah.length ? Math.min(this.langkah.length - 1, Math.max(0, Math.floor(t / DURASI_LANGKAH))) : -1
+    const l = t >= 0 && i >= 0 ? this.langkah[i] : undefined
+    const p = l ? jepit((t - i * DURASI_LANGKAH) / DURASI_LANGKAH) : 0
+    if (l && i !== this.bingkaiLangkah) { this.bingkaiLangkah = i; this.saatLangkah(i) }
+
+    const jam = this.waktu
+    const g = this.tenang ? 0 : 1
+
+    // Jalur dan muatan
+    for (const j of Object.keys(RUTE) as JenisLangkah[]) {
+      const { kurva, pipa } = this.jalur[j]
+      const nyala = l?.jenis === j
+      const pernah = this.langkah.slice(0, Math.max(0, i)).some((q) => q.jenis === j) && t >= 0
+      const target = nyala ? 1 : pernah ? 0.3 : 0
+      pipa.material.opacity += (target - pipa.material.opacity) * (dt ? Math.min(1, dt * 6) : 1)
+      pipa.visible = pipa.material.opacity > 0.01
+      pipa.material.map!.offset.x = -jam * 0.9 * g
+      const m = this.muatan[j]
+      m.visible = nyala
+      if (!nyala) continue
+      for (let k = 0; k < JUMLAH; k++) {
+        const maju = this.tenang ? (k + 0.5) / JUMLAH : p * 2.1 - k * 0.12
+        const u = jepit(maju)
+        const tampak = maju > 0 && maju < 1
+        kurva.getPoint(halus(u) * 0.35 + u * 0.65, this.obj.position)
+        const goyang = Math.sin(jam * 3 + k * 1.9) * g
+        this.obj.position.x += goyang * 0.07 + ((k % 3) - 1) * 0.14
+        this.obj.position.y += Math.cos(jam * 2.6 + k * 2.3) * 0.07 * g + ((k % 2) - 0.5) * 0.16
+        if (j === 'uang') this.obj.rotation.set(0.35 + goyang * 0.5, 0.2 + goyang * 0.4, goyang * 0.4 + (k - 4) * 0.06)
+        else if (j === 'kendali') this.obj.rotation.set(jam * 2 * g, jam * 2.4 * g + k, 0)
+        else this.obj.rotation.set(-0.1, 0.25 + goyang * 0.35, goyang * 0.12)
+        this.obj.scale.setScalar(tampak ? 1.55 * Math.min(1, u * 9, (1 - u) * 9 + 0.05) : 0.0001)
+        this.obj.updateMatrix()
+        m.setMatrixAt(k, this.obj.matrix)
+      }
+      m.instanceMatrix.needsUpdate = true
+    }
+
+    // Cincin di titik tiba
+    if (l) {
+      const tujuan = RUTE[l.jenis][1]
+      const q = this.tenang ? 0.5 : (jam * 0.9) % 1
+      this.cincin.visible = true
+      this.cincin.position.set(TITIK[tujuan].x, 0.19, TITIK[tujuan].z)
+      this.cincin.scale.setScalar(1.25 + q * 0.9)
+      this.cincin.material.color.set(WARNA[l.jenis])
+      this.cincin.material.opacity = (1 - q) * jepit((p - 0.3) * 5) * 0.9
+    } else this.cincin.visible = false
+
+    // Ponsel berubah merah begitu dikendalikan, dan tetap merah sesudahnya
+    const kuasa = this.langkah.findIndex((q) => q.jenis === 'kendali')
+    const merah = kuasa >= 0 && t >= 0 && (i > kuasa || (i === kuasa && p > 0.45)) ? 1 : 0
+    this.layarBahaya.opacity += (merah - this.layarBahaya.opacity) * (dt ? Math.min(1, dt * 5) : 1)
+    this.sinarPonsel.color.setRGB(1, 1 - 0.75 * this.layarBahaya.opacity, 1 - 0.8 * this.layarBahaya.opacity)
+    const getar = l && RUTE[l.jenis][0] === 'ponsel' && p < 0.3 ? Math.sin(jam * 46) * 0.018 * g : 0
+    this.ponsel.position.set(TITIK.ponsel.x + getar, TITIK.ponsel.y + Math.sin(jam * 1.4) * 0.05 * g, TITIK.ponsel.z)
+    this.ponsel.rotation.y = 0.34 + Math.sin(jam * 0.8) * 0.05 * g
+
+    // Tumpukan uang bertambah setiap ada uang yang tiba
+    let uang = 0
+    this.langkah.forEach((q, n) => { if (q.jenis === 'uang' && t >= 0) uang += n < i ? 1 : n === i ? jepit((p - 0.42) * 2.2) : 0 })
+    this.tumpukan.count = Math.min(30, 3 + Math.round(uang * 12))
+
+    // Lampu server berkedip, lebih sibuk saat data masuk
+    const sibuk = l && (l.jenis === 'data' || l.jenis === 'kendali')
+    const c = new THREE.Color()
+    for (let k = 0; k < 18; k++) {
+      const hidup = this.tenang || Math.sin(jam * (sibuk ? 11 : 3.2) + k * 2.4) > -0.15
+      this.lampuServer.setColorAt(k, c.set(hidup ? (k % 3 === 2 ? 0xffc629 : 0xff4a3a) : 0x3a1512))
+    }
+    this.lampuServer.instanceColor!.needsUpdate = true
+    this.sinarServer.intensity = (sibuk ? 22 : 11) + Math.sin(jam * 5) * 2 * g
+
+    // Kamera: mendekat di awal, lalu mengayun pelan ke arah kejadian
+    const masuk = this.tenang ? 1 : halus(jepit(jam / 1.6))
+    const arah = l ? this.v.copy(TITIK[RUTE[l.jenis][0]]).lerp(TITIK[RUTE[l.jenis][1]], 0.6) : this.v.set(0, 1.1, 0)
+    this.fokus.lerp(this.v2.set(arah.x * 0.1, 1.45, 0.2 + arah.z * 0.05), dt ? Math.min(1, dt * 1.6) : 1)
+    const putar = Math.sin(jam * 0.22) * 0.1 * g
+    const j = this.jarak * (1.18 - 0.18 * masuk)
+    const naik = 0.4
+    this.kamera.position.set(this.fokus.x + Math.sin(putar) * j * Math.cos(naik), this.fokus.y + Math.sin(naik) * j, this.fokus.z + Math.cos(putar) * j * Math.cos(naik))
+    this.kamera.lookAt(this.fokus)
+    this.renderer.render(this.scene, this.kamera)
+
+    const layar = (q: THREE.Vector3, tampak: boolean): LabelPos => {
+      const n = q.project(this.kamera)
+      return { x: (n.x * 0.5 + 0.5) * this.lebar, y: (-n.y * 0.5 + 0.5) * this.tinggi, tampak }
+    }
+    const simpul = {} as Record<Simpul, LabelPos>
+    for (const n of Object.keys(TITIK) as Simpul[])
+      simpul[n] = layar(this.v3.copy(TITIK[n]).add(this.v2.set(0, TINGGI_LABEL[n], 0)), n !== 'kontak' || this.kontak.visible)
+    const ikut = l ? this.jalur[l.jenis].kurva.getPoint(this.tenang ? 0.5 : 0.42 + 0.16 * halus(jepit(p * 1.5)), this.v3) : this.v3.set(0, 0, 0)
+    this.saatBingkai({ simpul, muatan: layar(ikut, !!l && (this.tenang || (p > 0.04 && p < 0.97))) })
+  }
+  private v2 = new THREE.Vector3()
+  private v3 = new THREE.Vector3()
+
+  tutup() {
+    this.jeda()
+    for (const b of this.buang) b.dispose()
+    this.renderer.dispose()
+    this.renderer.forceContextLoss()
+    this.renderer.domElement.remove()
+  }
+}
