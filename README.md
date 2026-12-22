@@ -23,20 +23,18 @@ SUSPECT puts them in front of the message, lets them choose, and shows the conse
 ## Architecture
 
 ```mermaid
-flowchart LR
-  M["Message<br/>pasted by the user"] --> R["19 red-flag rules"]
-  M --> A["AI model, 33 KB<br/>learned word weights"]
-  R --> S["Risk score 0 to 100"]
-  A --> S
-  S --> E["Explanation<br/>red flags and the words<br/>that shaped the result"]
-  subgraph D["Everything runs in the browser, on the user's device"]
-    M
-    R
-    A
-    S
-    E
+flowchart TB
+  subgraph D["On the user's device: no server, no data sent"]
+    direction LR
+    M["1. Message<br/>pasted by the user"] --> R["2. Red-flag rules<br/>19 clear signs"]
+    M --> A["2. AI model, 33 KB<br/>learned word weights"]
+    R --> S["3. Risk score<br/>0 to 100"]
+    A --> S
+    S --> E["4. Explanation<br/>red flags and words"]
   end
-  D -. "no server, no data sent" .-x N["Internet"]
+  classDef langkah fill:#ffffff,stroke:#0b5d3f,stroke-width:2px,color:#10261d
+  class M,R,A,S,E langkah
+  style D fill:#e3f0e9,stroke:#0b5d3f,color:#10261d
 ```
 
 ## How to play
