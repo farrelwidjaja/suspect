@@ -1,5 +1,11 @@
+import { useEffect, useState } from 'react'
 import { GABUNGAN as G, LISENSI, REPO, SUMBER, UJI } from '../data/ai.ts'
+import { CONTOH } from '../data/contoh.ts'
+import { PANGKAT } from '../data/skenario.ts'
 import { useBahasa } from '../lib/bahasa.ts'
+import { muatModel, type AndilKata } from '../lib/model.ts'
+import { BobotKata } from './BobotKata.tsx'
+import { Dampak } from './Dampak.tsx'
 
 /** Satu titik mewakili satu pesan uji, supaya angkanya bisa dihitung sendiri oleh pembaca. */
 function Titik({ isi, dari, kelas, arti }: { isi: number; dari: number; kelas: string; arti: [string, string] }) {
@@ -14,6 +20,8 @@ function Titik({ isi, dari, kelas, arti }: { isi: number; dari: number; kelas: s
 export function TentangAi() {
   const { b, T } = useBahasa()
   const t = T.tentang
+  const [kata, setKata] = useState<AndilKata[]>()
+  useEffect(() => { muatModel().then((m) => setKata(m.nilai(CONTOH[1].teks).kata), () => {}) }, [])
   const persen = (n: number) => (Math.round(n * 1000) / 10).toFixed(n * 100 % 1 && n < 0.1 ? 1 : 0).replace('.', b === 'en' ? '.' : ',') + '%'
   const ribu = (n: number) => n.toLocaleString(b === 'en' ? 'en-US' : 'id-ID')
   const { nyata, tulisan_sendiri: sendiri } = UJI.data_latih
@@ -23,6 +31,7 @@ export function TentangAi() {
 
       <section><h2>{t.cara}</h2>
         <ol className="cara-kerja">{t.langkah.map((x, i) => <li key={x.judul}><span className="no" aria-hidden="true">{i + 1}</span>{' '}<div><strong>{x.judul}</strong>{' '}<p>{x.isi}</p></div></li>)}</ol>
+        {kata && <div className="kartu contoh-bobot"><h3>{t.bobotJudul}</h3><p>{t.bobotIsi}</p><blockquote lang="id">{CONTOH[1].teks}</blockquote><BobotKata kata={kata} angka /></div>}
       </section>
 
       <section><h2>{t.ukur}</h2><p>{t.ukurIsi}</p>
@@ -41,8 +50,13 @@ export function TentangAi() {
       </section>
 
       <section><h2>{t.lemah}</h2><ul className="butir">{t.daftarLemah.map((x) => <li key={x}>{x}</li>)}</ul></section>
+      <section><h2>{t.batas}</h2><p>{t.batasIsi}</p>
+        <ul className="batas-tingkat">{PANGKAT.map((p) => <li key={p.id}><strong>{T.pangkat[p.id].nama}</strong>{' '}<span>{t.batasMulai(p.mulai)}</span>{' '}<p>{t.batasAlasan(p.maksTertipu)}</p></li>)}</ul>
+        <p>{t.batasCatatan}</p></section>
       <section><h2>{t.privasi}</h2><ul className="butir">{t.daftarPrivasi.map((x) => <li key={x}>{x}</li>)}</ul><p className="info">{t.buktikan}</p>
         <a className="tombol utama" href="#/periksa">{t.coba}</a></section>
+
+      <section className="tentang-dampak"><Dampak judul={t.dampak} /></section>
 
       <section><h2>{t.data}</h2><p>{t.dataIsi(ribu(nyata + sendiri), ribu(nyata), ribu(sendiri))}</p>
         <ul className="sumber">{SUMBER.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer" lang="en">{s.rujukan}</a>{` ${LISENSI.nama}.`}</li>)}</ul>

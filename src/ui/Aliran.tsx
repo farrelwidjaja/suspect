@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Langkah } from '../data/skenario.ts'
-import { kiraDolar, rupiah, useBahasa } from '../lib/bahasa.ts'
+import { rupiah, useBahasa } from '../lib/bahasa.ts'
 import type { Adegan, Bingkai, Simpul } from '../three/adegan.ts'
 import { bunyi } from '../lib/suara.ts'
 import { gerakTenang, useHitung } from '../lib/gerak.ts'
@@ -120,7 +120,7 @@ export function Aliran({ langkah, contoh = false, judul }: { langkah: Langkah[];
             <p>{t.datar}</p>
           </div>
         )}
-        {!contoh && total > 0 && <p className="rugi"><span>{t.hilang}</span>{' '}<strong>{rupiah(rugi, b)}</strong>{b === 'en' && <span className="dolar">{' '}{kiraDolar(total)}</span>}</p>}
+        {!contoh && total > 0 && <p className="rugi"><span>{t.hilang}</span>{' '}<strong>{rupiah(rugi, b)}</strong></p>}
         {contoh && (
           <figcaption className="takarir">
             <p className="takarir-judul">{judul}</p>

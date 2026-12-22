@@ -1,6 +1,6 @@
-import { SUMBER_DAMPAK } from '../data/dampak.ts'
 import { useBahasa } from '../lib/bahasa.ts'
 import { Aliran } from './Aliran.tsx'
+import { Dampak } from './Dampak.tsx'
 
 export function Beranda({ dijawab }: { dijawab: number }) {
   const { T, S } = useBahasa()
@@ -27,11 +27,7 @@ export function Beranda({ dijawab }: { dijawab: number }) {
       </div>
       <section className="dampak">
         <p className="inti">{t.inti}</p>
-        <h2>{t.dampakJudul}</h2>
-        <p>{t.dampakPeriode}</p>
-        <dl className="angka-resmi">{t.dampak.map(([angka, arti]) => <div key={angka}><dt>{arti}</dt><dd>{angka}</dd></div>)}</dl>
-        <p className="catatan">{t.dampakSumber[0]}<a href={SUMBER_DAMPAK.ojk} target="_blank" rel="noopener noreferrer">{t.dampakSumber[1]}</a>{t.dampakSumber[2]}<a href={SUMBER_DAMPAK.persen} target="_blank" rel="noopener noreferrer">{t.dampakSumber[3]}</a>{t.dampakSumber[4]}</p>
-        <p className="dampak-tutup">{t.dampakTutup}</p>
+        <Dampak judul={t.dampakJudul} />
       </section>
     </main>
   )

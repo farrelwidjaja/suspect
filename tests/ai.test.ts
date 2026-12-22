@@ -69,3 +69,31 @@ test('semua aturan punya penjelasan Inggris dan jumlahnya sesuai yang ditulis', 
   for (const a of ATURAN) assert.ok(ATURAN_INGGRIS[a.id], a.id)
   assert.match(TEKS.en.cek.catatan, /19/)
 })
+
+test('penipuan berbahasa Inggris tetap menampilkan tanda bahaya', () => {
+  const contoh: [string, string[]][] = [
+    ['Your account will be blocked today. Please reply with the one-time code we sent you.', ['rahasia', 'ancaman']],
+    ['Congratulations! You have won $1,000,000. Pay a processing fee to claim your prize.', ['hadiah', 'dimuka']],
+    ['Hi mum, I lost my phone, this is my new number. Can you send me money for the rent?', ['nomorbaru', 'uang']],
+    ['Guaranteed profit, 20% per week, risk-free. Join at quick-gain.contoh', ['untung', 'tautan-aneh']],
+    ['Work from home, no experience needed. Earn $300 per day.', ['loker']],
+    ['Your parcel is held. Verify your card details within 24 hours at parcel-fee.contoh', ['data', 'desak', 'tautan-aneh']],
+  ]
+  for (const [teks, harus] of contoh) {
+    assert.equal(bukanIndonesia(teks), true, teks)
+    const id = periksa(teks, undefined, true).temuan.map((t) => t.aturan.id)
+    for (const h of harus) assert.ok(id.includes(h), `${h}: ${teks} -> ${id}`)
+  }
+})
+
+test('pesan Inggris yang wajar tidak dituduh', () => {
+  for (const teks of ['Your one-time code is 123456. Do not share this code with anyone, including bank staff.', 'Never give your password to anyone.', 'Hi, are you coming to the meeting at the office this afternoon?', 'The parcel you ordered has been delivered to your door. Thank you.']) {
+    assert.deepEqual(periksa(teks, undefined, true).temuan.map((t) => t.aturan.id), [], teks)
+  }
+})
+
+test('pola Inggris tidak menyentuh penilaian pesan Indonesia', () => {
+  const teks = 'Please send the one-time code'
+  assert.equal(periksa(teks).skor, 0)
+  assert.ok(periksa(teks, undefined, true).skor > 0)
+})

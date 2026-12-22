@@ -808,7 +808,13 @@ export function kerugian(alur: Langkah[][]) {
   return { rupiah: uang.reduce((a, b) => a + b, 0), pesanUang: uang.filter((n) => n > 0).length, data: [...new Set(data)] }
 }
 
-export type Pangkat = 'pemula' | 'waspada' | 'kebal'
-/** Tiga tingkat kebal beserta skor terendahnya. */
-export const PANGKAT: { id: Pangkat; mulai: number }[] = [{ id: 'pemula', mulai: 0 }, { id: 'waspada', mulai: 70 }, { id: 'kebal', mulai: 90 }]
+export type Pangkat = 'pemula' | 'hampir' | 'waspada' | 'sangat'
+/**
+ * Batas tingkat, dipilih dengan sengaja dari jumlah pesan yang boleh menipu pemain (0 dari 10 poin per pesan):
+ * 50 tidak bisa dicapai kalau tertipu lebih dari 6 kali, 70 kalau lebih dari 3 kali, dan 90 kalau lebih dari 1 kali.
+ * Batas 70 sama dengan versi sebelumnya. Tingkat "hampir" ditambahkan supaya skor 65 tidak disamakan dengan skor 5.
+ */
+export const PANGKAT: { id: Pangkat; mulai: number; maksTertipu?: number }[] = [
+  { id: 'pemula', mulai: 0 }, { id: 'hampir', mulai: 50, maksTertipu: 6 }, { id: 'waspada', mulai: 70, maksTertipu: 3 }, { id: 'sangat', mulai: 90, maksTertipu: 1 },
+]
 export const pangkat = (skor: number): Pangkat => PANGKAT.filter((p) => skor >= p.mulai).at(-1)!.id

@@ -11,7 +11,7 @@ export function busur(i: number, n: number, pusat: number, r: number) {
   return `M${x1.toFixed(2)} ${y1.toFixed(2)}A${r} ${r} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`
 }
 
-export interface IsiKartu { skor: number; nama: string; level: Level[]; judul: string; dari: string; ajakan: string[]; situs: string; jumlah: [Level, string][] }
+export interface IsiKartu { skor: number; nama: string; level: Level[]; judul: string; dari: string; tetap: string; ajakan: string[]; situs: string; jumlah: [Level, string][] }
 
 /** Kartu skor 1080 x 1350 yang digambar di perangkat. */
 export async function gambarKartu(k: IsiKartu): Promise<Blob> {
@@ -45,16 +45,17 @@ export async function gambarKartu(k: IsiKartu): Promise<Blob> {
   tulis(k.dari, 664, 40, 600)
   c.font = `800 82px ${F}`
   const lebar = Math.min(800, c.measureText(k.nama).width + 110)
-  c.fillStyle = '#ffc629'; kotak(540 - lebar / 2, 850, lebar, 132, 18); c.fill()
-  tulis(k.nama, 944, 82, 800, '#10261d', 760)
+  c.fillStyle = '#ffc629'; kotak(540 - lebar / 2, 836, lebar, 126, 18); c.fill()
+  tulis(k.nama, 927, 82, 800, '#10261d', 760)
   // Rincian hasil: kotak warna dan tulisannya, dirata tengah sebagai satu baris
   c.font = `600 34px ${F}`
   const lbr = k.jumlah.map(([, t]) => c.measureText(t).width + 40), jarak = 44
   let x = 540 - (lbr.reduce((a, b) => a + b, 0) + jarak * (lbr.length - 1)) / 2
   c.textAlign = 'left'
-  k.jumlah.forEach(([l, t], i) => { c.fillStyle = WARNA_DIAL[l]; kotak(x, 1022, 24, 24, 6); c.fill(); c.fillStyle = '#fff'; c.fillText(t, x + 38, 1046); x += lbr[i] + jarak })
+  k.jumlah.forEach(([l, t], i) => { c.fillStyle = WARNA_DIAL[l]; kotak(x, 1006, 24, 24, 6); c.fill(); c.fillStyle = '#fff'; c.fillText(t, x + 38, 1030); x += lbr[i] + jarak })
   c.textAlign = 'center'
-  tulis(k.ajakan[0], 1120, 38, 500); tulis(k.ajakan[1], 1168, 38, 500)
-  tulis(k.situs, 1230, 34, 700, '#ffc629', 700)
+  tulis(k.tetap, 1096, 34, 700, '#fff', 830)
+  tulis(k.ajakan.join(' '), 1158, 34, 500, '#d9efe4', 800)
+  tulis(k.situs, 1218, 34, 700, '#ffc629', 700)
   return new Promise((ya, tidak) => el.toBlob((b) => (b ? ya(b) : tidak(new Error('kartu gagal dibuat'))), 'image/png'))
 }

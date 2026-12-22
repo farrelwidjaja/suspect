@@ -35,8 +35,8 @@ function Selesai({ jawaban, ulang }: { jawaban: Jawaban; ulang: () => void }) {
   const rugi = kerugian(kena.map((s) => s.pilihan[jawaban[s.id]].alur!))
   const alamat = location.href.split('#')[0]
   const teks = t.teks(skor, nama)
-  const kartu = () => gambarKartu({ skor, nama, level, judul: t.judul, dari: t.dari, ajakan: t.kartu, situs: location.host, jumlah: jumlah.map(([l, n]) => [l, `${n} ${t.dial[l]}`]) })
-  const berkas = b === 'en' ? 'scam-proof-score.png' : 'skor-kebal-tipu.png'
+  const kartu = () => gambarKartu({ skor, nama, level, judul: t.judul, dari: t.dari, tetap: t.tetap, ajakan: t.kartu, situs: location.host, jumlah: jumlah.map(([l, n]) => [l, `${n} ${t.dial[l]}`]) })
+  const berkas = b === 'en' ? 'scam-awareness-score.png' : 'skor-kewaspadaan.png'
 
   const salin = async () => {
     try { await navigator.clipboard.writeText(`${teks} ${alamat}`); setKabar(t.kabar.disalin) }
@@ -75,6 +75,7 @@ function Selesai({ jawaban, ulang }: { jawaban: Jawaban; ulang: () => void }) {
           </div>
           <p className="gelar">{nama}</p>
           <p className="gelar-isi">{T.pangkat[tingkat].isi}</p>
+          <p className="tetap">{t.tetap}</p>
           <ul className="dial-arti">{jumlah.map(([l, n]) => <li key={l}><i style={{ background: WARNA_DIAL[l] }} />{`${n} ${t.dial[l]}`}</li>)}</ul>
         </section>
 

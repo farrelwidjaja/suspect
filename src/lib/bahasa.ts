@@ -45,14 +45,14 @@ export const KonteksBahasa = createContext(isiBahasa('id'))
 /** b: kode bahasa, T: teks antarmuka, S: daftar skenario, tahan: adegan perisai. */
 export const useBahasa = () => useContext(KonteksBahasa)
 
-/** Kurs kasar Desember 2026, hanya untuk memberi gambaran kepada pembaca di luar Indonesia. */
-const KURS = 18400
+/** Kurs yang dibulatkan pada 22 Desember 2026. Dolar selalu ditulis sebagai perkiraan, lengkap dengan kurs dan tanggalnya. */
+export const KURS = 18400
 export const rupiah = (n: number, b: Bahasa) => 'Rp' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, b === 'en' ? ',' : '.')
-export const kiraDolar = (n: number) => `about US$${Math.max(1, Math.round(n / KURS)).toLocaleString('en-US')}`
+export const kiraDolar = (n: number) => `Our estimate: about US$${Math.max(1, Math.round(n / KURS)).toLocaleString('en-US')}, at a rounded rate of ${rupiah(KURS, 'en')} per US dollar on 22 December 2026.`
 
 const INDO = new Set('yang dan di ke dari ini itu untuk dengan anda kamu kami saya aku akan sudah belum bisa ada tidak nggak gak jangan kak pak bu mas mbak nomor rekening kirim segera silakan mohon tolong hari atau juga kalau jika nanti sekarang lagi ya dong sih aja saja pada kepada siapa paket uang bayar hadiah selamat undangan pulsa kode masuk klik besok sore malam pagi jam mau minta dapat gratis info hubungi'.split(' '))
 // Kata umum bahasa Inggris, lalu Spanyol, Portugis, Prancis, dan Jerman
-const ASING = new Set('the you your is are was were to of and for this that with have has will from please click here account our we been not be in on at my it if or now dear customer hi hello can get won free send code verify bank call reply claim prize urgent congratulations won me text pay lost entry tu su cuenta el los las que para por una con hoy este sua seu conta não hoje envie você votre compte le les des est sur pour vous aujourd cliquez ihr ihre konto der die das und wird ist sie den nicht'.split(' '))
+const ASING = new Set('the you your is are was were to of and for this that with have has will from please click here account our we been not be in on at my it if or now dear customer hi hello can get won free send code verify bank call reply claim prize urgent congratulations won me text pay lost entry guaranteed week day hours earn work home needed experience risk within parcel investment loan money selected they them what when would could should about after before immediately suspended tu su cuenta el los las que para por una con hoy este sua seu conta não hoje envie você votre compte le les des est sur pour vous aujourd cliquez ihr ihre konto der die das und wird ist sie den nicht'.split(' '))
 /** Benar kalau pesannya jelas bukan bahasa Indonesia. Kalau ragu, dianggap Indonesia supaya tetap diperiksa. */
 export function bukanIndonesia(teks: string): boolean {
   const kata = teks.toLowerCase().match(/\p{L}+/gu) ?? []

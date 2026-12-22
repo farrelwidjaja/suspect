@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { SKENARIO, URUTAN_AKSI, pangkat } from '../src/data/skenario.ts'
+import { PANGKAT, POIN, SKENARIO, URUTAN_AKSI, pangkat } from '../src/data/skenario.ts'
 import { INGGRIS } from '../src/data/skenario.en.ts'
 import { KANAL, TIPS } from '../src/data/tips.ts'
 import { TEKS } from '../src/data/teks.ts'
-import { SKENARIO_INGGRIS, rupiah } from '../src/lib/bahasa.ts'
+import { SKENARIO_INGGRIS, kiraDolar, rupiah } from '../src/lib/bahasa.ts'
 
 const nomor = (pesan: string[]) => [...new Set([...pesan.join(' ').matchAll(/\[\[(\d+)\|/g)].map((m) => +m[1]))].sort()
 const angkaRp = (t: string) => [...t.matchAll(/Rp([\d.,]*\d)/g)].map((m) => +m[1].replace(/[.,]/g, '')).sort((a, b) => a - b)
@@ -53,6 +53,25 @@ test('angka dampak persis sama pada kedua bahasa', () => {
   assert.match(TEKS.id.beranda.dampak[2][1], /4,76 persen/); assert.match(TEKS.en.beranda.dampak[2][1], /4\.76 percent/)
 })
 
-test('tingkat kebal', () => {
-  assert.deepEqual([0, 69, 70, 89, 90, 100].map(pangkat), ['pemula', 'pemula', 'waspada', 'waspada', 'kebal', 'kebal'])
+test('pembaruan November 2026 memuat angka dan periodenya, tanpa persentase baru', () => {
+  assert.match(TEKS.id.beranda.dampakBaru, /30 November 2026.*780\.706.*Rp950,98 miliar/); assert.match(TEKS.en.beranda.dampakBaru, /30 November 2026.*780,706.*Rp950\.98 billion/)
+  assert.doesNotMatch(TEKS.id.beranda.dampakBaru + TEKS.en.beranda.dampakBaru, /persen|percent|%/)
+})
+
+test('dolar selalu disebut perkiraan dengan kurs dan tanggalnya', () => {
+  for (const t of [TEKS.en.beranda.kurs, kiraDolar(7897000)]) assert.match(t, /our estimate.*US\$\d+.*Rp18,400 per US dollar on 22 December 2026/i)
+  assert.doesNotMatch(JSON.stringify(TEKS.id), /US\$|dolar/i)
+})
+
+test('tidak ada label yang menjanjikan kebal', () => {
+  assert.doesNotMatch(JSON.stringify(TEKS), /kebal|scam-?proof/i)
+})
+
+test('alasan batas tingkat sesuai dengan hitungan skornya', () => {
+  const n = SKENARIO.length, terbaik = (tertipu: number) => Math.round(((n - tertipu) * POIN.aman / (n * POIN.aman)) * 100)
+  for (const p of PANGKAT) if (p.maksTertipu) { assert.ok(terbaik(p.maksTertipu) >= p.mulai, p.id); assert.ok(terbaik(p.maksTertipu + 1) < p.mulai, p.id) }
+})
+
+test('tingkat kewaspadaan', () => {
+  assert.deepEqual([0, 49, 50, 69, 70, 89, 90, 100].map(pangkat), ['pemula', 'pemula', 'hampir', 'hampir', 'waspada', 'waspada', 'sangat', 'sangat'])
 })

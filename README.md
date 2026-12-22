@@ -12,9 +12,13 @@ No account needed. Built for ForgeHacks December 2026. The app opens in Indonesi
 
 ## The problem
 
-From 22 November 2024 to 30 November 2025, the Indonesia Anti-Scam Centre (IASC) received **373,129 scam reports** with **Rp8.2 trillion** in total reported losses. **Rp389.3 billion** was successfully blocked, or about 4.76 percent. Prevention before the money is sent works far better than blocking it afterwards, and that is where SUSPECT does its work.
+From 22 November 2024 to 30 November 2025, the Indonesia Anti-Scam Centre (IASC) received **373,129 scam reports** with **Rp8.2 trillion** in total reported losses. **Rp389.3 billion** was successfully blocked, or about 4.76 percent.
 
-<sub>Sources: [OJK press release SP 221, 11 December 2025](https://ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Documents/Pages/RDKB-November-2025/SP%20221%20RDKB%20Nov%202025%20Sektor%20Jasa%20Keuangan%20yang%20Stabil%20Mendukung%20Pertumbuhan%20Ekonomi%20yang%20Lebih%20Optimal%20dan%20Berkelanjutan.pdf) (in Indonesian). Percentage from IASC data quoted by [Kompas.com, 14 December 2025](https://money.kompas.com/read/2025/12/14/070500626/rata-rata-korban-penipuan-baru-melapor-ke-iasc-12-jam-usai-kejadian).</sub>
+Update: up to 30 November 2026, IASC recorded **780,706 reports** and **Rp950.98 billion** in blocked funds. No percentage is given for this newer period, because we found no official total of losses for it.
+
+Our view: it is better to stop a scam before the money is sent than to try to block it afterwards. That is why SUSPECT exists.
+
+<sub>Sources: [OJK press release SP 221, 11 December 2025](https://ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Documents/Pages/RDKB-November-2025/SP%20221%20RDKB%20Nov%202025%20Sektor%20Jasa%20Keuangan%20yang%20Stabil%20Mendukung%20Pertumbuhan%20Ekonomi%20yang%20Lebih%20Optimal%20dan%20Berkelanjutan.pdf) (in Indonesian). Percentage from IASC data quoted by [Kompas.com, 14 December 2025](https://money.kompas.com/read/2025/12/14/070500626/rata-rata-korban-penipuan-baru-melapor-ke-iasc-12-jam-usai-kejadian). Update: [OJK press release SP 246, 4 December 2026](https://ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-dan-FinCoNet-Gelar-Seminar-Internasional-Peran-Pengawasan-Perilaku-Pasar-dalam-Membangun-Kepercayaan-di-SJK.aspx), and [CNBC Indonesia, 17 December 2026](https://www.cnbcindonesia.com/market/20261217175846-17-795186/ojk-hentikan-1529-keuangan-ilegal-pinjaman-online-paling-banyak), which states the end date (both in Indonesian).</sub>
 
 Scams in Indonesia arrive as ordinary messages: a wedding invitation that is really an Android app, a courier asking for Rp12,000, a "bank officer" who needs your one-time code. Warnings usually say "be careful", but they do not show what happens after the tap, so the danger stays abstract. Older parents and first-time smartphone users in particular need something quicker than a security guide.
 
@@ -24,7 +28,7 @@ SUSPECT puts them in front of the message, lets them choose, and shows the conse
 
 ```mermaid
 flowchart TB
-  subgraph D["On the user's device: no server, no data sent"]
+  subgraph D["On the user's device: no server, your message is not sent"]
     direction LR
     M["1. Message<br/>pasted by the user"] --> R["2. Red-flag rules<br/>19 clear signs"]
     M --> A["2. AI model, 33 KB<br/>learned word weights"]
@@ -44,7 +48,7 @@ flowchart TB
 3. A dangerous choice plays a 3D scene of data and money leaving your phone for the scammer's server and account, one step at a time.
 4. A safe choice raises a shield that stops the attack, or shows a calm scene when the message is genuine, earns points and explains why it was safe. You can still watch what would have happened.
 5. Every message ends with its red flags, or the signs that it is genuine, highlighted in the original text.
-6. Finish all twelve to get a Scam-Proof Score out of 100 and a level: Rookie, Alert or Scam-Proof. The result is a certificate you can share as an image, followed by what you would have lost, six habits to keep, and the official reporting channels.
+6. Finish all twelve to get a Scam Awareness Score out of 100 and a level: Rookie, Almost Alert (from 50), Alert (from 70) or Highly Alert (from 90). The level reflects practice, not a guarantee: scammers keep changing their methods, so the certificate reminds players to always check before they transfer. The result is a certificate you can share as an image, followed by what you would have lost, six habits to keep, and the official reporting channels.
 
 | Pattern | Pattern |
 | --- | --- |
@@ -61,9 +65,9 @@ flowchart TB
 
 ## Check your own message
 
-Paste a suspicious message and the app returns a risk score from 0 to 100, the words that influenced the AI most together with their weights, and an explanation of every red flag it highlights.
+Paste a suspicious message and the app returns a risk score from 0 to 100, the words that influenced the AI most and how strongly, in plain words, and an explanation of every red flag it highlights.
 
-The AI and the rules read **Indonesian only**, because that is what they were trained on. In the English version the interface is English, the example messages stay in Indonesian with a translation, and the app says so before you start. A message in another language gets no score at all, rather than a misleading one.
+The AI reads **Indonesian only**, because that is what it was trained on. In the English version the interface is English, the example messages stay in Indonesian with a translation, and the app says so before you start. A message in another language gets no score, rather than a misleading one. The app still lists the red flags its rules recognise and tells the user to be careful. For English these are simple patterns for common signs, and their accuracy has not been measured. For other languages only links and .apk files are recognised.
 
 ![Message checker with highlighted red flags](docs/message-check.png)
 
@@ -71,7 +75,7 @@ The AI and the rules read **Indonesian only**, because that is what they were tr
 
 Scam wording changes faster than any keyword list. The checker therefore combines two parts:
 
-1. **A trained text classifier** ([`src/lib/model.ts`](src/lib/model.ts)). It learned from 2,262 Indonesian messages: 2,019 real SMS from two open research datasets and 243 messages written for this project to cover newer tricks such as APK invitations, fake task jobs and QRIS swaps. It looks at words, word pairs and letter fragments, which helps with slang and altered spelling, and outputs the probability that a message is a scam. It also reports how much each word raised or lowered that probability, so the answer can be explained.
+1. **A trained text classifier** ([`src/lib/model.ts`](src/lib/model.ts)). It learned from 2,262 Indonesian messages: 2,019 real SMS from two open research datasets and 243 messages written for this project to cover newer tricks such as APK invitations, fake task jobs and QRIS swaps. It looks at words, word pairs and letter fragments, which helps with slang and altered spelling, and outputs the probability that a message is a scam. It also reports how much each word raised or lowered that probability, so the answer can be explained. The checker describes this in plain words, and **About AI** shows the actual numbers for one example.
 2. **Nineteen red-flag rules** ([`src/lib/deteksi.ts`](src/lib/deteksi.ts)). They give each finding a plain-language reason, such as "asks for a secret code" or "asks you to pay first".
 
 The AI can raise the risk score but never lowers what the rules found, because a missed scam costs more than an extra check.
@@ -87,7 +91,7 @@ The same figures, data sources and limits are shown inside the app under **About
 
 ### Privacy
 
-**Nothing you paste leaves the device.** There is no server, no analytics and no storage of pasted text. The AI model is part of the page itself, so there is no API call to make. The production build also ships a Content Security Policy with `connect-src 'none'`, so the browser itself blocks background requests from the page.
+**Nothing you paste leaves the device.** There is no server, no analytics and no storage of pasted text. The AI model is part of the page itself, so there is no API call to make. The production build also ships a Content Security Policy with `connect-src 'none'`, so the browser itself blocks background requests from the page. The request counter in the checker is supporting evidence only, because browsers do not log every kind of request. As with any website, the hosting provider still receives the normal requests that load the page.
 
 ## Reporting channels shown in the app
 

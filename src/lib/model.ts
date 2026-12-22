@@ -5,6 +5,8 @@
 interface Bobot { b: number; s: number; f: string; w: number[] }
 /** andil: sumbangan kata pada nilai model (log-odds). Positif mendorong ke arah penipuan. */
 export interface AndilKata { kata: string; andil: number }
+/** 0 sedikit, 1 cukup, 2 sangat. Hanya untuk menerjemahkan angka menjadi kata biasa, tidak memengaruhi skor. */
+export const kuatPengaruh = (andil: number) => (Math.abs(andil) >= 0.7 ? 2 : Math.abs(andil) >= 0.4 ? 1 : 0)
 export interface Penilaian { peluang: number; kata: AndilKata[] }
 export interface Model { nilai(teks: string): Penilaian }
 

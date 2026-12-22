@@ -1,35 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ATURAN_INGGRIS } from '../data/aturan.en.ts'
-import { CONTOH, GLOS } from '../data/contoh.ts'
+import { CONTOH } from '../data/contoh.ts'
 import { bukanIndonesia, useBahasa } from '../lib/bahasa.ts'
 import { periksa } from '../lib/deteksi.ts'
 import { gerakTenang, useHitung } from '../lib/gerak.ts'
-import { PENGGANTI, muatModel, type AndilKata, type Model } from '../lib/model.ts'
+import { muatModel, type Model } from '../lib/model.ts'
 import { bunyi } from '../lib/suara.ts'
+import { BobotKata } from './BobotKata.tsx'
 import { Ikon } from './Ikon.tsx'
 import { Sorot } from './Pesan.tsx'
 
 /** Dihitung dari catatan peramban sendiri, bukan angka tetap. */
 const permintaanKeluar = () => performance.getEntriesByType('resource').filter((r) => /^https?:/.test(r.name) && new URL(r.name).origin !== location.origin).length
-
-function BobotKata({ kata }: { kata: AndilKata[] }) {
-  const { b, T } = useBahasa()
-  const maks = Math.max(...kata.map((k) => Math.abs(k.andil)))
-  const lebar = kata.some((k) => k.andil > 0) && kata.some((k) => k.andil < 0) ? 50 : 100
-  const angka = (n: number) => (n > 0 ? '+' : '−') + Math.abs(n).toFixed(2).replace('.', b === 'en' ? '.' : ',')
-  return (
-    <table className={'bobot' + (kata.every((k) => k.andil > 0) || kata.every((k) => k.andil < 0) ? ' satu-arah' : '')}>
-      <caption>{T.cek.kata}</caption>
-      <thead className="sembunyi"><tr><th scope="col">{T.cek.kolomKata}</th><th scope="col">{T.cek.kolomBobot}</th></tr></thead>
-      <tbody>{kata.map((k) => (
-        <tr key={k.kata}>
-          <th scope="row">{PENGGANTI[k.kata]?.[b] ?? k.kata}{b === 'en' && GLOS[k.kata] && GLOS[k.kata] !== k.kata && <span>{' '}{GLOS[k.kata]}</span>}</th>
-          <td><span className="batang" aria-hidden="true"><i className={k.andil > 0 ? 'naik' : 'turun'} style={{ width: `${(Math.abs(k.andil) / maks) * lebar}%` }} /></span><span className="bobot-angka">{angka(k.andil)}</span></td>
-        </tr>
-      ))}</tbody>
-    </table>
-  )
-}
 
 export function Periksa() {
   const { b, T } = useBahasa()
@@ -41,7 +23,7 @@ export function Periksa() {
   useEffect(() => { muatModel().then(setModel, () => setModel(null)) }, [])
   const asing = useMemo(() => bukanIndonesia(diperiksa), [diperiksa])
   const n = useMemo(() => (diperiksa && model && !asing ? model.nilai(diperiksa) : null), [diperiksa, model, asing])
-  const h = useMemo(() => (diperiksa && model !== undefined ? periksa(diperiksa, n?.peluang) : null), [diperiksa, model, n])
+  const h = useMemo(() => (diperiksa && model !== undefined ? periksa(diperiksa, n?.peluang, asing) : null), [diperiksa, model, n, asing])
   const tampil = useHitung(h?.skor ?? 0, 700)
   const aturan = (id: string, asal: { judul: string; kenapa: string }) => (b === 'en' ? ATURAN_INGGRIS[id] : asal)
   const arti = CONTOH.find((c) => c.teks === teks)?.arti
@@ -76,7 +58,7 @@ export function Periksa() {
         </form>
         <section ref={hasilRef} aria-live="polite" className="periksa-hasil">
           {!h && <div className="menunggu"><span className="keadaan-ikon"><Ikon nama="periksa" besar={28} /></span><h2>{t.menungguJudul}</h2><p>{diperiksa && model === undefined ? t.memuat : t.menunggu}</p></div>}
-          {h && asing && <div className="nilai t-asing"><h2>{t.asingJudul}</h2><p>{t.asingIsi}</p></div>}
+          {h && asing && <div className="nilai t-asing"><h2>{t.asingJudul}</h2><p>{t.asingIsi}</p><p><strong>{h.temuan.length ? t.asingAda(h.temuan.length) : t.asingKosong}</strong></p></div>}
           {h && !asing && <>
             <div className={'nilai t-' + h.tingkat}>
               <p className="nilai-angka"><strong>{tampil}</strong> {t.dari}</p>
@@ -88,7 +70,7 @@ export function Periksa() {
               <h3>{t.pendapat}</h3>
               {n ? <>
                 <p>{t.peluang}<strong>{Math.min(99, Math.max(1, Math.round(n.peluang * 100)))}%</strong>{n.peluang >= 0.5 ? t.peluangTinggi : t.peluangRendah}</p>
-                {n.kata.length > 0 && <><BobotKata kata={n.kata} /><p className="catatan">{t.bobot}</p></>}
+                {n.kata.length > 0 && <><BobotKata kata={n.kata} /><p className="catatan">{t.bobot} <a href="#/ai">{t.bobotAngka}</a>.</p></>}
               </> : <p>{t.gagal}</p>}
               {n && <p className="lokal"><Ikon nama="verifikasi" besar={22} /><span>{t.lokal} {t.permintaan(permintaanKeluar())}</span></p>}
             </div>
@@ -103,8 +85,8 @@ export function Periksa() {
             </div>
           )}
           {h && <>
-            {!asing && h.tingkat !== 'rendah' && <a className="tombol" href="#/lapor">{t.lihatLapor}</a>}
-            {!asing && <p className="catatan">{t.catatan}</p>}
+            {(asing ? h.temuan.length > 0 : h.tingkat !== 'rendah') && <a className="tombol" href="#/lapor">{t.lihatLapor}</a>}
+            <p className="catatan">{asing ? t.asingBatas : t.catatan}</p>
           </>}
         </section>
       </div>
