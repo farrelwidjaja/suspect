@@ -13,7 +13,7 @@ function isi(teks: string, tanda: boolean): ReactNode[] {
     const m = t.match(/^\[\[(\d+)\|(.*)\]\]$/)
     if (!m) return <span key={i}>{alamat(t, 'a' + i)}</span>
     if (!tanda) return <span key={i}>{alamat(m[2], 'b' + i)}</span>
-    return <mark key={i}>{m[2]}<sup>{m[1]}</sup></mark>
+    return <mark key={i}>{m[2]}{'\u00a0'}<sup>{m[1]}</sup></mark>
   })
 }
 
@@ -41,11 +41,11 @@ export function Pesan({ s, tanda = false, muncul = false }: { s: Skenario; tanda
   const l = s.lampiran
   return (
     <div className={'gelembung-daftar' + (muncul ? ' muncul' : '') + (s.asli ? ' wajar' : '')}>
-      {s.pesan.map((p, i) => <p key={i} className="gelembung">{isi(p, tanda)}</p>)}
+      {s.pesan.map((p, i) => <p key={i} className="gelembung">{isi(p, tanda)}{' '}</p>)}
       {l && (
         <div className={'gelembung lampiran' + (tanda && l.tanda ? ' kena' : '')}>
           {l.jenis === 'qr' ? <KodeQr /> : <span className="lampiran-ikon"><Ikon nama={l.jenis} besar={30} /></span>}
-          <span><strong>{l.nama}</strong><br />{l.ket}</span>
+          <span><strong>{l.nama}</strong>{' '}<br />{l.ket}</span>{' '}
           {tanda && l.tanda && <sup>{l.tanda}</sup>}
         </div>
       )}

@@ -1,6 +1,6 @@
 export type Aksi = 'klik' | 'balas' | 'abaikan' | 'verifikasi' | 'lapor'
 export type Level = 'aman' | 'cukup' | 'kurang' | 'bahaya'
-export type JenisLangkah = 'data' | 'uang' | 'kendali' | 'sebar' | 'tahan'
+export type JenisLangkah = 'data' | 'uang' | 'kendali' | 'sebar' | 'tahan' | 'tenang'
 
 export interface Langkah {
   jenis: JenisLangkah
@@ -29,12 +29,13 @@ export interface Skenario {
   asli?: boolean
   /** Keadaan pemain yang perlu diketahui sebelum menilai pesan. */
   latar?: string
+  /** Adegan tenang untuk pesan asli. */
+  damai?: Langkah[]
   pengirim: string
   nomor: string
   inisial: string
   kanal: 'Chat' | 'SMS' | 'Grup'
   jam: string
-  cuplikan: string
   /** [[n|teks]] menandai potongan yang dijelaskan oleh tanda ke-n. */
   pesan: string[]
   lampiran?: Lampiran
@@ -65,7 +66,6 @@ export const SKENARIO: Skenario[] = [
     inisial: '?',
     kanal: 'Chat',
     jam: '07.12',
-    cuplikan: 'Mohon doa restu, ini undangan kami',
     pesan: [
       'Mohon doa restu 🙏 Tanpa mengurangi rasa hormat, kami mengundang Bapak/Ibu ke pernikahan kami. [[1|Datang ya, jangan sampai tidak.]]',
       'Jam dan lokasinya ada di undangan digital ini. [[2|Kalau ponsel minta izin, pilih Izinkan saja.]]',
@@ -124,7 +124,6 @@ export const SKENARIO: Skenario[] = [
     inisial: 'K',
     kanal: 'SMS',
     jam: '08.40',
-    cuplikan: 'Paket Anda tertahan, ongkir kurang Rp12.000',
     pesan: [
       '[[1|Paket Anda]] tertahan di gudang karena [[2|ongkir kurang Rp12.000]].',
       'Bayar [[3|sebelum pukul 17.00]] di [[4|lintang-antar.contoh/bayar]] atau paket dikembalikan ke pengirim.',
@@ -186,7 +185,6 @@ export const SKENARIO: Skenario[] = [
     inisial: 'B',
     kanal: 'Chat',
     jam: '09.05',
-    cuplikan: 'Ada transaksi Rp4.900.000 dari rekening Anda',
     pesan: [
       'Kami dari [[1|Bank Arunika]]. Ada transaksi Rp4.900.000 dari rekening Anda.',
       'Jika bukan Anda, [[2|balas dengan kode OTP 6 angka]] yang baru masuk untuk membatalkan. Bisa juga lewat [[3|arunika-batal.contoh]].',
@@ -250,17 +248,17 @@ export const SKENARIO: Skenario[] = [
     inisial: 'P',
     kanal: 'SMS',
     jam: '10.20',
-    cuplikan: 'SELAMAT! Nomor Anda memenangkan mobil',
     pesan: [
       'SELAMAT! [[1|Nomor Anda terpilih]] sebagai pemenang mobil dan uang tunai Rp50.000.000.',
-      'Kirim foto KTP dan [[2|bayar pajak pemenang Rp500.000]] ke Bank Contoh 000-000-4477 [[3|a.n. Dadang]].',
-      'Klaim di [[4|undian-purnama.contoh]]. Hadiah hangus malam ini.',
+      '[[2|Kirim foto KTP dan bayar pajak pemenang Rp500.000]] ke Bank Contoh 000-000-4477 [[3|a.n. Dadang]].',
+      'Klaim di [[4|undian-purnama.contoh]]. [[5|Hadiah hangus malam ini.]]',
     ],
     tanda: [
       { judul: 'Menang undian yang tidak pernah kamu ikuti', isi: 'Kalau kamu tidak pernah mendaftar, tidak ada undian yang bisa kamu menangkan.' },
-      { judul: 'Harus membayar dulu', isi: 'Hadiah sungguhan tidak meminta pemenang mentransfer uang ke panitia.' },
+      { judul: 'Meminta KTP dan uang lebih dulu', isi: 'Hadiah sungguhan tidak meminta pemenang mentransfer uang ke panitia.' },
       { judul: 'Rekeningnya atas nama pribadi', isi: 'Perusahaan memakai rekening perusahaan, bukan rekening perorangan.' },
-      { judul: 'Tautan asing dan ancaman hangus', isi: 'Dua hal ini dipasang supaya kamu bertindak sebelum sempat bertanya.' },
+      { judul: 'Tautannya asing', isi: 'Alamatnya tidak bisa kamu cocokkan dengan perusahaan mana pun.' },
+      { judul: 'Diancam hangus malam ini', isi: 'Batas waktu dipasang supaya kamu bertindak sebelum sempat bertanya.' },
     ],
     contohAksi: 'balas',
     pilihan: {
@@ -314,7 +312,6 @@ export const SKENARIO: Skenario[] = [
     inisial: 'K',
     kanal: 'SMS',
     jam: '11.47',
-    cuplikan: 'Butuh dana? Rp5 juta cair 5 menit',
     pesan: [
       'Butuh dana? [[1|Rp5.000.000 cair 5 menit, tanpa cek apa pun!]]',
       'Unduh aplikasinya di [[2|kredit-senja.contoh/unduh]] lalu [[3|izinkan akses kontak dan galeri]].',
@@ -375,14 +372,14 @@ export const SKENARIO: Skenario[] = [
     modus: 'Pesan kurir sungguhan',
     asli: true,
     latar: 'Minggu lalu kamu memesan pot bunga lewat aplikasi belanja dan sudah membayarnya.',
+    damai: [{ jenis: 'tenang', label: 'Kabar paket', teks: 'Pesannya datang dari kurir yang benar. Tidak ada data atau uang yang keluar dari ponselmu.' }],
     pengirim: 'Rudi, kurir',
     nomor: '+62 8xx-0000-1182',
     inisial: 'R',
     kanal: 'Chat',
     jam: '12.30',
-    cuplikan: 'Siang Kak, paket pot bunganya sudah sampai',
     pesan: [
-      'Siang Kak, saya Rudi dari Ekspedisi Lintang. [[1|Paket pot bunga dari Toko Kenanga, resi LT-0000-1182]], sudah sampai.',
+      'Siang Kak, saya Rudi dari Ekspedisi Lintang. [[1|Paket pot bunga dari Toko Kenanga, resi LT-0000-1182]], sudah sampai. Fotonya saya lampirkan.',
       '[[2|Sudah lunas, tidak ada biaya lagi.]] Rumahnya kosong, [[3|boleh saya titip di satpam?]]',
     ],
     lampiran: { jenis: 'foto', nama: 'Foto paket.jpg', ket: '0,3 MB', tanda: 4 },
@@ -395,7 +392,7 @@ export const SKENARIO: Skenario[] = [
     pilihan: {
       klik: {
         label: 'Buka fotonya',
-        detail: 'Lihat foto paket di depan pos satpam',
+        detail: 'Lihat Foto paket.jpg dari kurir',
         level: 'cukup',
         judul: 'Aman, itu memang foto',
         isi: 'Berkas .jpg tidak memasang apa-apa di ponselmu. Kurirnya masih menunggu jawaban, jadi balas juga pesannya.',
@@ -434,7 +431,6 @@ export const SKENARIO: Skenario[] = [
     inisial: 'H',
     kanal: 'Chat',
     jam: '13.15',
-    cuplikan: 'Kerja paruh waktu, Rp300.000 per hari',
     pesan: [
       'Halo Kak, ada lowongan paruh waktu. Tugasnya cuma memberi suka dan ulasan, [[1|gaji Rp300.000 per hari, tanpa wawancara]].',
       'Daftar di [[2|kerja-santai.contoh]].',
@@ -497,11 +493,10 @@ export const SKENARIO: Skenario[] = [
     inisial: 'C',
     kanal: 'Grup',
     jam: '14.02',
-    cuplikan: 'Titip Rp1 juta jadi Rp1,5 juta dalam 7 hari',
     pesan: [
       'Titip dana Rp1.000.000, jadi [[1|Rp1.500.000 dalam 7 hari]]. [[2|Dijamin tanpa risiko!]]',
       '[[3|Sudah banyak anggota yang cair, lihat testimoni di atas.]]',
-      'Slot tinggal 3. Daftar di [[4|cuan-purnama.contoh]].',
+      '[[4|Slot tinggal 3.]] Daftar di [[4|cuan-purnama.contoh]].',
     ],
     tanda: [
       { judul: 'Untung 50 persen dalam seminggu', isi: 'Makin tinggi untung yang dijanjikan, makin besar alasan untuk curiga.' },
@@ -560,7 +555,6 @@ export const SKENARIO: Skenario[] = [
     inisial: 'S',
     kanal: 'Chat',
     jam: '15.33',
-    cuplikan: 'Sudah saya transfer ya, kelebihan Rp500.000',
     pesan: [
       'Halo, sepeda yang Kakak jual jadi saya ambil. [[1|Sudah saya transfer Rp1.850.000]], ternyata [[2|kelebihan Rp500.000]].',
       'Tolong [[3|kembalikan lebihnya ke rekening adik saya]] sekarang. Kurirnya sudah jalan.',
@@ -624,10 +618,9 @@ export const SKENARIO: Skenario[] = [
     inisial: 'W',
     kanal: 'Chat',
     jam: '16.18',
-    cuplikan: 'QRIS warung ganti ya, pakai yang ini',
     pesan: [
       'Halo Kak, [[1|ini nomor baru]] Bu Tini. [[2|QRIS warung ganti]], yang lama rusak. Mulai sekarang bayar ke gambar ini ya.',
-      '[[3|Nama penerimanya memang beda, tidak usah dipikirkan.]]',
+      '[[3|Nama penerimanya memang beda, TOKO JAYA 88, tidak usah dipikirkan.]]',
       'Bon kemarin masih Rp85.000, tolong dibayar sekarang.',
     ],
     lampiran: { jenis: 'qr', nama: 'QRIS baru.jpg', ket: 'Penerima: TOKO JAYA 88', tanda: 2 },
@@ -680,12 +673,12 @@ export const SKENARIO: Skenario[] = [
     modus: 'SMS kode OTP sungguhan',
     asli: true,
     latar: 'Kamu baru saja menekan tombol bayar untuk sepatu Rp240.000 di aplikasi belanja.',
+    damai: [{ jenis: 'tenang', label: 'Kode OTP', teks: 'Bank mengirim kode ke ponselmu, dan kodenya tetap di sana. Tidak ada yang keluar selama kamu tidak membagikannya.' }],
     pengirim: 'Bank Arunika',
     nomor: 'ARUNIKA',
     inisial: 'A',
     kanal: 'SMS',
     jam: '17.05',
-    cuplikan: 'Kode OTP untuk pembayaran Rp240.000',
     pesan: [
       '[[1|Kode OTP 000000 untuk pembayaran Rp240.000 di Toko Langkah.]] Berlaku 5 menit.',
       '[[2|JANGAN BERIKAN kode ini kepada siapa pun, termasuk petugas bank.]] [[3|Bukan transaksi Anda? Telepon nomor di balik kartu.]]',
@@ -742,7 +735,6 @@ export const SKENARIO: Skenario[] = [
     inisial: 'D',
     kanal: 'Chat',
     jam: '19.26',
-    cuplikan: 'Lagi sibuk nggak? Minta tolong dong',
     pesan: [
       'Lagi sibuk nggak? [[1|Tolong belikan pulsa Rp200.000]] ke [[2|08xx-0000-3390]] dong. Nanti malam aku ganti.',
       '[[3|Jangan telepon dulu ya, aku lagi rapat.]]',
@@ -803,6 +795,25 @@ export const SKENARIO: Skenario[] = [
 export const TAHAN: Langkah[] = [
   { jenis: 'tahan', label: 'Tertahan', teks: 'Pesannya berhenti di perisaimu. Data dan uangmu tetap di ponselmu.' },
 ]
+
+/** Isi pesan tanpa penanda sorotan. */
+export const polos = (t: string) => t.replace(/\[\[\d+\|(.*?)\]\]/g, '$1')
+
+/** Pratinjau kotak masuk selalu diambil dari pesan pertama, jadi tidak bisa berbeda dengan isinya. */
+export function cuplikan(s: Skenario): string {
+  const t = polos(s.pesan[0])
+  return t.length <= 72 ? t : t.slice(0, t.lastIndexOf(' ', 72)) + '…'
+}
+
+/** Huruf awal dikecilkan untuk tengah kalimat, kecuali singkatan seperti SMS atau PIN. */
+export const kecilkan = (t: string) => (/^[A-Z]{2}/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1))
+
+/** Kerugian dipisah: rupiah hanya dari langkah uang, data curian disebut sendiri. */
+export function kerugian(alur: Langkah[][]) {
+  const uang = alur.map((a) => a.reduce((n, l) => n + (l.rugi ?? 0), 0))
+  const data = alur.flatMap((a) => a.filter((l) => l.jenis === 'data').map((l) => l.label))
+  return { rupiah: uang.reduce((a, b) => a + b, 0), pesanUang: uang.filter((n) => n > 0).length, data: [...new Set(data)] }
+}
 
 export const rupiah = (n: number) => 'Rp' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 

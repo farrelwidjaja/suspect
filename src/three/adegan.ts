@@ -8,9 +8,9 @@ export interface Bingkai { simpul: Record<Simpul, LabelPos>; muatan: LabelPos }
 
 export const DURASI_LANGKAH = 4.2
 
-const WARNA: Record<JenisLangkah, number> = { data: 0x6cc4ff, uang: 0xff7a68, kendali: 0xffc629, sebar: 0xffa03a, tahan: 0xff5a4a }
+const WARNA: Record<JenisLangkah, number> = { data: 0x6cc4ff, uang: 0xff7a68, kendali: 0xffc629, sebar: 0xffa03a, tahan: 0xff5a4a, tenang: 0x8df0bd }
 const RUTE: Record<JenisLangkah, [Simpul, Simpul]> = {
-  data: ['ponsel', 'server'], uang: ['ponsel', 'rekening'], kendali: ['server', 'ponsel'], sebar: ['ponsel', 'kontak'], tahan: ['server', 'ponsel'],
+  data: ['ponsel', 'server'], uang: ['ponsel', 'rekening'], kendali: ['server', 'ponsel'], sebar: ['ponsel', 'kontak'], tahan: ['server', 'ponsel'], tenang: ['server', 'ponsel'],
 }
 const TITIK: Record<Simpul, THREE.Vector3> = {
   ponsel: new THREE.Vector3(-3.1, 1.75, 1.2),
@@ -61,6 +61,11 @@ export class Adegan {
   private perisai = new THREE.Group()
   private bahanPerisai: THREE.MeshBasicMaterial[] = []
   private penipu = new THREE.Group()
+  /** Semua yang berbau penipu, disembunyikan pada adegan pesan asli. */
+  private jahat: THREE.Object3D[] = []
+  private rumahAsli = new THREE.Group()
+  private layarSah!: THREE.MeshBasicMaterial
+  private redup = 0
   private jendela!: THREE.InstancedMesh
   private dataJendela: { jauh: number; warna: THREE.Color }[] = []
   private merahJendela = -1
@@ -126,6 +131,7 @@ export class Adegan {
       b.rotation.x = Math.PI / 2
       b.position.set(TITIK[n].x, 0.16, TITIK[n].z)
       s.add(a, b)
+      if (n !== 'ponsel') this.jahat.push(a, b)
     }
 
     this.buatPonsel()
@@ -134,6 +140,7 @@ export class Adegan {
     this.buatKontak()
     this.buatPenipu()
     this.buatPerisai()
+    this.buatRumahAsli()
     this.buatSuasana()
     this.buatJalur()
   }
@@ -207,7 +214,16 @@ export class Adegan {
     this.layarBahaya = this.catat(new THREE.MeshBasicMaterial({ map: bahaya, toneMapped: false, transparent: true, opacity: 0 }))
     const a = new THREE.Mesh(muka, this.layarAman); a.position.z = 0.102
     const b = new THREE.Mesh(muka, this.layarBahaya); b.position.z = 0.106
-    this.ponsel.add(badan, a, b)
+    const sah = this.catat(kanvas(268, 510, (c) => {
+      kotak(c, 0, 0, 268, 510, 0, '#d6efdf')
+      c.fillStyle = '#0b5d3f'; c.beginPath(); c.arc(134, 206, 82, 0, 7); c.fill()
+      c.strokeStyle = '#ffffff'; c.lineWidth = 20; c.lineCap = 'round'; c.lineJoin = 'round'
+      c.beginPath(); c.moveTo(96, 208); c.lineTo(124, 236); c.lineTo(174, 180); c.stroke()
+      kotak(c, 44, 340, 180, 16, 8, '#0b5d3f'); kotak(c, 74, 372, 120, 16, 8, '#0b5d3f')
+    }))
+    this.layarSah = this.catat(new THREE.MeshBasicMaterial({ map: sah, toneMapped: false, transparent: true, opacity: 0 }))
+    const d = new THREE.Mesh(muka, this.layarSah); d.position.z = 0.108
+    this.ponsel.add(badan, a, b, d)
     this.ponsel.position.copy(TITIK.ponsel)
     this.ponsel.rotation.set(-0.08, 0.34, 0)
     this.sinarPonsel = new THREE.PointLight(0xffffff, 5, 6)
@@ -243,6 +259,7 @@ export class Adegan {
     this.sinarServer = new THREE.PointLight(0xff3b2a, 10, 7)
     this.sinarServer.position.set(TITIK.server.x, 2, TITIK.server.z + 1.9)
     this.scene.add(g, this.sinarServer)
+    this.jahat.push(g)
   }
 
   private buatRekening() {
@@ -272,6 +289,7 @@ export class Adegan {
     g.position.set(TITIK.rekening.x, 0, TITIK.rekening.z)
     g.rotation.y = -0.3
     this.scene.add(g)
+    this.jahat.push(g)
   }
 
   private uang?: THREE.CanvasTexture
@@ -322,6 +340,27 @@ export class Adegan {
     this.penipu.position.set(TITIK.server.x - 1.62, 0, TITIK.server.z + 0.1)
     this.penipu.rotation.y = 0.12
     this.scene.add(this.penipu)
+    this.jahat.push(this.penipu)
+  }
+
+  /** Rumah berlampu terang: pengirim yang memang kamu kenal. */
+  private buatRumahAsli() {
+    const g = this.rumahAsli
+    const dinding = new THREE.Mesh(this.catat(new RoundedBoxGeometry(1.9, 1.25, 1.4, 3, 0.05)), this.bahan(0xe9f4ec, 0.9))
+    dinding.position.y = 0.79
+    const geo = this.catat(new THREE.CylinderGeometry(0.001, 1.62, 0.85, 4)); geo.rotateY(Math.PI / 4)
+    const atap = new THREE.Mesh(geo, this.bahan(0xc0603f, 0.85)); atap.position.y = 1.84; atap.scale.z = 0.8
+    const pintu = new THREE.Mesh(this.catat(new RoundedBoxGeometry(0.38, 0.74, 0.05, 2, 0.02)), this.bahan(0x1d6a4b, 0.6)); pintu.position.set(0, 0.54, 0.71)
+    const terang = this.catat(new THREE.MeshBasicMaterial({ color: 0xffdf8a, toneMapped: false }))
+    const kaca = this.catat(new THREE.PlaneGeometry(0.4, 0.4))
+    for (const x of [-0.6, 0.6]) { const m = new THREE.Mesh(kaca, terang); m.position.set(x, 0.88, 0.711); g.add(m) }
+    const alas = new THREE.Mesh(this.catat(new THREE.CylinderGeometry(1.4, 1.5, 0.16, 48)), this.bahan(0x1d6a4b, 0.6)); alas.position.y = 0.08
+    const bibir = new THREE.Mesh(this.catat(new THREE.TorusGeometry(1.42, 0.035, 8, 64)), this.catat(new THREE.MeshBasicMaterial({ color: 0x8df0bd }))); bibir.rotation.x = Math.PI / 2; bibir.position.y = 0.16
+    const lampu = new THREE.PointLight(0xffdf9a, 9, 6); lampu.position.set(0, 1.2, 2)
+    g.add(dinding, atap, pintu, alas, bibir, lampu)
+    g.position.set(TITIK.server.x + 0.9, 0, TITIK.server.z + 0.5)
+    g.visible = false
+    this.scene.add(g)
   }
 
   /** Kubah pelindung ponsel, tampil saat pemain memilih dengan aman. */
@@ -345,9 +384,12 @@ export class Adegan {
     const bidang = this.catat(new THREE.PlaneGeometry(1, 1))
     const jatuh = (x: number, z: number, u: number) => {
       const m = new THREE.Mesh(bidang, bayang); m.rotation.x = -Math.PI / 2; m.position.set(x + 0.18, 0.012, z - 0.1); m.scale.setScalar(u); this.scene.add(m)
+      return m
     }
-    for (const n of ['ponsel', 'server', 'rekening'] as const) jatuh(TITIK[n].x, TITIK[n].z, 4.2)
-    jatuh(this.penipu.position.x, this.penipu.position.z, 2.1)
+    jatuh(TITIK.ponsel.x, TITIK.ponsel.z, 4.2)
+    this.rumahAsli.add(jatuh(0, 0, 4.4))
+    for (const n of ['server', 'rekening'] as const) this.jahat.push(jatuh(TITIK[n].x, TITIK[n].z, 4.2))
+    this.jahat.push(jatuh(this.penipu.position.x, this.penipu.position.z, 2.1))
 
     const pendar = bulat('rgba(255,255,255,1)', 'rgba(255,255,255,0)')
     const cahaya = (warna: number, x: number, y: number, z: number, u: number, o: number) => {
@@ -394,15 +436,16 @@ export class Adegan {
       kendali: new THREE.MeshBasicMaterial({ color: WARNA.kendali, toneMapped: false }),
       sebar: new THREE.MeshBasicMaterial({ color: WARNA.sebar, toneMapped: false }),
       tahan: new THREE.MeshBasicMaterial({ color: WARNA.tahan, toneMapped: false }),
+      tenang: new THREE.MeshBasicMaterial({ color: 0xeafff3, toneMapped: false }),
     }
-    const bentuk: Record<JenisLangkah, THREE.BufferGeometry> = { data: kotakData, uang: lembar, kendali: bola, sebar: amplop, tahan: amplop }
+    const bentuk: Record<JenisLangkah, THREE.BufferGeometry> = { data: kotakData, uang: lembar, kendali: bola, sebar: amplop, tahan: amplop, tenang: amplop }
     for (const j of Object.keys(RUTE) as JenisLangkah[]) {
       const [a, b] = RUTE[j].map((n) => TITIK[n])
       const tengah = a.clone().lerp(b, 0.5)
       tengah.y += j === 'uang' ? 3 : j === 'sebar' ? 1.5 : 2.1
       if (j === 'uang') tengah.z += 1.2
       if (j === 'data') tengah.x -= 0.5
-      if (j === 'kendali' || j === 'tahan') { tengah.x -= 1.1; tengah.z += 0.8 }
+      if (j === 'kendali' || j === 'tahan' || j === 'tenang') { tengah.x -= 1.1; tengah.z += 0.8 }
       const kurva = new THREE.QuadraticBezierCurve3(a, tengah, b)
       const peta = this.catat(strip.clone())
       peta.wrapS = THREE.RepeatWrapping
@@ -444,6 +487,12 @@ export class Adegan {
     this.awal = this.tenang ? 0 : 0.7
     this.bingkaiLangkah = -1
     this.kontak.visible = langkah.some((l) => l.jenis === 'sebar')
+    const damai = langkah.some((l) => l.jenis === 'tenang')
+    for (const o of this.jahat) o.visible = !damai
+    for (const k of this.kilau) k.visible = !damai
+    this.sinarServer.visible = !damai
+    this.rumahAsli.visible = damai
+    this.redup = 0
     this.mulai()
   }
   /** Lompat ke satu langkah saat pemain mengetuk daftar penjelasan. */
@@ -489,7 +538,7 @@ export class Adegan {
     // Jalur dan muatan
     for (const j of Object.keys(RUTE) as JenisLangkah[]) {
       const { kurva, pipa } = this.jalur[j]
-      const nyala = l?.jenis === j
+      const nyala = l?.jenis === j && !(j === 'tahan' && p > 0.72)
       const pernah = this.langkah.slice(0, Math.max(0, i)).some((q) => q.jenis === j) && t >= 0
       const target = nyala ? 1 : pernah ? 0.3 : 0
       pipa.material.opacity += (target - pipa.material.opacity) * (dt ? Math.min(1, dt * 6) : 1)
@@ -535,12 +584,12 @@ export class Adegan {
       this.cincin.visible = true
       this.cincin.position.set(TITIK[tujuan].x, 0.19, TITIK[tujuan].z)
       this.cincin.scale.setScalar(1.25 + q * 0.9)
-      this.cincin.material.color.set(WARNA[l.jenis])
+      this.cincin.material.color.set(l.jenis === 'tahan' ? WARNA.tenang : WARNA[l.jenis])
       this.cincin.material.opacity = (1 - q) * jepit((p - 0.3) * 5) * 0.9
     } else this.cincin.visible = false
 
     // Percikan saat muatan tiba di tujuan, atau saat menghantam perisai
-    const tiba = l ? (l.jenis === 'tahan' ? jepit((p - 0.27) * 9) * jepit((0.86 - p) * 9) : jepit((p - 0.42) * 9) * jepit((0.96 - p) * 9)) : 0
+    const tiba = l && l.jenis !== 'tenang' ? (l.jenis === 'tahan' ? jepit((p - 0.27) * 9) * jepit((0.86 - p) * 9) : jepit((p - 0.42) * 9) * jepit((0.96 - p) * 9)) : 0
     this.percik.visible = tiba > 0.01 && !this.tenang
     if (l && this.percik.visible) {
       const titik = l.jenis === 'tahan' ? this.jalur.tahan.kurva.getPoint(0.66, this.v) : this.v.copy(TITIK[RUTE[l.jenis][1]])
@@ -558,14 +607,15 @@ export class Adegan {
     }
 
     // Perisai mengembang, lalu berdenyut tiap kali dihantam
-    const lindung = this.langkah.some((q) => q.jenis === 'tahan')
+    const damai = this.langkah.some((q) => q.jenis === 'tenang')
+    const lindung = damai || this.langkah.some((q) => q.jenis === 'tahan')
     this.perisai.visible = lindung
     if (lindung) {
       const buka = this.tenang ? 1 : halus(jepit(jam / 0.7)), denyut = tiba * (0.5 + 0.5 * Math.sin(jam * 13)) * g
       this.perisai.scale.setScalar(Math.max(0.01, buka * (1 + denyut * 0.025)))
       this.perisai.rotation.y = jam * 0.18 * g
       this.bahanPerisai[0].opacity = 0.13 + denyut * 0.16
-      this.bahanPerisai[1].opacity = 0.2 + denyut * 0.4
+      this.bahanPerisai[1].opacity = damai ? 0.05 : 0.2 + denyut * 0.4
     }
 
     // Saat menyebar ke kontak, jendela rumah di kampung ikut memerah satu per satu
@@ -578,7 +628,7 @@ export class Adegan {
     }
 
     // Penipu mencondong saat data masuk dan tersentak saat serangannya tertahan
-    const senang = l && l.jenis !== 'tahan' ? jepit((p - 0.35) * 3) : 0
+    const senang = l && l.jenis !== 'tahan' && l.jenis !== 'tenang' ? jepit((p - 0.35) * 3) : 0
     this.penipu.rotation.x = senang * 0.09
     this.penipu.rotation.z = (l?.jenis === 'tahan' ? tiba * Math.sin(jam * 17) * 0.06 : Math.sin(jam * 1.1) * 0.02) * g
     this.penipu.position.y = Math.abs(Math.sin(jam * 5)) * 0.07 * senang * g
@@ -587,6 +637,8 @@ export class Adegan {
     // Ponsel berubah merah begitu dikendalikan, dan tetap merah sesudahnya
     const kuasa = this.langkah.findIndex((q) => q.jenis === 'kendali')
     const merah = kuasa >= 0 && t >= 0 && (i > kuasa || (i === kuasa && p > 0.45)) ? 1 : 0
+    const sah = damai && (p > 0.42 || i > 0) ? 1 : 0
+    this.layarSah.opacity += (sah - this.layarSah.opacity) * (dt ? Math.min(1, dt * 5) : 1)
     this.layarBahaya.opacity += (merah - this.layarBahaya.opacity) * (dt ? Math.min(1, dt * 5) : 1)
     this.sinarPonsel.color.setRGB(1, 1 - 0.75 * this.layarBahaya.opacity, 1 - 0.8 * this.layarBahaya.opacity)
     const getar = l && RUTE[l.jenis][0] === 'ponsel' && p < 0.3 ? Math.sin(jam * 46) * 0.018 * g : 0
@@ -602,11 +654,16 @@ export class Adegan {
     const sibuk = l && (l.jenis === 'data' || l.jenis === 'kendali')
     const c = new THREE.Color()
     for (let k = 0; k < 18; k++) {
-      const hidup = this.tenang || Math.sin(jam * (sibuk ? 11 : 3.2) + k * 2.4) > -0.15
+      const hidup = this.redup < 0.5 && (this.tenang || Math.sin(jam * (sibuk ? 11 : 3.2) + k * 2.4) > -0.15)
       this.lampuServer.setColorAt(k, c.set(hidup ? (k % 3 === 2 ? 0xffc629 : 0xff4a3a) : 0x3a1512))
     }
     this.lampuServer.instanceColor!.needsUpdate = true
-    this.sinarServer.intensity = (sibuk ? 22 : 11) + Math.sin(jam * 5) * 2 * g
+    // Begitu serangan tertahan, wilayah penipu ikut meredup
+    const usai = l?.jenis === 'tahan' && p > 0.55
+    this.redup += ((usai ? 1 : 0) - this.redup) * (dt ? Math.min(1, dt * 3) : 1)
+    this.sinarServer.intensity = ((sibuk ? 22 : 11) + Math.sin(jam * 5) * 2 * g) * (1 - this.redup * 0.92)
+    this.kilau[0].material.opacity *= 1 - this.redup
+    this.kilau[1].material.opacity = 0.4 * (1 - this.redup)
 
     // Kamera: mendekat di awal, lalu mengayun pelan ke arah kejadian
     const masuk = this.tenang ? 1 : halus(jepit(jam / 1.6))
@@ -627,11 +684,17 @@ export class Adegan {
     }
     const simpul = {} as Record<Simpul, LabelPos>
     for (const n of Object.keys(TITIK) as Simpul[])
-      simpul[n] = layar(this.v3.copy(TITIK[n]).add(this.v2.set(0, TINGGI_LABEL[n], 0)), n !== 'kontak' || this.kontak.visible)
-    const ikut = l ? this.jalur[l.jenis].kurva.getPoint(this.tenang ? 0.5 : 0.42 + 0.16 * halus(jepit(p * 1.5)), this.v3) : this.v3.set(0, 0, 0)
+      simpul[n] = layar(this.v3.copy(TITIK[n]).add(this.v2.set(0, TINGGI_LABEL[n], 0)), this.labelTampak(n, damai, l?.jenis === 'tahan', usai))
+    const ikut = l ? this.jalur[l.jenis].kurva.getPoint(this.tenang ? 0.5 : (RUTE[l.jenis][0] === 'server' ? 0.3 : 0.42) + 0.16 * halus(jepit(p * 1.5)), this.v3) : this.v3.set(0, 0, 0)
     this.saatBingkai({ simpul, muatan: layar(ikut, !!l && (this.tenang || (p > 0.04 && p < 0.97))) })
   }
   private merahnya = new THREE.Color(0xff4a3a)
+  private labelTampak(n: Simpul, damai: boolean, tahan: boolean, usai: boolean) {
+    if (n === 'ponsel') return true
+    if (n === 'kontak') return this.kontak.visible
+    if (n === 'rekening') return !damai && !tahan
+    return !usai
+  }
   private v2 = new THREE.Vector3()
   private v3 = new THREE.Vector3()
 

@@ -1,10 +1,11 @@
 /** Bunyi disintesis langsung di peramban, tanpa berkas audio. */
 const KUNCI = 'suspect:suara'
-export type Bunyi = 'ketuk' | 'aman' | 'bahaya' | 'data' | 'uang' | 'kendali' | 'sebar' | 'tahan' | 'hasil'
+export type Bunyi = 'ketuk' | 'aman' | 'bahaya' | 'data' | 'uang' | 'kendali' | 'sebar' | 'tahan' | 'tenang' | 'hasil'
 
 let ctx: AudioContext | undefined
 let keluaran: GainNode | undefined
-let nyala = (() => { try { return localStorage.getItem(KUNCI) !== 'mati' } catch { return true } })()
+// Mulai senyap. Suara hanya menyala kalau pemain sendiri yang menyalakannya.
+let nyala = (() => { try { return localStorage.getItem(KUNCI) === 'nyala' } catch { return false } })()
 
 export const suaraNyala = () => nyala
 export function aturSuara(v: boolean) {
@@ -47,6 +48,7 @@ const RESEP: Record<Bunyi, () => void> = {
   kendali: () => { nada(0, 720, 180, 0.5, 0.35, 'sawtooth'); nada(0.42, 240, 240, 0.14, 0.3, 'square'); nada(0.62, 240, 240, 0.14, 0.3, 'square') },
   sebar: () => { for (let k = 0; k < 7; k++) nada(k * 0.11 + (k % 2) * 0.03, 620 + k * 45, 690 + k * 45, 0.08, 0.2, 'triangle') },
   tahan: () => { for (let k = 0; k < 3; k++) { nada(1.1 + k * 0.32, 340, 190, 0.18, 0.45, 'triangle'); nada(1.1 + k * 0.32, 1300, 1700, 0.12, 0.1) } },
+  tenang: () => { nada(0.9, 587, 587, 0.22, 0.28, 'triangle'); nada(1.08, 784, 784, 0.4, 0.28, 'triangle') },
   hasil: () => [523, 659, 784, 1047].forEach((f, k) => nada(k * 0.13, f, f, k === 3 ? 0.6 : 0.2, 0.4, 'triangle')),
 }
 

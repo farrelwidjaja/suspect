@@ -19,7 +19,7 @@ SUSPECT puts them in front of the message, lets them choose, and shows the conse
 1. Open the inbox. It holds 12 messages: 10 follow scam patterns common in Indonesia, and 2 are genuine, so suspecting everything is not a winning strategy.
 2. Read a message and pick one of five actions: open the link, reply, ignore, verify through an official channel, or report.
 3. A dangerous choice plays a 3D scene of data and money leaving your phone for the scammer's server and account, one step at a time.
-4. A safe choice raises a shield that stops the attack, earns points and explains why it was safe. You can still watch what would have happened.
+4. A safe choice raises a shield that stops the attack, or shows a calm scene when the message is genuine, earns points and explains why it was safe. You can still watch what would have happened.
 5. Every message ends with its red flags, or the signs that it is genuine, highlighted in the original text.
 6. Finish all twelve to get a *Kebal Tipu* (scam-proof) score out of 100, a shareable score card, six habits to keep, and the official reporting channels.
 
@@ -77,7 +77,7 @@ The result can be wrong, and the interface says so. A low score never claims tha
 - Vite, React and TypeScript
 - A logistic regression text classifier trained with scikit-learn and run in plain TypeScript, about 33 KB compressed
 - three.js for the attack scene, loaded only when it is needed. All models are built in code, with no downloaded assets
-- Web Audio for sound effects, synthesised in the browser, with a mute button
+- Web Audio for sound effects, synthesised in the browser, off until the player turns them on
 - Overpass, a typeface derived from road signs, self-hosted
 - Node's built-in test runner
 

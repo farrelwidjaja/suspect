@@ -64,12 +64,12 @@ export function Periksa() {
                 <p>{n.peluang >= 0.5
                   ? <>Peluang penipuan <strong>{Math.min(99, Math.round(n.peluang * 100))}%</strong>, berdasarkan pesan-pesan yang pernah dipelajari.</>
                   : <>Lebih mirip pesan biasa. Peluang penipuan <strong>{Math.max(1, Math.round(n.peluang * 100))}%</strong>.</>}</p>
-                {n.peluang >= 0.5 && n.kata.length > 0 && <p>Kata yang paling memengaruhi: {n.kata.map((k) => <span key={k} className="kata">{k}</span>)}</p>}
+                {n.peluang >= 0.5 && n.kata.length > 0 && <p>Kata yang paling memengaruhi: {n.kata.map((k) => <span key={k}><span className="kata">{k}</span>{' '}</span>)}</p>}
               </div>
             )}
-            <p className="gelembung sorot">{h.potong.map((p, i) => p.nomor ? <mark key={i}>{p.teks}<sup>{p.nomor}</sup></mark> : <span key={i}>{p.teks}</span>)}</p>
+            <p className="gelembung sorot">{h.potong.map((p, i) => p.nomor ? <mark key={i}>{p.teks}{'\u00a0'}<sup>{p.nomor}</sup></mark> : <span key={i}>{p.teks}</span>)}</p>
             {h.temuan.length > 0 && (
-              <ol className="temuan">{h.temuan.map((t) => <li key={t.aturan.id}><span className="no" aria-hidden="true">{t.nomor}</span><div><strong>{t.aturan.judul}</strong><p>{t.aturan.kenapa}</p></div></li>)}</ol>
+              <ol className="temuan">{h.temuan.map((t) => <li key={t.aturan.id}><span className="no" aria-hidden="true">{t.nomor}</span>{' '}<div><strong>{t.aturan.judul}</strong>{' '}<p>{t.aturan.kenapa}</p></div></li>)}</ol>
             )}
             {h.tingkat !== 'rendah' && <a className="tombol" href="#/lapor">Lihat cara lapor</a>}
             <p className="catatan">Skor menggabungkan pendapat AI dan daftar tanda bahaya. Keduanya bisa keliru. Kalau ragu, tanyakan ke orang yang kamu percaya.</p>

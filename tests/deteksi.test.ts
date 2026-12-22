@@ -2,13 +2,12 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { periksa } from '../src/lib/deteksi.ts'
 import { readFileSync } from 'node:fs'
-import { SKENARIO, URUTAN_AKSI } from '../src/data/skenario.ts'
+import { SKENARIO, URUTAN_AKSI, cuplikan, kerugian, polos } from '../src/data/skenario.ts'
 import { buatModel } from '../src/lib/model.ts'
 
 const baca = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8')
 const model = buatModel(JSON.parse(baca('../src/lib/model.json')))
 
-const polos = (s: string) => s.replace(/\[\[\d+\|(.*?)\]\]/g, '$1')
 
 test('penipuan di permainan terbaca tinggi, pesan asli tidak', () => {
   for (const s of SKENARIO) {
@@ -80,4 +79,18 @@ test('aturan dan model digabung pada set uji yang tidak dipakai melatih', () => 
   console.log(`penipuan ditandai ${ditandai}/${hasil.filter((x) => x.tipu).length}, pesan wajar dituduh tinggi ${dituduh}, sedang ${hasil.filter((x) => !x.tipu && x.h.tingkat === 'sedang').length} dari ${hasil.filter((x) => !x.tipu).length}`)
   for (const x of hasil) if (x.tipu === (x.h.tingkat === 'rendah')) console.log(' ', x.tipu, x.h.skor, x.t)
   assert.ok(ditandai >= 18 && dituduh <= 1)
+})
+
+test('pratinjau kotak masuk selalu sama dengan awal pesannya', () => {
+  for (const s of SKENARIO) assert.ok(polos(s.pesan[0]).startsWith(cuplikan(s).replace(/…$/, '')), s.id)
+})
+
+test('pesan asli punya adegan tenang', () => {
+  for (const s of SKENARIO) assert.equal(!!s.asli, !!s.damai, s.id)
+})
+
+test('uang hilang dan data dicuri dihitung terpisah', () => {
+  const alur = (id: string) => SKENARIO.find((s) => s.id === id)!.pilihan.klik.alur!
+  assert.deepEqual(kerugian([alur('diretas')]), { rupiah: 0, pesanUang: 0, data: ['Kode masuk'] })
+  assert.deepEqual(kerugian([alur('diretas'), alur('qris'), alur('undangan')]), { rupiah: 3585000, pesanUang: 2, data: ['Kode masuk', 'Kode OTP'] })
 })

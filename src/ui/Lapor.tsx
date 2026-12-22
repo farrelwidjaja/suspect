@@ -2,7 +2,7 @@ import { KANAL, TIPS } from '../data/tips.ts'
 import { Ikon } from './Ikon.tsx'
 
 export function Tips() {
-  return <ul className="tips">{TIPS.map((t) => <li key={t.judul}><strong>{t.judul}</strong><p>{t.isi}</p></li>)}</ul>
+  return <ul className="tips">{TIPS.map((t) => <li key={t.judul}><strong>{t.judul}</strong>{' '}<p>{t.isi}</p></li>)}</ul>
 }
 
 export function Kanal() {

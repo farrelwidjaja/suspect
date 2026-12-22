@@ -13,7 +13,7 @@ export function Beranda({ dijawab }: { dijawab: number }) {
           <h1>Pesan asing harap diperiksa dulu</h1>
           <p>Berlaku 1 × 24 jam</p>
         </div>
-        <p className="pembuka">Ada {SKENARIO.length} pesan masuk di ponsel simulasi ini, dan tidak semuanya penipuan. Baca, lalu pilih tindakanmu. Kalau salah langkah, kamu akan melihat ke mana data dan uangmu pergi.</p>
+        <p className="pembuka">{`Ada ${SKENARIO.length} pesan masuk di ponsel simulasi ini, dan tidak semuanya penipuan. Baca, lalu pilih tindakanmu. Kalau salah langkah, kamu akan melihat ke mana data dan uangmu pergi.`}</p>
         <div className="baris-tombol">
           <a className="tombol utama besar" href="#/main">{sedang ? `Lanjutkan, sudah ${dijawab} dari ${SKENARIO.length}` : 'Buka kotak masuk'}</a>
           <a className="tombol besar" href="#/periksa">Periksa pesanmu sendiri</a>

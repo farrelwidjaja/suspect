@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { SKENARIO, pangkat, rupiah } from '../data/skenario.ts'
+import { SKENARIO, kecilkan, kerugian, pangkat, rupiah } from '../data/skenario.ts'
 import { gambarKartu } from '../lib/kartu.ts'
 import { useHitung } from '../lib/gerak.ts'
 import { bunyi } from '../lib/suara.ts'
@@ -13,7 +13,7 @@ export function Hasil({ jawaban, ulang }: { jawaban: Jawaban; ulang: () => void 
     const sisa = SKENARIO.length - dijawab.length
     return (
       <main className="halaman"><h1>Skormu belum selesai dihitung</h1>
-        <p className="pembuka">Masih ada {sisa} pesan yang belum kamu jawab.</p>
+        <p className="pembuka">{`Masih ada ${sisa} pesan yang belum kamu jawab.`}</p>
         <a className="tombol utama" href="#/main">Lanjutkan ke kotak masuk</a></main>
     )
   }
@@ -27,7 +27,7 @@ function Selesai({ jawaban, ulang, kabar, setKabar }: { jawaban: Jawaban; ulang:
   useEffect(() => bunyi('hasil'), [])
   const g = pangkat(skor)
   const kena = dijawab.filter((s) => s.pilihan[jawaban[s.id]].level === 'bahaya')
-  const rugi = kena.reduce((n, s) => n + s.pilihan[jawaban[s.id]].alur!.reduce((m, l) => m + (l.rugi ?? 0), 0), 0)
+  const rugi = kerugian(kena.map((s) => s.pilihan[jawaban[s.id]].alur!))
   const alamat = location.href.split('#')[0]
   const teks = `Skor Kebal Tipu saya ${skor} dari 100 (${g.nama}). Coba punyamu di SUSPECT:`
 
@@ -73,7 +73,12 @@ function Selesai({ jawaban, ulang, kabar, setKabar }: { jawaban: Jawaban; ulang:
       <section>
         <h2>{kena.length ? `${kena.length} pesan berhasil menipumu` : 'Tidak ada pesan yang berhasil menipumu'}</h2>
         {kena.length > 0 && <>
-          <p>{rugi > 0 && <>Kalau ini sungguhan, uang yang hilang {rupiah(rugi)}. </>}Buka lagi untuk membaca tanda bahayanya.</p>
+          <p>Kalau ini sungguhan, inilah kerugianmu:</p>
+          <dl className="rugi-akhir">
+            <div><dt>Uang hilang</dt>{' '}<dd>{rugi.rupiah ? `${rupiah(rugi.rupiah)} dari ${rugi.pesanUang} pesan` : 'Tidak ada'}</dd></div>{' '}
+            <div><dt>Data dicuri</dt>{' '}<dd>{rugi.data.length ? rugi.data.map((d, i) => (i ? kecilkan(d) : d)).join(', ') : 'Tidak ada'}</dd></div>
+          </dl>
+          <p>Buka lagi pesannya untuk membaca tanda bahayanya.</p>
           <ul className="daftar-kena">{kena.map((s) => <li key={s.id}><a href={'#/main/' + s.id}>{s.modus}</a></li>)}</ul>
         </>}
       </section>
