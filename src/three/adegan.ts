@@ -684,15 +684,15 @@ export class Adegan {
     }
     const simpul = {} as Record<Simpul, LabelPos>
     for (const n of Object.keys(TITIK) as Simpul[])
-      simpul[n] = layar(this.v3.copy(TITIK[n]).add(this.v2.set(0, TINGGI_LABEL[n], 0)), this.labelTampak(n, damai, l?.jenis === 'tahan', usai))
+      simpul[n] = layar(this.v3.copy(TITIK[n]).add(this.v2.set(0, TINGGI_LABEL[n], 0)), this.labelTampak(n, damai, usai))
     const ikut = l ? this.jalur[l.jenis].kurva.getPoint(this.tenang ? 0.5 : (RUTE[l.jenis][0] === 'server' ? 0.3 : 0.42) + 0.16 * halus(jepit(p * 1.5)), this.v3) : this.v3.set(0, 0, 0)
     this.saatBingkai({ simpul, muatan: layar(ikut, !!l && (this.tenang || (p > 0.04 && p < 0.97))) })
   }
   private merahnya = new THREE.Color(0xff4a3a)
-  private labelTampak(n: Simpul, damai: boolean, tahan: boolean, usai: boolean) {
+  private labelTampak(n: Simpul, damai: boolean, usai: boolean) {
     if (n === 'ponsel') return true
     if (n === 'kontak') return this.kontak.visible
-    if (n === 'rekening') return !damai && !tahan
+    if (n === 'rekening' && damai) return false
     return !usai
   }
   private v2 = new THREE.Vector3()

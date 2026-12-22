@@ -90,7 +90,7 @@ Requires Node.js 22 or newer.
 ```bash
 npm ci
 npm run dev       # development server
-npm test          # model, checker and scenario tests
+npm test          # model, checker, scenario and sound tests
 npm run build     # static files in dist/
 npm run preview   # serve the production build
 ```
@@ -105,7 +105,7 @@ src/lib/         AI model, message checker, sound, score card, saved progress
 ml/              training script, training messages and evaluation
 src/three/       the 3D attack scene
 src/ui/          screens
-tests/           model, checker and scenario tests
+tests/           model, checker, scenario and sound tests
 ```
 
 ## A note on the content

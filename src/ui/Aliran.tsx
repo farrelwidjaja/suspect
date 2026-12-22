@@ -89,6 +89,8 @@ export function Aliran({ langkah, contoh = false }: { langkah: Langkah[]; contoh
 
   const l = langkah[kini] ?? langkah[0]
   const damai = l.jenis === 'tenang'
+  // Di balik perisai, label penipu dibuat redup supaya pilihan aman tidak terlihat seperti alarm
+  const nada = damai ? ' damai' : langkah.some((x) => x.jenis === 'tahan') ? ' reda' : ''
   const nama = { ...NAMA, server: damai ? 'Pengirim asli' : NAMA.server }
   const total = langkah.slice(0, kini + 1).reduce((n, x) => n + (x.rugi ?? 0), 0)
   const rugi = useHitung(total)
@@ -100,7 +102,7 @@ export function Aliran({ langkah, contoh = false }: { langkah: Langkah[]; contoh
         {!gagal && siap && (
           <div className="label-3d" aria-hidden="true">
             {(Object.keys(NAMA) as Simpul[]).map((n) => (
-              <span key={n} ref={(e) => { label.current[n] = e }} className={'lb lb-' + n + (damai ? ' damai' : '')}>{nama[n]}</span>
+              <span key={n} ref={(e) => { label.current[n] = e }} className={'lb lb-' + n + (n === 'ponsel' && !damai ? '' : nada)}>{nama[n]}</span>
             ))}
             <span ref={(e) => { label.current.muatan = e }} className={'lb lb-muatan j-' + l.jenis}>{l.label}</span>
           </div>
