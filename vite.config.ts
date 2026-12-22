@@ -12,8 +12,11 @@ const csp = [
 const cspPlugin: Plugin = {
   name: 'csp',
   apply: 'build',
-  transformIndexHtml: () => [
+  transformIndexHtml: (_html, ctx) => [
     { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: csp }, injectTo: 'head-prepend' },
+    // The typeface is requested together with the page, so text does not change shape after loading.
+    ...Object.keys(ctx.bundle ?? {}).filter((f) => f.endsWith('.woff2')).map((f) => (
+      { tag: 'link', attrs: { rel: 'preload', href: './' + f, as: 'font', type: 'font/woff2', crossorigin: true }, injectTo: 'head' as const })),
   ],
 }
 

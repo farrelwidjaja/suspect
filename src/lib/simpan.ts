@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { POIN, SKENARIO, type Aksi } from '../data/skenario.ts'
+import { gerakTenang } from './gerak.ts'
 
 export type Jawaban = Record<string, Aksi>
 const KUNCI = 'suspect:jawaban'
@@ -28,11 +30,19 @@ export const poinDari = (j: Jawaban) => SKENARIO.reduce((n, s) => n + (j[s.id] ?
 /** Skor akhir 0 sampai 100, berapa pun jumlah skenarionya. */
 export const skorDari = (j: Jawaban) => Math.round((poinDari(j) / (SKENARIO.length * POIN.aman)) * 100)
 
+/** Perpindahan layar yang halus kalau peramban mendukungnya, dan langsung kalau tidak. */
+export function halusi(ubah: () => void) {
+  if (!document.startViewTransition || gerakTenang() || document.hidden) { ubah(); return }
+  const t = document.startViewTransition(() => flushSync(ubah))
+  // Perpindahan yang disusul perpindahan lain dibatalkan oleh peramban. Itu wajar, bukan galat.
+  t.ready.catch(() => {}); t.finished.catch(() => {}); t.updateCallbackDone.catch(() => {})
+}
+
 export function useRute() {
   const ambil = () => location.hash.replace(/^#\/?/, '')
   const [rute, setRute] = useState(ambil)
   useEffect(() => {
-    const f = () => { setRute(ambil()); window.scrollTo(0, 0) }
+    const f = () => halusi(() => { setRute(ambil()); window.scrollTo(0, 0) })
     addEventListener('hashchange', f)
     return () => removeEventListener('hashchange', f)
   }, [])

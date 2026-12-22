@@ -8,7 +8,8 @@ export interface Bingkai { simpul: Record<Simpul, LabelPos>; muatan: LabelPos }
 
 export const DURASI_LANGKAH = 4.2
 
-const WARNA: Record<JenisLangkah, number> = { data: 0x6cc4ff, uang: 0xff7a68, kendali: 0xffc629, sebar: 0xffa03a, tahan: 0xff5a4a, tenang: 0x8df0bd }
+// Senada dengan warna label di gaya.css
+const WARNA: Record<JenisLangkah, number> = { data: 0x7cc7f5, uang: 0xff8573, kendali: 0xffcf4a, sebar: 0xffab57, tahan: 0xff6a58, tenang: 0xa6f0cb }
 const RUTE: Record<JenisLangkah, [Simpul, Simpul]> = {
   data: ['ponsel', 'server'], uang: ['ponsel', 'rekening'], kendali: ['server', 'ponsel'], sebar: ['ponsel', 'kontak'], tahan: ['server', 'ponsel'], tenang: ['server', 'ponsel'],
 }
@@ -39,6 +40,40 @@ function kotak(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: 
   c.fillStyle = isi; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill()
 }
 
+/** Perisai energi: tepi bercahaya, pola segi enam halus, terbuka dari bawah ke atas, dan beriak di titik yang dihantam. */
+const PERISAI_VERT = /* glsl */ `
+varying vec3 vN; varying vec3 vP; varying vec3 vV;
+void main() {
+  vP = position / ${PERISAI.toFixed(2)};
+  vec4 m = modelViewMatrix * vec4(position, 1.0);
+  vN = normalize(normalMatrix * normal); vV = normalize(-m.xyz);
+  gl_Position = projectionMatrix * m;
+}`
+const PERISAI_FRAG = /* glsl */ `
+uniform float uBuka, uKuat, uHantam, uRiak; uniform vec3 uTitik;
+varying vec3 vN; varying vec3 vP; varying vec3 vV;
+float segi(vec2 p) {
+  vec2 r = vec2(1.0, 1.7320508), h = r * 0.5;
+  vec2 a = mod(p, r) - h, b = mod(p - h, r) - h;
+  vec2 q = abs(dot(a, a) < dot(b, b) ? a : b);
+  return max(q.x, dot(q, normalize(r)));
+}
+void main() {
+  float tinggi = vP.y * 0.5 + 0.5;
+  if (tinggi > uBuka * 1.04) discard;
+  float hadap = abs(dot(normalize(vN), normalize(vV)));
+  float tepi = pow(1.0 - hadap, 2.6);
+  float garis = smoothstep(0.435, 0.492, segi(vP.xy * 5.2)) * smoothstep(0.12, 0.55, hadap);
+  float sudut = acos(clamp(dot(normalize(vP), uTitik), -1.0, 1.0));
+  float riak = exp(-pow((sudut - uRiak * 1.5) * 5.0, 2.0)) * uHantam * (1.0 - uRiak);
+  float panas = exp(-sudut * sudut * 9.0) * uHantam;
+  float sapu = (1.0 - smoothstep(0.0, 0.07, uBuka * 1.04 - tinggi)) * step(uBuka, 0.999);
+  float a = 0.045 + tepi * 0.85 + garis * (0.13 + 0.9 * riak + 0.75 * panas) + riak * 0.22 + panas * 0.2 + sapu * 0.8;
+  vec3 warna = mix(vec3(0.30, 0.86, 0.60), vec3(0.86, 1.0, 0.93), clamp(tepi * 0.6 + riak + panas + sapu, 0.0, 1.0));
+  gl_FragColor = vec4(warna, clamp(a, 0.0, 1.0) * uKuat);
+  #include <colorspace_fragment>
+}`
+
 /** Diorama kampung malam: ponsel pemain, server penipu, dan rekening penampung. */
 export class Adegan {
   private renderer: THREE.WebGLRenderer
@@ -59,7 +94,7 @@ export class Adegan {
   private percik!: THREE.InstancedMesh
   private arahPercik: { v: THREE.Vector3; fase: number }[] = []
   private perisai = new THREE.Group()
-  private bahanPerisai: THREE.MeshBasicMaterial[] = []
+  private bahanPerisai!: THREE.ShaderMaterial
   private penipu = new THREE.Group()
   /** Semua yang berbau penipu, disembunyikan pada adegan pesan asli. */
   private jahat: THREE.Object3D[] = []
@@ -94,12 +129,32 @@ export class Adegan {
     this.rasio = Math.min(window.devicePixelRatio || 1, 2)
     this.renderer.setPixelRatio(this.rasio)
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
-    this.renderer.toneMappingExposure = 1.25
+    this.renderer.toneMappingExposure = 1.16
     this.renderer.domElement.setAttribute('aria-hidden', 'true')
     wadah.appendChild(this.renderer.domElement)
-    this.scene.background = new THREE.Color(0x0a2c21)
-    this.scene.fog = new THREE.Fog(0x0a2c21, 13, 30)
+    this.scene.background = this.catat(kanvas(4, 256, (c) => {
+      const l = c.createLinearGradient(0, 0, 0, 256); l.addColorStop(0, '#0a2b20'); l.addColorStop(0.1, '#0c3628'); l.addColorStop(1, '#0c3628')
+      c.fillStyle = l; c.fillRect(0, 0, 4, 256)
+    }))
+    this.scene.fog = new THREE.Fog(0x0c3628, 13, 30)
+    this.pantulan()
     this.bangun()
+  }
+
+  /** Ruang kecil bercahaya lembut yang dipantulkan kaca dan logam, supaya bendanya tidak tampak seperti plastik. */
+  private pantulan() {
+    const ruang = new THREE.Scene()
+    const bola = new THREE.SphereGeometry(10, 24, 12)
+    const langit = new THREE.MeshBasicMaterial({ color: 0x1b5a44, side: THREE.BackSide })
+    const bidang = new THREE.PlaneGeometry(7, 3), putih = new THREE.MeshBasicMaterial({ color: 0xffffff }), hangat = new THREE.MeshBasicMaterial({ color: 0xffc98a })
+    putih.color.multiplyScalar(7); hangat.color.multiplyScalar(3)
+    const atas = new THREE.Mesh(bidang, putih); atas.position.set(-3, 7, 4); atas.lookAt(0, 0, 0)
+    const samping = new THREE.Mesh(bidang, hangat); samping.position.set(8, 2, 1); samping.lookAt(0, 0, 0)
+    ruang.add(new THREE.Mesh(bola, langit), atas, samping)
+    const pm = new THREE.PMREMGenerator(this.renderer)
+    this.scene.environment = this.catat(pm.fromScene(ruang, 0.03)).texture
+    this.scene.environmentIntensity = 0.6
+    pm.dispose(); for (const x of [bola, langit, bidang, putih, hangat]) x.dispose()
   }
 
   private catat<T extends { dispose(): void }>(x: T) { this.buang.push(x); return x }
@@ -109,12 +164,16 @@ export class Adegan {
 
   private bangun() {
     const s = this.scene
-    s.add(new THREE.HemisphereLight(0xb9e6d2, 0x0b2a20, 1.5))
-    const bulan = new THREE.DirectionalLight(0xe9f6ff, 2.2)
+    s.add(new THREE.HemisphereLight(0xb9e6d2, 0x0b2a20, 1.05))
+    const bulan = new THREE.DirectionalLight(0xe9f6ff, 2.1)
     bulan.position.set(-5, 9, 7)
-    s.add(bulan)
+    // Cahaya dari belakang memisahkan bentuk gelap dari latarnya
+    const tepi = new THREE.DirectionalLight(0x9fe8c8, 1.7)
+    tepi.position.set(5, 5, -9)
+    s.add(bulan, tepi)
 
-    const tanah = new THREE.Mesh(this.catat(new THREE.CircleGeometry(34, 48)), this.bahan(0x12442f, 1))
+    const tanahnya = this.bahan(0x0f3f2c, 1); tanahnya.envMapIntensity = 0.12
+    const tanah = new THREE.Mesh(this.catat(new THREE.CircleGeometry(34, 48)), tanahnya)
     tanah.rotation.x = -Math.PI / 2
     s.add(tanah)
     this.kampung()
@@ -170,7 +229,7 @@ export class Adegan {
       badan.setColorAt(i, c.setHSL(0.4 + acak() * 0.08, 0.2, 0.42 + acak() * 0.25))
       o.position.y = q.h + 0.21; o.scale.set(q.w * 1.12, 0.42, q.d * 1.12); o.updateMatrix()
       atap.setMatrixAt(i, o.matrix)
-      atap.setColorAt(i, c.setHSL(0.035 + acak() * 0.02, 0.4, 0.55 + acak() * 0.25))
+      atap.setColorAt(i, c.setHSL(0.045 + acak() * 0.02, 0.26, 0.5 + acak() * 0.22))
       for (const k of [0, 1]) {
         const dx = (k - 0.5) * q.w * 0.5
         o.position.set(q.x + dx * Math.cos(q.r) + (q.d / 2 + 0.006) * Math.sin(q.r), q.h * 0.52, q.z - dx * Math.sin(q.r) + (q.d / 2 + 0.006) * Math.cos(q.r))
@@ -187,7 +246,7 @@ export class Adegan {
   }
 
   private buatPonsel() {
-    const badan = new THREE.Mesh(this.catat(new RoundedBoxGeometry(1.5, 2.75, 0.2, 5, 0.1)), this.bahan(0x15201b, 0.35, 0.3))
+    const badan = new THREE.Mesh(this.catat(new RoundedBoxGeometry(1.5, 2.75, 0.2, 5, 0.1)), this.bahan(0x1b2622, 0.22, 0.75))
     const muka = this.catat(new THREE.PlaneGeometry(1.34, 2.55))
     const aman = this.catat(kanvas(268, 510, (c) => {
       kotak(c, 0, 0, 268, 510, 0, '#e5efe9')
@@ -233,11 +292,11 @@ export class Adegan {
 
   private buatServer() {
     const g = new THREE.Group()
-    const rak = new THREE.Mesh(this.catat(new RoundedBoxGeometry(1.7, 3, 1.1, 4, 0.07)), this.bahan(0x25302c, 0.45, 0.4))
+    const rak = new THREE.Mesh(this.catat(new RoundedBoxGeometry(1.7, 3, 1.1, 4, 0.07)), this.bahan(0x2a3632, 0.34, 0.7))
     rak.position.y = 1.66
     g.add(rak)
     const unit = this.catat(new RoundedBoxGeometry(1.46, 0.34, 0.1, 2, 0.03))
-    const bahanUnit = this.bahan(0x3d4b45, 0.5, 0.4)
+    const bahanUnit = this.bahan(0x46554f, 0.36, 0.7)
     const garis = this.catat(new THREE.BoxGeometry(0.62, 0.035, 0.02))
     const bahanGaris = this.bahan(0x1a2320, 0.8)
     const led = this.catat(new THREE.SphereGeometry(0.042, 10, 8))
@@ -256,7 +315,7 @@ export class Adegan {
     g.add(this.lampuServer)
     this.buang.push(this.lampuServer)
     g.position.set(TITIK.server.x, 0, TITIK.server.z)
-    this.sinarServer = new THREE.PointLight(0xff3b2a, 10, 7)
+    this.sinarServer = new THREE.PointLight(0xff5a42, 10, 7)
     this.sinarServer.position.set(TITIK.server.x, 2, TITIK.server.z + 1.9)
     this.scene.add(g, this.sinarServer)
     this.jahat.push(g)
@@ -264,11 +323,11 @@ export class Adegan {
 
   private buatRekening() {
     const g = new THREE.Group()
-    const brankas = new THREE.Mesh(this.catat(new RoundedBoxGeometry(1.6, 1.5, 1.15, 4, 0.08)), this.bahan(0x56645e, 0.4, 0.55))
+    const brankas = new THREE.Mesh(this.catat(new RoundedBoxGeometry(1.6, 1.5, 1.15, 4, 0.08)), this.bahan(0x5c6b65, 0.32, 0.8))
     brankas.position.set(0, 0.92, -0.25)
-    const pintu = new THREE.Mesh(this.catat(new RoundedBoxGeometry(1.3, 1.2, 0.08, 3, 0.04)), this.bahan(0x74847d, 0.35, 0.55))
+    const pintu = new THREE.Mesh(this.catat(new RoundedBoxGeometry(1.3, 1.2, 0.08, 3, 0.04)), this.bahan(0x84958d, 0.28, 0.8))
     pintu.position.set(0, 0.92, 0.34)
-    const roda = new THREE.Mesh(this.catat(new THREE.TorusGeometry(0.2, 0.035, 10, 32)), this.bahan(0xffc629, 0.35, 0.4))
+    const roda = new THREE.Mesh(this.catat(new THREE.TorusGeometry(0.2, 0.035, 10, 32)), this.bahan(0xffc629, 0.25, 0.75))
     roda.position.set(0.12, 0.95, 0.42)
     const poros = new THREE.Mesh(this.catat(new THREE.CylinderGeometry(0.07, 0.07, 0.1, 20)), roda.material)
     poros.rotation.x = Math.PI / 2; poros.position.copy(roda.position)
@@ -327,16 +386,17 @@ export class Adegan {
     const badan = new THREE.Mesh(this.catat(new THREE.LatheGeometry(p.map(([x, y]) => new THREE.Vector2(x, y)), 28)), kain)
     const tudung = new THREE.Mesh(this.catat(new THREE.SphereGeometry(0.37, 24, 18)), kain)
     tudung.position.y = 1.42; tudung.scale.set(1, 1.12, 1.05)
-    const gelap = new THREE.Mesh(this.catat(new THREE.SphereGeometry(0.27, 20, 14)), this.catat(new THREE.MeshBasicMaterial({ color: 0x0a0709 })))
+    const gelap = new THREE.Mesh(this.catat(new THREE.SphereGeometry(0.27, 20, 14)), this.catat(new THREE.MeshStandardMaterial({ color: 0x1c1012, roughness: 0.9 })))
     gelap.position.set(0, 1.41, 0.15)
-    const mata = this.catat(new THREE.SphereGeometry(0.036, 10, 8))
-    const nyala = this.catat(new THREE.MeshBasicMaterial({ color: 0xff4a3a, toneMapped: false }))
-    for (const x of [-0.09, 0.09]) { const m = new THREE.Mesh(mata, nyala); m.position.set(x, 1.45, 0.405); this.penipu.add(m) }
     const papan = new THREE.Mesh(this.catat(new RoundedBoxGeometry(0.74, 0.04, 0.46, 2, 0.02)), this.bahan(0x59655f, 0.4, 0.5))
     papan.position.set(0, 0.74, 0.66)
     const layar = new THREE.Mesh(this.catat(new RoundedBoxGeometry(0.74, 0.48, 0.03, 2, 0.02)), this.bahan(0x59655f, 0.4, 0.5))
     layar.position.set(0, 0.98, 0.9); layar.rotation.x = 0.22
-    this.penipu.add(badan, tudung, gelap, papan, layar)
+    // Hanya cahaya layar laptop yang mengenai bagian bawah tudungnya
+    const nyala = new THREE.Mesh(this.catat(new THREE.PlaneGeometry(0.66, 0.4)), this.catat(new THREE.MeshBasicMaterial({ color: 0xffb7a6, toneMapped: false })))
+    nyala.position.set(0, 0.98, 0.882); nyala.rotation.set(-0.22, Math.PI, 0)
+    const wajah = new THREE.PointLight(0xff7a5c, 1.5, 1.5); wajah.position.set(0, 1.12, 0.66)
+    this.penipu.add(badan, tudung, gelap, papan, layar, nyala, wajah)
     this.penipu.position.set(TITIK.server.x - 1.62, 0, TITIK.server.z + 0.1)
     this.penipu.rotation.y = 0.12
     this.scene.add(this.penipu)
@@ -365,10 +425,11 @@ export class Adegan {
 
   /** Kubah pelindung ponsel, tampil saat pemain memilih dengan aman. */
   private buatPerisai() {
-    const isi = this.catat(new THREE.MeshBasicMaterial({ color: 0x8df0bd, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }))
-    const rangka = this.catat(new THREE.MeshBasicMaterial({ color: 0xd8ffe9, transparent: true, opacity: 0, wireframe: true, depthWrite: false, toneMapped: false }))
-    this.bahanPerisai = [isi, rangka]
-    this.perisai.add(new THREE.Mesh(this.catat(new THREE.SphereGeometry(PERISAI, 40, 28)), isi), new THREE.Mesh(this.catat(new THREE.IcosahedronGeometry(PERISAI, 2)), rangka))
+    this.bahanPerisai = this.catat(new THREE.ShaderMaterial({
+      vertexShader: PERISAI_VERT, fragmentShader: PERISAI_FRAG, transparent: true, depthWrite: false, toneMapped: false,
+      uniforms: { uBuka: { value: 0 }, uKuat: { value: 1 }, uHantam: { value: 0 }, uRiak: { value: 0 }, uTitik: { value: new THREE.Vector3(0.6, 0.6, 0.5).normalize() } },
+    }))
+    this.perisai.add(new THREE.Mesh(this.catat(new THREE.SphereGeometry(PERISAI, 64, 40)), this.bahanPerisai))
     this.perisai.position.copy(TITIK.ponsel)
     this.perisai.visible = false
     this.scene.add(this.perisai)
@@ -404,7 +465,7 @@ export class Adegan {
       this.scene.add(t, b)
       cahaya(0xffc861, x, 1.95, z, 2.1, 0.4)
     }
-    this.kilau = [cahaya(0xff3322, TITIK.server.x, 1.9, TITIK.server.z + 0.8, 4.4, 0.25), cahaya(0xff3322, this.penipu.position.x, 1.45, this.penipu.position.z + 0.5, 1.1, 0.4)]
+    this.kilau = [cahaya(0xff4a36, TITIK.server.x, 1.9, TITIK.server.z + 0.8, 4.4, 0.2), cahaya(0xff7a5c, this.penipu.position.x, 1.12, this.penipu.position.z + 0.8, 1.2, 0.22)]
 
     this.percik = new THREE.InstancedMesh(this.catat(new THREE.TetrahedronGeometry(0.065)), this.catat(new THREE.MeshBasicMaterial({ toneMapped: false })), PERCIK)
     this.percik.frustumCulled = false; this.percik.visible = false
@@ -426,17 +487,24 @@ export class Adegan {
       kotak(c, 0, 0, 128, 160, 0, '#e8f6ff'); kotak(c, 0, 0, 128, 34, 0, '#2c86c9')
       for (let i = 0; i < 4; i++) kotak(c, 16, 54 + i * 24, i % 2 ? 66 : 96, 11, 5, '#7bb4da')
     }))
+    // Amplop: lipatan digambar di teksturnya, warnanya diberikan oleh bahannya
+    const surat = this.catat(kanvas(160, 108, (c) => {
+      kotak(c, 0, 0, 160, 108, 0, '#ffffff'); c.lineJoin = 'round'
+      c.fillStyle = 'rgba(40,10,6,.10)'; c.beginPath(); c.moveTo(0, 108); c.lineTo(62, 50); c.lineTo(98, 50); c.lineTo(160, 108); c.fill()
+      c.fillStyle = 'rgba(40,10,6,.20)'; c.beginPath(); c.moveTo(0, 0); c.lineTo(80, 66); c.lineTo(160, 0); c.fill()
+      c.strokeStyle = 'rgba(40,10,6,.45)'; c.lineWidth = 6; c.beginPath(); c.moveTo(2, 2); c.lineTo(80, 66); c.lineTo(158, 2); c.stroke()
+    }))
     const kotakData = this.catat(new RoundedBoxGeometry(0.34, 0.43, 0.05, 2, 0.02))
     const lembar = this.catat(new THREE.BoxGeometry(0.56, 0.28, 0.02))
     const bola = this.catat(new THREE.OctahedronGeometry(0.15))
-    const amplop = this.catat(new RoundedBoxGeometry(0.4, 0.27, 0.06, 2, 0.02))
+    const amplop = this.catat(new THREE.BoxGeometry(0.42, 0.285, 0.05))
     const bahan: Record<JenisLangkah, THREE.Material> = {
       data: new THREE.MeshBasicMaterial({ map: dokumen, toneMapped: false }),
       uang: new THREE.MeshBasicMaterial({ map: this.texUang(), toneMapped: false }),
       kendali: new THREE.MeshBasicMaterial({ color: WARNA.kendali, toneMapped: false }),
-      sebar: new THREE.MeshBasicMaterial({ color: WARNA.sebar, toneMapped: false }),
-      tahan: new THREE.MeshBasicMaterial({ color: WARNA.tahan, toneMapped: false }),
-      tenang: new THREE.MeshBasicMaterial({ color: 0xeafff3, toneMapped: false }),
+      sebar: new THREE.MeshBasicMaterial({ color: WARNA.sebar, map: surat, toneMapped: false }),
+      tahan: new THREE.MeshBasicMaterial({ color: WARNA.tahan, map: surat, toneMapped: false }),
+      tenang: new THREE.MeshBasicMaterial({ color: 0xeafff3, map: surat, toneMapped: false }),
     }
     const bentuk: Record<JenisLangkah, THREE.BufferGeometry> = { data: kotakData, uang: lembar, kendali: bola, sebar: amplop, tahan: amplop, tenang: amplop }
     for (const j of Object.keys(RUTE) as JenisLangkah[]) {
@@ -451,7 +519,7 @@ export class Adegan {
       peta.wrapS = THREE.RepeatWrapping
       peta.repeat.set(7, 1)
       const pipa = new THREE.Mesh(
-        this.catat(new THREE.TubeGeometry(kurva, 48, 0.06, 8)),
+        this.catat(new THREE.TubeGeometry(kurva, 56, 0.045, 8)),
         this.catat(new THREE.MeshBasicMaterial({ color: WARNA[j], map: peta, transparent: true, opacity: 0, toneMapped: false, depthWrite: false })),
       )
       this.jalur[j] = { kurva, pipa }
@@ -611,11 +679,12 @@ export class Adegan {
     const lindung = damai || this.langkah.some((q) => q.jenis === 'tahan')
     this.perisai.visible = lindung
     if (lindung) {
-      const buka = this.tenang ? 1 : halus(jepit(jam / 0.7)), denyut = tiba * (0.5 + 0.5 * Math.sin(jam * 13)) * g
-      this.perisai.scale.setScalar(Math.max(0.01, buka * (1 + denyut * 0.025)))
-      this.perisai.rotation.y = jam * 0.18 * g
-      this.bahanPerisai[0].opacity = 0.13 + denyut * 0.16
-      this.bahanPerisai[1].opacity = damai ? 0.05 : 0.2 + denyut * 0.4
+      const u = this.bahanPerisai.uniforms
+      u.uBuka.value = this.tenang ? 1 : halus(jepit(jam / 0.9))
+      u.uKuat.value = damai ? 0.42 : 1
+      u.uHantam.value = this.tenang ? 0 : tiba
+      u.uRiak.value = (jam * 1.5) % 1
+      u.uTitik.value.copy(this.jalur.tahan.kurva.getPoint(0.66, this.v)).sub(TITIK.ponsel).normalize()
     }
 
     // Saat menyebar ke kontak, jendela rumah di kampung ikut memerah satu per satu
@@ -663,7 +732,7 @@ export class Adegan {
     this.redup += ((usai ? 1 : 0) - this.redup) * (dt ? Math.min(1, dt * 3) : 1)
     this.sinarServer.intensity = ((sibuk ? 22 : 11) + Math.sin(jam * 5) * 2 * g) * (1 - this.redup * 0.92)
     this.kilau[0].material.opacity *= 1 - this.redup
-    this.kilau[1].material.opacity = 0.4 * (1 - this.redup)
+    this.kilau[1].material.opacity = 0.22 * (1 - this.redup)
 
     // Kamera: mendekat di awal, lalu mengayun pelan ke arah kejadian
     const masuk = this.tenang ? 1 : halus(jepit(jam / 1.6))

@@ -13,11 +13,27 @@ const JALUR: Record<string, string> = {
   periksa: 'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500 21 21',
   suara: 'M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11',
   senyap: 'M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5',
+  ai: 'M8 8h8v8H8zM10 4v4M14 4v4M10 16v4M14 16v4M4 10h4M4 14h4M16 10h4M16 14h4',
+  centang: 'M5 12.500l4.500 4.500L19 7.500',
+  silang: 'M6.500 6.500l11 11M17.500 6.500l-11 11',
+  seru: 'M12 5v8.500M12 18v.01',
+  orang: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 20.500c.8-4 3.800-6 7.500-6s6.700 2 7.500 6',
+  paket: 'M4 8l8-4.500L20 8v8.500l-8 4.500-8-4.500zM4 8l8 4.500L20 8M12 12.500V21M8 5.800l8 4.500',
+  bank: 'M4 9.500l8-5.500 8 5.500zM6 10v7M10 10v7M14 10v7M18 10v7M4 20h16',
+  hadiah: 'M4.500 11h15v9h-15zM3.500 7.500h17V11h-17zM12 7.500V20M12 7.500C9 7.500 7.500 6 8 4.700c.6-1.500 3.300-1 4 2.800.7-3.800 3.400-4.300 4-2.800.5 1.300-1 2.800-4 2.800z',
+  koin: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM9.500 15.500v-7h3a2.200 2.200 0 0 1 0 4.400h-3',
+  tas: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16',
+  grup: 'M9 11.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 19.500c.6-3.600 3.200-5.200 6.500-5.200s5.900 1.600 6.500 5.200M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.800c1.900.7 3.100 2.200 3.500 4.700',
+  toko: 'M4 10v10h16V10M3 10l2-6h14l2 6c0 1.500-1.300 2.500-3 2.500s-3-1-3-2.500c0 1.500-1.300 2.500-3 2.500S9 11.500 9 10c0 1.500-1.300 2.500-3 2.500S3 11.500 3 10zM10 20v-4.500h4V20',
+  perisai: 'M12 3l7 3v5c0 5-3 8.500-7 10-4-1.500-7-5-7-10V6z',
+  bagikan: 'M12 15V4M8 7.500L12 3.500l4 4M5 12v8h14v-8',
+  unduh: 'M12 4v11M8 11.500l4 4 4-4M5 19.500h14',
+  salin: 'M9 9h11v11H9zM15 9V4H4v11h5',
   telepon: 'M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z',
 }
 export function Ikon({ nama, besar = 24 }: { nama: string; besar?: number }) {
   return (
-    <svg width={besar} height={besar} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width={besar} height={besar} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={JALUR[nama]} />
     </svg>
   )

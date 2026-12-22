@@ -1,29 +1,34 @@
-import { SKENARIO } from '../data/skenario.ts'
+import { useBahasa } from '../lib/bahasa.ts'
 import { Aliran } from './Aliran.tsx'
-
-const ALUR = SKENARIO[0].pilihan.klik.alur!
+import { Dampak } from './Dampak.tsx'
 
 export function Beranda({ dijawab }: { dijawab: number }) {
-  const sedang = dijawab > 0 && dijawab < SKENARIO.length
+  const { T, S } = useBahasa()
+  const t = T.beranda
+  const selesai = dijawab === S.length
   return (
     <main className="beranda">
       <div className="beranda-kiri">
         <div className="plat plat-utama">
           <i className="sekrup" /><i className="sekrup" /><i className="sekrup" /><i className="sekrup" />
-          <h1>Pesan asing harap diperiksa dulu</h1>
-          <p>Berlaku 1 × 24 jam</p>
+          <h1>{t.plat}</h1>
+          <p>{t.cap}</p>
         </div>
-        <p className="pembuka">{`Ada ${SKENARIO.length} pesan masuk di ponsel simulasi ini, dan tidak semuanya penipuan. Baca, lalu pilih tindakanmu. Kalau salah langkah, kamu akan melihat ke mana data dan uangmu pergi.`}</p>
+        <p className="masalah">{t.masalah}</p>
+        <p className="cara">{t.cara}</p>
         <div className="baris-tombol">
-          <a className="tombol utama besar" href="#/main">{sedang ? `Lanjutkan, sudah ${dijawab} dari ${SKENARIO.length}` : 'Buka kotak masuk'}</a>
-          <a className="tombol besar" href="#/periksa">Periksa pesanmu sendiri</a>
+          <a className="tombol utama besar" href={selesai ? '#/hasil' : '#/main'}>{selesai ? t.lihatSkor : dijawab ? t.lanjut(dijawab, S.length) : t.mulai}</a>
+          <a className="tombol besar polos" href="#/periksa">{t.periksa}</a>
         </div>
-        <p className="catatan">Gratis, tanpa daftar. Semua nama, nomor, dan rekening di permainan ini fiktif.</p>
+        <p className="catatan">{t.catatan}{t.kurs && ' ' + t.kurs}</p>
       </div>
       <div className="beranda-kanan">
-        <p className="judul-contoh">Satu ketukan pada undangan palsu:</p>
-        <Aliran langkah={ALUR} contoh />
+        <Aliran langkah={S[0].pilihan.klik.alur!} contoh judul={t.contoh} />
       </div>
+      <section className="dampak">
+        <p className="inti">{t.inti}</p>
+        <Dampak judul={t.dampakJudul} />
+      </section>
     </main>
   )
 }

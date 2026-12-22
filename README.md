@@ -1,18 +1,45 @@
 # SUSPECT
 
-**A simulated inbox that lets Indonesians get scammed safely, plus an on-device AI that checks the messages they really receive.**
+**A practice simulator for facing scams. You can be scammed safely here before you face the real thing, and two of the twelve messages are genuine, so you learn to tell them apart instead of suspecting everything.**
 
-**Play it now: https://suspect-sigma.vercel.app**. No account needed.
+**Play in English: https://suspect-sigma.vercel.app/?lang=en**
 
-Built for ForgeHacks December 2026. The interface is in Indonesian because the people it is for read Indonesian.
+Main dalam Bahasa Indonesia: https://suspect-sigma.vercel.app
 
-![Home screen with a live 3D preview of an attack](docs/home.png)
+No account needed. Built for ForgeHacks December 2026. The app opens in Indonesian, the language of the people it is for. The EN/ID switch at the top changes everything except the messages you check yourself, and your choice is remembered on your device.
+
+![Home screen in English with a live 3D preview of an attack](docs/home.png)
 
 ## The problem
+
+From 22 November 2024 to 30 November 2025, the Indonesia Anti-Scam Centre (IASC) received **373,129 scam reports** with **Rp8.2 trillion** in total reported losses. **Rp389.3 billion** was successfully blocked, or about 4.76 percent.
+
+Update: up to 30 November 2026, IASC recorded **780,706 reports** and **Rp950.98 billion** in blocked funds. No percentage is given for this newer period, because we found no official total of losses for it. Both sets of figures count from 22 November 2024 but end on different dates, so they should not be read as a trend.
+
+Our view: it is better to stop a scam before the money is sent than to try to block it afterwards. That is why SUSPECT exists.
+
+<sub>Sources: [OJK press release SP 221, 11 December 2025](https://ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Documents/Pages/RDKB-November-2025/SP%20221%20RDKB%20Nov%202025%20Sektor%20Jasa%20Keuangan%20yang%20Stabil%20Mendukung%20Pertumbuhan%20Ekonomi%20yang%20Lebih%20Optimal%20dan%20Berkelanjutan.pdf) (in Indonesian). Percentage from IASC data quoted by [Kompas.com, 14 December 2025](https://money.kompas.com/read/2025/12/14/070500626/rata-rata-korban-penipuan-baru-melapor-ke-iasc-12-jam-usai-kejadian). Update: [OJK press release SP 246, 4 December 2026](https://ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-dan-FinCoNet-Gelar-Seminar-Internasional-Peran-Pengawasan-Perilaku-Pasar-dalam-Membangun-Kepercayaan-di-SJK.aspx), and [CNBC Indonesia, 17 December 2026](https://www.cnbcindonesia.com/market/20261217175846-17-795186/ojk-hentikan-1529-keuangan-ilegal-pinjaman-online-paling-banyak), which states the end date (both in Indonesian).</sub>
 
 Scams in Indonesia arrive as ordinary messages: a wedding invitation that is really an Android app, a courier asking for Rp12,000, a "bank officer" who needs your one-time code. Warnings usually say "be careful", but they do not show what happens after the tap, so the danger stays abstract. Older parents and first-time smartphone users in particular need something quicker than a security guide.
 
 SUSPECT puts them in front of the message, lets them choose, and shows the consequence.
+
+## Architecture
+
+```mermaid
+flowchart TB
+  subgraph D["On the user's device: no server, your message is not sent"]
+    direction LR
+    M["1. Message<br/>pasted by the user"] --> R["2. Red-flag rules<br/>19 clear signs"]
+    M --> A["2. AI model, 33 KB<br/>learned word weights"]
+    R --> S["3. Risk score<br/>0 to 100"]
+    A --> S
+    S --> E["4. Explanation<br/>red flags and words"]
+  end
+  classDef langkah fill:#ffffff,stroke:#0b5d3f,stroke-width:2px,color:#10261d
+  class M,R,A,S,E langkah
+  style D fill:#e3f0e9,stroke:#0b5d3f,color:#10261d
+```
 
 ## How to play
 
@@ -21,7 +48,7 @@ SUSPECT puts them in front of the message, lets them choose, and shows the conse
 3. A dangerous choice plays a 3D scene of data and money leaving your phone for the scammer's server and account, one step at a time.
 4. A safe choice raises a shield that stops the attack, or shows a calm scene when the message is genuine, earns points and explains why it was safe. You can still watch what would have happened.
 5. Every message ends with its red flags, or the signs that it is genuine, highlighted in the original text.
-6. Finish all twelve to get a *Kebal Tipu* (scam-proof) score out of 100, a shareable score card, six habits to keep, and the official reporting channels.
+6. Finish all twelve to get a Scam Awareness Score out of 100 and a level: Rookie, Almost Alert (from 50), Alert (from 70) or Highly Alert (from 90). The level reflects practice, not a guarantee: scammers keep changing their methods, so the certificate reminds players to always check before they transfer. The result is a certificate you can share as an image, followed by what you would have lost, six habits to keep, and the official reporting channels.
 
 | Pattern | Pattern |
 | --- | --- |
@@ -38,7 +65,9 @@ SUSPECT puts them in front of the message, lets them choose, and shows the conse
 
 ## Check your own message
 
-Paste a suspicious message and the app returns a risk score from 0 to 100, the AI's opinion and the words that shaped it, and an explanation of every red flag it highlights.
+Paste a suspicious message and the app returns a risk score from 0 to 100, the words that influenced the AI most and how strongly, in plain words, and an explanation of every red flag it highlights.
+
+The AI reads **Indonesian only**, because that is what it was trained on. In the English version the interface is English, the example messages stay in Indonesian with a translation, and the app says so before you start. A message in another language gets no score, rather than a misleading one. Every result states whether the message was treated as Indonesian. The app still lists the red flags its rules recognise and tells the user to be careful. For English these are simple patterns for common signs, and their accuracy has not been measured. For other languages only links and .apk files are recognised.
 
 ![Message checker with highlighted red flags](docs/message-check.png)
 
@@ -46,7 +75,7 @@ Paste a suspicious message and the app returns a risk score from 0 to 100, the A
 
 Scam wording changes faster than any keyword list. The checker therefore combines two parts:
 
-1. **A trained text classifier** ([`src/lib/model.ts`](src/lib/model.ts)). It learned from 2,262 Indonesian messages: 2,019 real SMS from two open research datasets and 243 messages written for this project to cover newer tricks such as APK invitations, fake task jobs and QRIS swaps. It looks at words, word pairs and letter fragments, which helps with slang and altered spelling, and outputs the probability that a message is a scam. It also reports which words pushed that probability up, so the answer can be explained.
+1. **A trained text classifier** ([`src/lib/model.ts`](src/lib/model.ts)). It learned from 2,262 Indonesian messages: 2,019 real SMS from two open research datasets and 243 messages written for this project to cover newer tricks such as APK invitations, fake task jobs and QRIS swaps. It looks at words, word pairs and letter fragments, which helps with slang and altered spelling, and outputs the probability that a message is a scam. It also reports how much each word raised or lowered that probability, so the answer can be explained. The checker describes this in plain words, and **About AI** shows the actual numbers for one example.
 2. **Nineteen red-flag rules** ([`src/lib/deteksi.ts`](src/lib/deteksi.ts)). They give each finding a plain-language reason, such as "asks for a secret code" or "asks you to pay first".
 
 The AI can raise the risk score but never lowers what the rules found, because a missed scam costs more than an extra check.
@@ -58,11 +87,11 @@ The AI can raise the risk score but never lowers what the rules found, because a
 
 On the 40 newer messages the rules alone warned about 7 of 20 scams. Rules and AI together warned about 19 of 20. The cost was 5 of 20 genuine messages marked "be suspicious", and none marked "high risk". That second set is small and was written by the project author, so read it as an indication, not a benchmark. Data sources, method and limits are in [`ml/README.md`](ml/README.md).
 
-The result can be wrong, and the interface says so. A low score never claims that a message is safe.
+The same figures, data sources and limits are shown inside the app under **About AI**, read from the evaluation file itself. The result can be wrong, and the interface says so. A low score never claims that a message is safe.
 
 ### Privacy
 
-**Nothing you paste leaves the device.** There is no server, no analytics and no storage of pasted text. The AI model is part of the page itself, so there is no API call to make. The production build also ships a Content Security Policy with `connect-src 'none'`, so the browser itself blocks background requests from the page.
+**Nothing you paste leaves the device.** There is no server, no analytics and no storage of pasted text. The AI model is part of the page itself, so there is no API call to make. The production build also ships a Content Security Policy with `connect-src 'none'`, so the browser itself blocks background requests from the page. The request counter in the checker is supporting evidence only, because browsers do not log every kind of request. As with any website, the hosting provider still receives the normal requests that load the page.
 
 ## Reporting channels shown in the app
 
@@ -78,6 +107,7 @@ The result can be wrong, and the interface says so. A low score never claims tha
 - A logistic regression text classifier trained with scikit-learn and run in plain TypeScript, about 33 KB compressed
 - three.js for the attack scene, loaded only when it is needed. All models are built in code, with no downloaded assets
 - Web Audio for sound effects, synthesised in the browser, off until the player turns them on
+- English and Indonesian in one bundle. A test checks that both versions carry the same steps, amounts and red flags
 - Overpass, a typeface derived from road signs, self-hosted
 - Node's built-in test runner
 
@@ -90,7 +120,7 @@ Requires Node.js 22 or newer.
 ```bash
 npm ci
 npm run dev       # development server
-npm test          # model, checker, scenario and sound tests
+npm test          # model, checker, scenario, translation and sound tests
 npm run build     # static files in dist/
 npm run preview   # serve the production build
 ```
@@ -100,12 +130,12 @@ npm run preview   # serve the production build
 ## Project layout
 
 ```
-src/data/        scenarios, tips and reporting channels
+src/data/        scenarios and interface text in both languages, reporting channels
 src/lib/         AI model, message checker, sound, score card, saved progress
 ml/              training script, training messages and evaluation
 src/three/       the 3D attack scene
 src/ui/          screens
-tests/           model, checker, scenario and sound tests
+tests/           model, checker, scenario, translation and sound tests
 ```
 
 ## A note on the content
