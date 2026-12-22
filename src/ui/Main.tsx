@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { POIN, cuplikan, kecilkan, URUTAN_AKSI, type Aksi, type Skenario } from '../data/skenario.ts'
 import { useBahasa } from '../lib/bahasa.ts'
-import { pergi, poinDari, type Jawaban } from '../lib/simpan.ts'
+import { lepasGulir, pergi, poinDari, type Jawaban } from '../lib/simpan.ts'
 import { bunyi } from '../lib/suara.ts'
 import { gerakTenang, useHitung } from '../lib/gerak.ts'
 import { Aliran } from './Aliran.tsx'
@@ -92,6 +92,7 @@ function Baca({ s, aksi, jawaban, jawab }: { s: Skenario; aksi?: Aksi; jawaban: 
     baru.current = false
     hasil.current?.focus({ preventScroll: true })
     const halus = !gerakTenang()
+    lepasGulir()
     hasil.current?.closest('.vonis')?.scrollIntoView({ behavior: halus ? 'smooth' : 'auto', block: 'start' })
   }, [aksi])
 

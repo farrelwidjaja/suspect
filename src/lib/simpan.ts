@@ -38,11 +38,26 @@ export function halusi(ubah: () => void) {
   t.ready.catch(() => {}); t.finished.catch(() => {}); t.updateCallbackDone.catch(() => {})
 }
 
+// Posisi gulir diatur di sini, bukan dipulihkan peramban, supaya muat ulang juga membuka layar dari atas.
+history.scrollRestoration = 'manual'
+let tahanSampai = 0
+/** Layar baru mulai dari atas. Ditahan sebentar karena sisa guliran dari layar sebelumnya bisa menggesernya lagi. */
+function keAtas() {
+  const berjalan = tahanSampai > performance.now()
+  tahanSampai = performance.now() + 300
+  const naik = () => { if (window.scrollY) window.scrollTo({ top: 0, behavior: 'instant' }) }
+  const jaga = () => { if (performance.now() > tahanSampai) return; naik(); requestAnimationFrame(jaga) }
+  naik()
+  if (!berjalan) requestAnimationFrame(jaga)
+}
+/** Dipanggil saat layar memang perlu bergulir, misalnya ke hasil jawaban. */
+export const lepasGulir = () => { tahanSampai = 0 }
+
 export function useRute() {
   const ambil = () => location.hash.replace(/^#\/?/, '')
   const [rute, setRute] = useState(ambil)
   useEffect(() => {
-    const f = () => halusi(() => { setRute(ambil()); window.scrollTo(0, 0) })
+    const f = () => halusi(() => { setRute(ambil()); keAtas() })
     addEventListener('hashchange', f)
     return () => removeEventListener('hashchange', f)
   }, [])

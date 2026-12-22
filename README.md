@@ -138,6 +138,15 @@ src/ui/          screens
 tests/           model, checker, scenario, translation and sound tests
 ```
 
+## Data and licence
+
+The AI model is trained mostly on two Indonesian SMS datasets, both licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/):
+
+- Rahmi, F. and Wibisono, Y. (2016). *Aplikasi SMS Spam Filtering pada Android menggunakan Naive Bayes*. [Dataset page](https://yudiwbs.wordpress.com/2018/08/05/dataset-klasifikasi-bahasa-indonesia-sms-spam-klasifikasi-teks-dengan-scikit-learn/)
+- Theodorus, A., Prasetyo, T. K., Hartono, R. and Suhartono, D. (2021). *Short Message Service (SMS) Spam Filtering using Machine Learning in Bahasa Indonesia*. EIConCIT 2021. [Repository](https://github.com/agustinustheo/sms-classifier-model)
+
+The model file, `src/lib/model.json`, is derived from both and is shared under the same licence. Full details are in [`ml/README.md`](ml/README.md).
+
 ## A note on the content
 
 Every sender, phone number, bank account and web address in the game is fictional. Addresses end in `.contoh` ("example" in Indonesian), which is not a registered domain ending, so none of them can be opened. The scenarios are written from the target's side and do not explain how to run a scam.

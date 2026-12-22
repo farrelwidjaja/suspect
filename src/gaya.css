@@ -350,12 +350,17 @@ textarea::placeholder { color: var(--redup); }
 .gelar { animation: naik 0.4s 1.1s var(--luncur) backwards; }
 .nilai, .pendapat, .temuan-kotak { animation: naik 0.35s var(--luncur) backwards; } .pendapat { animation-delay: 0.08s; } .temuan-kotak { animation-delay: 0.16s; }
 
-/* Perpindahan layar: isi berganti lembut, bilah atas tetap diam */
+/* Perpindahan layar: isi lama memudar habis dulu, baru isi baru muncul, jadi keduanya tidak pernah bertumpuk.
+   Bilah atas dan kotak masuk tetap diam. */
 .atas { view-transition-name: atas; }
 .main-kotak .baca:not(.kosong) { view-transition-name: baca; }
-::view-transition-group(*) { animation-duration: 0.26s; animation-timing-function: var(--luncur); }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; }
-::view-transition-old(atas) { display: none; } ::view-transition-new(atas) { animation: none; }
+.kotak-masuk { view-transition-name: kotak; }
+@keyframes pudar { to { opacity: 0; } }
+::view-transition { background: var(--latar); }
+::view-transition-group(*) { animation: none; }
+::view-transition-old(*) { animation: pudar 0.07s linear both; } ::view-transition-new(*) { animation: muncul 0.17s 0.07s ease-out both; }
+::view-transition-old(atas), ::view-transition-old(kotak) { display: none; } ::view-transition-new(atas), ::view-transition-new(kotak) { animation: none; }
+::view-transition-old(kotak):only-child { display: block; } ::view-transition-new(kotak):only-child { animation: muncul 0.17s 0.07s ease-out both; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
