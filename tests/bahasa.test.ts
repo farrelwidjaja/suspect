@@ -54,5 +54,5 @@ test('angka dampak persis sama pada kedua bahasa', () => {
 })
 
 test('tingkat kebal', () => {
-  assert.deepEqual([0, 59, 60, 89, 90, 100].map(pangkat), ['pemula', 'pemula', 'waspada', 'waspada', 'kebal', 'kebal'])
+  assert.deepEqual([0, 69, 70, 89, 90, 100].map(pangkat), ['pemula', 'pemula', 'waspada', 'waspada', 'kebal', 'kebal'])
 })

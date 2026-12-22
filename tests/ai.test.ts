@@ -53,6 +53,17 @@ test('pesan Indonesia selalu diperiksa, pesan bahasa lain tidak diberi skor', ()
   }
 })
 
+test('pesan campuran Indonesia dan Inggris tetap diperiksa dan ditandai', () => {
+  for (const x of [
+    'Congratulations! Nomor anda terpilih sebagai winner, please click link ini untuk claim hadiah: hadiah-besar.contoh',
+    'Dear customer, rekening anda akan diblokir. Please verify your account dan kirim kode OTP sekarang',
+    'Urgent: your account limited, segera verify data anda di bank-aman.contoh/verify',
+  ]) {
+    assert.equal(bukanIndonesia(x), false, x)
+    assert.notEqual(periksa(x, model.nilai(x).peluang).tingkat, 'rendah', x)
+  }
+})
+
 test('semua aturan punya penjelasan Inggris dan jumlahnya sesuai yang ditulis', () => {
   assert.equal(Object.keys(ATURAN_INGGRIS).length, 19)
   for (const a of ATURAN) assert.ok(ATURAN_INGGRIS[a.id], a.id)

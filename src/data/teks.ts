@@ -57,7 +57,7 @@ const ID = {
 
   hasil: {
     judul: 'Skor Kebal Tipu', dari: 'dari 100', tingkat: 'Tingkat kebal',
-    naik: (n: number, nama: string) => `${n} poin lagi menuju ${nama}`, puncak: 'Kamu sudah di tingkat tertinggi',
+    naik: (n: number, nama: string) => `${n} poin lagi menuju ${nama}`, puncak: 'Kamu sudah di tingkat tertinggi', bukanJaminan: 'Tingkat ini hasil latihan dengan 12 pesan, bukan jaminan. Modus penipuan terus berubah, jadi tetap periksa dulu.',
     bagikan: 'Bagikan skor', simpan: 'Simpan gambar', salin: 'Salin teks', ulang: 'Coba lagi',
     dial: { aman: 'aman', kurang: 'hampir kena', bahaya: 'tertipu' },
     teks: (n: number, nama: string) => `Skor Kebal Tipu saya ${n} dari 100 (${nama}). Coba punyamu di SUSPECT:`,
@@ -94,7 +94,7 @@ const ID = {
     lokal: 'Model AI ini berjalan di perangkatmu, bukan di server.', permintaan: (n: number) => `Permintaan ke situs lain sejak halaman dibuka: ${n}.`,
     temuan: 'Tanda bahaya yang ditemukan', tanpaTemuan: 'Tidak ada aturan yang cocok. Skornya datang dari pendapat AI saja.', lihatLapor: 'Lihat cara lapor',
     catatan: 'Skor menggabungkan pendapat AI dan 19 aturan tanda bahaya. Keduanya bisa keliru. Kalau ragu, tanyakan ke orang yang kamu percaya.',
-    asingJudul: 'Pesan ini sepertinya bukan bahasa Indonesia', asingIsi: 'AI ini hanya belajar dari pesan berbahasa Indonesia, jadi skornya tidak ditampilkan supaya tidak menyesatkan. Anggap pesannya belum diperiksa.',
+    asingJudul: 'Pesan ini sepertinya bukan bahasa Indonesia', asingIsi: 'AI ini hanya belajar dari pesan berbahasa Indonesia, jadi skornya tidak ditampilkan supaya tidak menyesatkan. Anggap pesannya belum diperiksa, dan tetap hati-hati kalau ia meminta uang, kode, atau data.',
     gagal: 'AI tidak bisa dimuat, jadi hasil ini hanya dari aturan tanda bahaya.',
   },
 
@@ -203,7 +203,7 @@ const EN: Teks = {
 
   hasil: {
     judul: 'Scam-Proof Score', dari: 'out of 100', tingkat: 'Your level',
-    naik: (n, nama) => `${n} more ${n === 1 ? 'point' : 'points'} to reach ${nama}`, puncak: 'You are at the highest level',
+    naik: (n, nama) => `${n} more ${n === 1 ? 'point' : 'points'} to reach ${nama}`, puncak: 'You are at the highest level', bukanJaminan: 'This level reflects practice on 12 messages, not a guarantee. Scams keep changing, so always check first.',
     bagikan: 'Share score', simpan: 'Save image', salin: 'Copy text', ulang: 'Try again',
     dial: { aman: 'safe', kurang: 'close call', bahaya: 'scammed' },
     teks: (n, nama) => `My Scam-Proof Score is ${n} out of 100 (${nama}). Try yours on SUSPECT:`,
@@ -240,7 +240,7 @@ const EN: Teks = {
     lokal: 'This AI model runs on your device, not on a server.', permintaan: (n) => `Requests to other sites since you opened this page: ${n}.`,
     temuan: 'Red flags found', tanpaTemuan: 'No rule matched. The score comes from the AI alone.', lihatLapor: 'See how to report',
     catatan: 'The score combines the AI with 19 red-flag rules. Both can be wrong. When in doubt, ask someone you trust.',
-    asingJudul: 'This does not look like Indonesian', asingIsi: 'The AI has only learned from Indonesian messages, so no score is shown rather than a misleading one. Treat this message as unchecked.',
+    asingJudul: 'This does not look like Indonesian', asingIsi: 'The AI has only learned from Indonesian messages, so no score is shown rather than a misleading one. Treat this message as unchecked, and stay careful if it asks for money, a code or personal data.',
     gagal: 'The AI could not be loaded, so this result comes from the red-flag rules only.',
   },
 

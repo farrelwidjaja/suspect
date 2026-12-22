@@ -60,5 +60,6 @@ export function bukanIndonesia(teks: string): boolean {
   const latin = kata.filter((k) => /^[a-z]+$/.test(k))
   if (latin.length < kata.length / 2) return true
   const id = latin.filter((k) => INDO.has(k)).length, asing = kata.filter((k) => ASING.has(k)).length
-  return asing >= 3 ? asing > id * 2 : asing >= 2 && id === 0
+  // Penipuan sering mencampur kata Inggris. Selama masih ada bagian Indonesia yang berarti, pesannya tetap diperiksa.
+  return id === 0 ? asing >= 2 : asing >= 5 && asing > id * 4
 }

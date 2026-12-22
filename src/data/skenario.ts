@@ -810,5 +810,5 @@ export function kerugian(alur: Langkah[][]) {
 
 export type Pangkat = 'pemula' | 'waspada' | 'kebal'
 /** Tiga tingkat kebal beserta skor terendahnya. */
-export const PANGKAT: { id: Pangkat; mulai: number }[] = [{ id: 'pemula', mulai: 0 }, { id: 'waspada', mulai: 60 }, { id: 'kebal', mulai: 90 }]
+export const PANGKAT: { id: Pangkat; mulai: number }[] = [{ id: 'pemula', mulai: 0 }, { id: 'waspada', mulai: 70 }, { id: 'kebal', mulai: 90 }]
 export const pangkat = (skor: number): Pangkat => PANGKAT.filter((p) => skor >= p.mulai).at(-1)!.id

@@ -30,8 +30,8 @@ export function Beranda({ dijawab }: { dijawab: number }) {
         <h2>{t.dampakJudul}</h2>
         <p>{t.dampakPeriode}</p>
         <dl className="angka-resmi">{t.dampak.map(([angka, arti]) => <div key={angka}><dt>{arti}</dt><dd>{angka}</dd></div>)}</dl>
-        <p className="dampak-tutup">{t.dampakTutup}</p>
         <p className="catatan">{t.dampakSumber[0]}<a href={SUMBER_DAMPAK.ojk} target="_blank" rel="noopener noreferrer">{t.dampakSumber[1]}</a>{t.dampakSumber[2]}<a href={SUMBER_DAMPAK.persen} target="_blank" rel="noopener noreferrer">{t.dampakSumber[3]}</a>{t.dampakSumber[4]}</p>
+        <p className="dampak-tutup">{t.dampakTutup}</p>
       </section>
     </main>
   )

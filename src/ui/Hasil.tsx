@@ -83,6 +83,7 @@ function Selesai({ jawaban, ulang }: { jawaban: Jawaban; ulang: () => void }) {
             <h2>{t.tingkat}</h2>
             <ol>{PANGKAT.map((p) => <li key={p.id} className={skor >= p.mulai ? 'capai' : ''} aria-current={p.id === tingkat ? 'step' : undefined}><strong>{T.pangkat[p.id].nama}</strong>{' '}<span>{p.mulai}+</span></li>)}</ol>
             <p>{berikut ? t.naik(berikut.mulai - skor, T.pangkat[berikut.id].nama) : t.puncak}</p>
+            <p className="catatan">{t.bukanJaminan}</p>
           </section>
           <div className="aksi-skor">
             <button type="button" className="tombol utama besar" onClick={bagikan}><Ikon nama="bagikan" besar={22} />{t.bagikan}</button>
