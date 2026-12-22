@@ -143,6 +143,7 @@ const ID = {
     langkahJudul: 'Cara memastikannya',
     langkah: ['Jangan mulai dari tautan ini. Buka aplikasi resminya sendiri, lalu cari info yang sama di sana.', 'Kalau tidak punya aplikasinya, ketik sendiri alamat resminya di peramban.', 'Masih ragu? Telepon nomor di balik kartu atau di situs resminya.'],
     langkahResmi: (d: string) => `Alamat resmi yang kami kenal: ${d}`,
+    dariPesan: 'Tautan ini datang dari pesan yang mencurigakan. Jangan dibuka, berapa pun skor alamatnya.',
     batas: 'Hasil ini dari pola tulisan alamat dan daftar domain resmi, bukan dari isi situsnya dan bukan dari AI yang dilatih. Situs penipuan dengan nama yang tidak menyebut merek bisa lolos, dan situs asli yang tidak ada di daftar hanya kami sebut tidak dikenal.',
     lokal: 'Tautanmu tidak dibuka dan tidak dikirim ke mana pun.', lihatLapor: 'Lihat cara lapor',
     tanda: {
@@ -368,6 +369,7 @@ const EN: Teks = {
     langkahJudul: 'How to make sure',
     langkah: ['Do not start from this link. Open the official app yourself and look for the same information there.', 'If you do not have the app, type the official address into your browser yourself.', 'Still unsure? Call the number on your card or on the official website.'],
     langkahResmi: (d) => `The official address we know: ${d}`,
+    dariPesan: 'This link came from a suspicious message. Do not open it, whatever score the address gets.',
     batas: 'This result comes from how the address is written and a list of official domains, not from the content of the site and not from a trained AI. A scam site whose name mentions no brand can slip through, and a genuine site that is not on the list is only called unknown.',
     lokal: 'Your link is never opened and never sent anywhere.', lihatLapor: 'See how to report',
     tanda: {

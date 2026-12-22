@@ -19,14 +19,15 @@ const permintaanKeluar = () => performance.getEntriesByType('resource').filter((
 
 /** Tautan pertama di pesan, untuk diteruskan ke pemeriksa tautan. */
 const RE_TAUTAN = /https?:\/\/\S+|\b(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/\S*)?/i
-let titipan = ''
+export interface Titipan { teks: string; bahaya: boolean }
+let titipan: Titipan | undefined
 
 export function Periksa({ bagian }: { bagian?: string }) {
   const { T } = useBahasa()
   const tautan = bagian === 'tautan'
   const t = tautan ? T.tautan : T.cek
   const awal = titipan
-  useEffect(() => { titipan = '' }, [tautan])
+  useEffect(() => { titipan = undefined }, [tautan])
   return (
     <main className="halaman periksa">
       <header className="halaman-kepala">
@@ -122,7 +123,7 @@ function PeriksaPesan() {
             </div>
           )}
           {h && <>
-            {adaTautan && <a className="tombol" href="#/periksa/tautan" onClick={() => { titipan = adaTautan }}><Ikon nama="tautan" besar={20} />{t.keTautan}</a>}
+            {adaTautan && <a className="tombol" href="#/periksa/tautan" onClick={() => { titipan = { teks: adaTautan, bahaya: asing ? h.temuan.length > 0 : h.tingkat !== 'rendah' } }}><Ikon nama="tautan" besar={20} />{t.keTautan}</a>}
             {(asing ? h.temuan.length > 0 : h.tingkat !== 'rendah') && <a className="tombol" href="#/lapor">{t.lihatLapor}</a>}
             <p className="catatan">{asing ? t.asingBatas : t.catatan}</p>
           </>}

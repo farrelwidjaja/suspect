@@ -5,15 +5,18 @@ import { gerakTenang } from '../lib/gerak.ts'
 import { bunyi } from '../lib/suara.ts'
 import { periksaTautan } from '../lib/tautan.ts'
 import { Ikon } from './Ikon.tsx'
+import type { Titipan } from './Periksa.tsx'
 import { Meter } from './Meter.tsx'
 
 const potong = (t: string, n: number) => (t.length > n ? t.slice(0, n) + '…' : t)
 
-export function PeriksaTautan({ awal }: { awal: string }) {
+export function PeriksaTautan({ awal }: { awal?: Titipan }) {
   const { T } = useBahasa()
   const t = T.tautan
-  const [teks, setTeks] = useState(awal)
-  const [diperiksa, setDiperiksa] = useState(awal)
+  // Diingat sekali saat layar dibuka, karena titipannya langsung dikosongkan
+  const [asal] = useState(awal)
+  const [teks, setTeks] = useState(asal?.teks ?? '')
+  const [diperiksa, setDiperiksa] = useState(asal?.teks ?? '')
   const hasilRef = useRef<HTMLElement>(null)
   const h = useMemo(() => periksaTautan(diperiksa), [diperiksa])
   const jalankan = (x: string) => {
@@ -40,7 +43,8 @@ export function PeriksaTautan({ awal }: { awal: string }) {
         {h.jenis === 'kosong' && <div className="menunggu"><span className="keadaan-ikon"><Ikon nama="tautan" besar={28} /></span><h2>{t.menungguJudul}</h2><p>{t.menunggu}</p></div>}
         {h.jenis === 'bukan' && <div className="menunggu"><span className="keadaan-ikon"><Ikon nama="seru" besar={28} /></span><h2>{t.bukan}</h2><p>{t.bukanIsi}</p></div>}
         {h.jenis === 'tautan' && <>
-          <div className={'nilai t-' + h.tingkat} key={diperiksa}>
+          {asal?.bahaya && diperiksa === asal.teks && <p className="dari-pesan"><Ikon nama="seru" besar={22} /><span>{t.dariPesan}</span></p>}
+          <div className={'nilai t-' + h.tingkat + (h.tingkat === 'rendah' && !h.resmi && !h.pemerintah ? ' belum-dikenal' : '')} key={diperiksa}>
             <Meter skor={h.skor} tingkat={h.tingkat} dari={t.dari} />
             <div><h2>{h.resmi && h.tingkat === 'rendah' ? t.resmi(h.resmi) : h.pemerintah && h.tingkat === 'rendah' ? t.pemerintah : t.tingkat[h.tingkat].judul}</h2>
               <p>{h.resmi && h.tingkat === 'rendah' ? t.resmiIsi : h.pemerintah && h.tingkat === 'rendah' ? t.pemerintahIsi : t.tingkat[h.tingkat].isi}</p></div>
