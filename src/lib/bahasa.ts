@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react'
 import { SKENARIO, TAHAN, type Langkah, type Skenario } from '../data/skenario.ts'
 import { INGGRIS, TAHAN_INGGRIS } from '../data/skenario.en.ts'
 import { TEKS } from '../data/teks.ts'
+import type { BahasaPesan } from './deteksi.ts'
 
 export type Bahasa = 'id' | 'en'
 const KUNCI = 'suspect:bahasa'
@@ -64,4 +65,17 @@ export function bukanIndonesia(teks: string): boolean {
   const id = latin.filter((k) => INDO.has(k)).length, asing = kata.filter((k) => ASING.has(k)).length
   // Penipuan sering mencampur kata Inggris. Selama masih ada bagian Indonesia yang berarti, pesannya tetap diperiksa.
   return id === 0 ? asing >= 2 : asing >= 5 && asing > id * 4
+}
+
+const INGGRIS_UMUM = new Set('the you your yours is are was were am be been to of and for this that with have has had will would can could should from please click here account our we us not no in on at my me it its if or so but now dear customer hi hey hello get got send sent code pay paid today tonight tomorrow call reply message text just when what who how why where they them his her she he up out by as an a i do did does want need know time day week home work back new free won prize money bank card phone number mum mom dad thanks thank sorry love see come'.split(' '))
+const ROMAN_JERMAN = new Set('tu su cuenta el los las que para por una con hoy este sua seu conta não hoje envie você votre compte le les des est sur pour vous aujourd cliquez ihr ihre konto der die das und wird ist sie den nicht mi del al se um uma os ao il di che per non lo ja een het van niet voor uw rekening bir ve için'.split(' '))
+/** Menentukan model mana yang dipakai. Kalau ragu antara Indonesia dan Inggris, dianggap Indonesia supaya perilaku lamanya tidak berubah. */
+export function kenaliBahasa(teks: string): BahasaPesan {
+  const kata = teks.toLowerCase().match(/\p{L}+/gu) ?? []
+  const latin = kata.filter((k) => /^[a-z]+$/.test(k))
+  if (kata.length >= 3 && latin.length < kata.length / 2) return 'lain'
+  const id = latin.filter((k) => INDO.has(k)).length, en = latin.filter((k) => INGGRIS_UMUM.has(k)).length
+  const asing = kata.filter((k) => ROMAN_JERMAN.has(k) && !INGGRIS_UMUM.has(k)).length
+  if (id === 0 ? en < (kata.length > 3 ? 2 : 1) && asing < 2 : !bukanIndonesia(teks)) return 'id'
+  return en > asing ? 'en' : asing ? 'lain' : 'id'
 }

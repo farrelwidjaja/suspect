@@ -2,7 +2,7 @@
  * Pemeriksa pesan. Seluruhnya berjalan di perangkat: hanya fungsi murni,
  * tanpa jaringan dan tanpa penyimpanan.
  */
-import { LARANGAN_INGGRIS, POLA_INGGRIS } from './polaInggris.ts'
+import { BANTAHAN_INGGRIS, LARANGAN_INGGRIS, POLA_INGGRIS } from './polaInggris.ts'
 
 export interface Aturan {
   id: string
@@ -101,15 +101,19 @@ interface Rentang { mulai: number; akhir: number; aturan: Aturan }
  */
 export const suaraModel = (peluang: number) => (peluang < 0.5 ? 0 : 0.3 + (peluang - 0.5) * 0.75)
 
-/** asing: pesan bukan bahasa Indonesia. Skornya tidak ditampilkan, tetapi tanda bahayanya tetap dicari, termasuk dengan pola Inggris. */
-export function periksa(teks: string, peluang?: number, asing = false): Hasil {
+/** Bahasa pesan yang diperiksa. 'lain': tidak diberi skor, tetapi tanda bahayanya tetap dicari dengan semua pola. */
+export type BahasaPesan = 'id' | 'en' | 'lain'
+const NETRAL = new Set(['apk'])
+const polaUntuk = (a: Aturan, b: BahasaPesan) => (b === 'id' ? a.pola : [...(b === 'lain' || NETRAL.has(a.id) ? a.pola : []), ...(POLA_INGGRIS[a.id] ?? [])])
+
+export function periksa(teks: string, peluang?: number, bahasa: BahasaPesan = 'id'): Hasil {
   const rentang: Rentang[] = []
   for (const aturan of ATURAN) {
-    for (const pola of asing ? [...aturan.pola, ...(POLA_INGGRIS[aturan.id] ?? [])] : aturan.pola) {
+    for (const pola of polaUntuk(aturan, bahasa)) {
       for (const m of teks.matchAll(pola)) {
         if (aturan.tolakLarangan) {
           const depan = teks.slice(Math.max(0, m.index - 32), m.index)
-          if (LARANGAN.test(depan) || (asing && LARANGAN_INGGRIS.test(depan))) continue
+          if (LARANGAN.test(depan) || (bahasa !== 'id' && (LARANGAN_INGGRIS.test(depan) || BANTAHAN_INGGRIS.test(m[0])))) continue
           if (/\b(?:jangan|jgn|dilarang|tidak)\b/i.test(m[0])) continue
         }
         rentang.push({ mulai: m.index, akhir: m.index + m[0].trimEnd().length, aturan })

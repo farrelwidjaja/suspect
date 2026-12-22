@@ -1,0 +1,16 @@
+{
+  "data_latih": {
+    "nyata": 7095,
+    "tulisan_sendiri": 369
+  },
+  "uji_sms_nyata": {
+    "pesan": 1774,
+    "penipuan": 809,
+    "presisi": 0.976,
+    "tangkapan": 0.958,
+    "f1": 0.967,
+    "salah_tuduh": 0.02,
+    "auc": 0.995
+  },
+  "fitur": 7720
+}
