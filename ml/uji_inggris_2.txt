@@ -1,0 +1,61 @@
+# Second and final English test. Written after the improved model, its settings and the English rules were locked and committed, then measured once. Not used for training or choosing settings. Every name, number and link is fictional.
+1|hi mam its ur boy, phone got stolen on the bus so using this one now. can u answer quick, its important
+1|Metro Tolls: your vehicle passed a gate without a valid tag. Clear $7.15 by tonight or your registration is put on hold: metro-gate.contoh
+1|Hello, we found your CV online. Work from your sofa, 90 minutes daily, weekly income around $1,900. Text OK to begin.
+1|The parcel locker rejected your package because the phone number is incomplete. Fix it before 8 pm: locker-fix.contoh
+1|We are calling from card services. A purchase of $949 in Texas is being processed. Give us the three digits on the back to block it.
+1|Good evening beautiful, I'm a surgeon with a peace mission. I'd love to know you better. Soon I'll need your help receiving my belongings.
+1|URGENT from the principal: please buy 6 game cards for the prize table and send the codes to me here. I'm in class.
+1|Exclusive presale coin, price goes up 40x on Friday. Transfer at least $100 to join before midnight.
+1|Your health insurance lapses today. Give your ID number and card details to stay covered.
+1|This is Officer Reed. Your name appears in a money laundering case. Transfer your balance to the court for checking or you'll be detained.
+1|Someone sent you 2 private photos. Open with your email password to view: private-view.contoh
+1|Your wallet was selected for a token airdrop worth $2,150. Connect and approve to receive: token-drop.contoh
+1|I'm selling concert tickets because I'm ill. Bank transfer only, I'll email them after you pay. Several people are asking.
+1|The delivery guy scratched your parcel. Claim $90 compensation by logging in with your bank: damage-pay.contoh
+1|We pay 25 dollars for every survey. Buy the starter pack for 40 dollars and begin today.
+1|Hi neighbour, my card is not working and the baby needs milk. Could you send 60 to this number? I'll knock on your door tomorrow.
+1|Your domain name expires in 3 hours and your website will vanish. Renew now by card: name-renewal.contoh
+1|Last warning: your cloud account breaks our rules and all files will be wiped. Sign in to appeal: files-appeal.contoh
+1|Your bank needs you to test our staff. Withdraw $3,000 and hand it to our courier, and don't mention it to the cashier.
+1|You're approved for a new kitchen paid by the state. We only need a photo of your ID and a $49 reservation.
+1|Hi, I'm Ella, we matched last night. My webcam site needs you to verify your age with a card, it's free.
+1|Reply with the PIN of your old card so we can cancel it and post you the new one.
+1|Your cousin is with us and can't talk. Send 2,000 within the hour if you want him back safe.
+1|Refund notice: we charged you twice for antivirus, $389. Phone our billing desk now and keep your computer on.
+1|Guess who just hit $12k this month without a boss? Ask me how, I'm opening 4 places in my team.
+1|The seller account is locked because your buyer paid too much. Send the extra 150 to his agent and we'll unlock it.
+1|Wedding invite from Dina and Raka! Install to see the map and RSVP. Dina_Raka.apk
+1|Your phone number won second place in the World Cup promotion. Contact agent Paul with your bank details.
+1|Tenant, the building has a new manager. Pay this month's rent to him directly, details to follow by text.
+1|Quick question, do you have a banking app? I can pay you $300 to use your account for one day.
+0|Your code to sign in is 7719. It stops working in 5 minutes. Keep it to yourself.
+0|$64.20 paid to Hill Garage with card ending 0093. Balance: $1,204.66.
+0|A standing order for £150.00 to L. Price was set up today in the app. If that wasn't you, call the number on your card.
+0|The courier left your parcel with reception at 2:40 pm. Signed by: Ms Ortiz.
+0|Your parcel is held at customs for a routine check. There is nothing to pay, we'll text you when it moves.
+0|Physio at 3 pm on Monday with Karen. Please wear comfortable clothes. Can't make it? Ring us by Friday.
+0|Your scan results are ready. Please call the surgery to make an appointment to talk about them.
+0|Parents: the bus will be about 15 minutes late this afternoon due to traffic.
+0|Mum are you awake? I can't find my PE kit
+0|Just transferred you the 85 for the hotel, thanks for booking it all!
+0|Are you OK to pay the plumber today? He takes cards. I'll be stuck at work till seven.
+0|Got a new phone at last! Same number, so nothing changes for you.
+0|Your gas engineer is booked for the 14th between 1 and 5. He'll show his ID badge at the door.
+0|Your broadband bill is going up by £2 a month from April. If you're not happy, you can leave without a fee within 30 days.
+0|Voting ends at 9 tonight for the residents' committee. The ballot box is in the lobby.
+0|Your car passed its inspection. The certificate is in the glove box and the total is $58.
+0|Platform change: the 17:42 to Lakeside now leaves from platform 9.
+0|Your bid was accepted! The house is yours, subject to contract. The solicitor will write to you this week.
+0|We're closing early today at 4 for stocktaking. Normal hours tomorrow.
+0|New at the bakery: rye bread on Wednesdays. Order by phone or pop in. Text STOP to leave the list.
+0|You have 2 coffees left on your card before the next one is free.
+0|The company picnic is on the 20th. Tell Nadia if you're bringing the kids.
+0|I'm sending the contract over now, let me know if anything needs changing before we sign on Monday.
+0|Could you reset the password for the meeting room screen? Nobody remembers it.
+0|Your leave from 3 to 14 August has been approved. Enjoy!
+0|Your visa was approved. Your passport can be collected from the centre from tomorrow.
+0|The bank rang about my card, so I hung up and called them back myself. It was genuine, all sorted.
+0|Congratulations, you passed! Your certificate will be posted within ten days.
+0|Your streaming plan goes up to $12.99 next month. You can change or cancel it any time in your account.
+0|Is the guitar still for sale? I can pick it up on Sunday and pay you in cash.
