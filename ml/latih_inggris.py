@@ -42,12 +42,17 @@ ASLI = re.compile(r"\b(?:otp|code|password|pin)\b[^.]{0,30}\b(?:is|:)\s*\d|\b(?:
 TIPU = re.compile(r"\b(?:block|suspend|verify|kyc|pan card|locked|unusual|expire|claim|won|winner|unpaid|penalty|click)", re.I)
 
 
+KERJA = re.compile(r"part[- ]?time|per day|a day|daily|salary|telegram|whatsapp|invest|bitcoin|crypto|you (?:have )?won|winner|selected", re.I)
+
+
 def baca_imc(p):
     csv.field_size_limit(10**8)
     out = []
     for r in csv.DictReader(open(p, encoding="utf-8", errors="replace")):
-        if r["language"] != "English" or r["scam_type"] in ("spam", "wrong number", ""): continue
+        if r["language"] != "English" or r["scam_type"] in ("wrong number", ""): continue
         t = bersih(r["text"])
+        # Golongan "spam" berisi banyak iklan biasa. Yang diambil hanya tawaran kerja, investasi, dan hadiah.
+        if r["scam_type"] == "spam" and not KERJA.search(t): continue
         if len(ratakan_inggris(t)) < 6 or (ASLI.search(t) and not TIPU.search(t)): continue
         out.append((t, 1))
     return out
@@ -86,17 +91,19 @@ if __name__ == "__main__":
             print(maks, C, bt, round(float(np.mean(skor)), 3), v["f1"], v["auc"], v["salah_tuduh"], flush=True)
         sys.exit()
 
-    MAKS, C, BERAT = 8000, 3, 10
+    MAKS, C, BERAT = 8000, 10, 10
     kamus, m = L.latih([T[i] for i in lat] + tt, list(Y[lat]) + ty, [1] * len(lat) + [BERAT] * len(tt), maks=MAKS, C=C)
     w = m.coef_[0]; skala = float(np.abs(w).max() / 127); q = np.round(w / skala).astype(int)
     peluang = lambda X: 1 / (1 + np.exp(-(X @ (q * skala) + m.intercept_[0])))
     f = sorted(((k, int(q[i])) for k, i in kamus.items()), key=lambda x: x[0])
     json.dump({"b": round(float(m.intercept_[0]), 5), "s": round(skala, 6), "f": "|".join(k for k, _ in f), "w": [v for _, v in f]}, open(SINI.parent / "src/lib/model.en.json", "w"), separators=(",", ":"))
     laporan = {"data_latih": {"nyata": len(lat), "tulisan_sendiri": len(tt)}, "uji_sms_nyata": L.ukur(Y[uji], peluang(L.matriks([T[i] for i in uji], kamus))), "fitur": int((q != 0).sum())}
-    p = SINI / "uji_inggris.txt"
-    if p.exists():
+    # uji_inggris_1.txt sudah pernah dilihat hasilnya sebelum data latih ditambah. uji_inggris_2.txt ditulis setelah model ini dikunci.
+    for nama, berkas in (("uji_pertama", "uji_inggris_1.txt"), ("uji_modus_baru", "uji_inggris_2.txt")):
+        p = SINI / berkas
+        if not p.exists(): continue
         U = L.baca_tulisan(p); UT, UY = [t for t, _ in U], [y for _, y in U]
-        laporan["uji_modus_baru"] = L.ukur(UY, peluang(L.matriks(UT, kamus)))
+        laporan[nama] = L.ukur(UY, peluang(L.matriks(UT, kamus)))
         json.dump([[t, round(float(a), 4)] for t, a in zip(UT, peluang(L.matriks(UT, kamus)))], open(SINI.parent / "tests/model-acuan.en.json", "w"), ensure_ascii=False, indent=0)
         if "--salah" in sys.argv:
             for t, y, a in zip(UT, UY, peluang(L.matriks(UT, kamus))):

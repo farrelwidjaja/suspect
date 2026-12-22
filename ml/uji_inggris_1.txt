@@ -1,4 +1,4 @@
-# Final English test. Written after the model, its settings and the English rules were locked and committed. Not used for training or choosing settings. Every name, number and link is fictional.
+# First English test. Written after the first English model was locked, then measured once: 21 of 30 scams flagged by rules and AI together. More training examples were added after seeing that result, so this set no longer counts as unseen. Every name, number and link is fictional.
 1|Hello mummy, dropped my mobile down the stairs so I'm on a spare one. Drop me a text on here when you're free, need your help with something
 1|EasyPass: a $4.35 charge is outstanding on your licence plate. Settle the balance before midnight to avoid extra costs: easypass-balance.contoh
 1|Your package is waiting at our hub, but the postcode is wrong. Please correct the details within 12 hours: hub-redirect.contoh

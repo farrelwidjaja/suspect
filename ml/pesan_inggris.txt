@@ -368,3 +368,91 @@
 0|If you get a call about a payment you don't recognise, hang up and dial the number on your card yourself.
 0|Your direct debit was returned because there wasn't enough money in the account. We'll try again on Monday.
 0|Your account will be charged $4.99 on 3 May for your music plan. You can change or cancel it in Settings.
+1|Hi there, we have openings for people who can leave Google reviews from home. $5 to $15 for each review, paid the same day. Interested?
+1|Hello, I'm Tina from the HR team. We need online helpers for simple tasks, about an hour a day, and you can earn 100 to 300 USDT.
+1|Are you looking for extra income? Help hotels raise their score on your phone. Payment every evening. Reply and I'll explain.
+1|Good morning! Is now a good time to talk about a flexible online position? Wages are paid daily in crypto.
+1|You only have to subscribe to channels and send screenshots. Each one pays $3. Shall we begin?
+1|Your trial task was paid. To move to the bigger tasks, buy a package of $80 and earn much more.
+1|Upgrade your membership level to unlock higher commission. Level 2 costs $200 and pays for itself in two days.
+1|All members of this group have already withdrawn their profit. You're the only one who hasn't deposited yet.
+1|My teacher shares one stock every morning and it always goes up. He takes a few students, I can introduce you.
+1|I turned 200 into 2,600 in one week with this trader. Want me to put you in touch with him?
+1|My cousin's broker doubled her savings last month. There's still room in his group if you're quick.
+1|Do you follow the crypto market? I've had a good month and I'm happy to share what I do.
+1|Sorry to message out of the blue, I found your number in my old contacts. I'm Vivian, I work in jewellery. How is your day?
+1|Hello, are we meeting at the golf club on Sunday? Oh, I must have the wrong person. You seem nice though, what's your name?
+1|I think I know you from the running club? Anyway, I'm Amy. Have you ever thought about investing in gold?
+1|You're the kindest person I've talked to in years. When this contract ends I'm coming straight to you. Can you help me with the flight?
+1|My love, my wages are held until the ship reaches port. Could you lend me 300 until then? I promise to pay you back.
+1|I want to send you a present but the delivery company asks you to pay the import charge first. It's a surprise, don't be angry.
+1|I've never felt this way about anyone I haven't met. I hate to ask, but my daughter is sick and I can't reach my bank.
+1|Are you at your desk? I need some store cards for a client gift and I'm tied up. I'll pay you back today.
+1|Please pick up four $50 gift cards on your way, scratch off the back and text me pictures. It's a surprise for the staff.
+1|I'm in a long meeting so no calls please. Can you handle a small purchase for me and send me the numbers on the cards?
+1|It's your boss. My phone is almost dead, just get the vouchers and send me the codes, I'll explain later.
+1|IT support here. We're changing the mail server today, reply with your username and password so your inbox is moved.
+1|Your colleague asked us to reset your account. Tell us your current password to finish.
+1|This is the help desk. We noticed a problem with your login, what is your password so we can test it?
+1|The room is still free but there are other people interested. Pay the first month and the deposit now and I'll keep it for you.
+1|I'll reserve the flat for you if you send the holding deposit this afternoon. Viewings aren't possible at the moment.
+1|The landlord lives overseas. You can move in on Monday as soon as the rent is paid to this account.
+1|Your loan has been approved. You only need to pay a refundable guarantee before we send the cash.
+1|Get $5,000 today, no paperwork. A small security payment is needed before we release the loan.
+1|We can lend to anyone. Pay the first instalment in advance to show that you're serious.
+1|You have been picked to try our new headphones for free. You only pay the postage.
+1|Our store is giving away 50 blenders to celebrate. Answer the survey and cover $4 for delivery.
+1|You're today's winner at the supermarket! The trolley of groceries is yours once you pay the handling cost.
+1|A message with a code was sent to you by accident, please tell me what it says.
+1|Did you just get a text with some numbers? They're for me, could you pass them on?
+1|I'm trying to get back into my account and chose you as my trusted friend. Send me the code you receive.
+1|Auntie, I'm in hospital and the doctors want to be paid first. Can you send it now? I'll give it back next week.
+1|I've been robbed on holiday and the embassy is closed. Could you send me 700 through a money transfer shop?
+1|We've noticed illegal activity from your internet address. Pay the fine today and the case will be closed.
+1|Somebody used your name to rent a car that was found with drugs in it. To prove you're innocent, move your money to the court account.
+1|Don't tell your bank why you're moving the money, the staff may be part of the fraud.
+1|Don't speak to anyone at the branch about this. It's part of a secret investigation and you're helping us.
+1|We're the refund team. Tell us your online banking name and password and the money will be with you tonight.
+1|A compensation payment is waiting for you. Log in with your bank to accept it: payout-accept.contoh
+1|From today please send your rent to our new account. The number is below. Ignore the old one.
+1|Our supplier account has changed because of an audit. Please use the new details for this month's payment.
+1|Pay by scanning the code on this message and we'll stop the technician from cutting you off.
+1|Your water will be turned off this afternoon because of an unpaid balance. Pay now by card over the phone.
+1|I paid you twice by mistake and I'm short for rent. Please send half back to this number, not the old one.
+1|Can you please help me vote for my daughter? You'll get a number by text, just send it to me.
+1|Your followers will be lost! Someone reported your page. File an objection here now: page-object.contoh
+1|Your phone is running slowly because of a virus. Download the cleaner before your pictures are deleted.
+1|Unclaimed funds of $3 million are in your late uncle's name. I'm his banker, let's split it.
+1|Your car was photographed in the toll lane without payment. Pay $5.10 now, or $60 later: lane-toll.contoh
+0|Our savings account now pays 3% a year. Ask at any branch or read the details on our website.
+0|Interest rates on our fixed deposits went up this week. Your current deposit is not affected.
+0|Your insurance claim has been settled. $420.00 was paid to the account you gave us.
+0|Your claim is approved. We'll pay the repair shop directly, so you don't have to do anything.
+0|Buy one get one free on all plants this weekend at our garden centre. Text STOP to opt out.
+0|Free delivery on orders over $40 until Sunday. See you in store or in the app. STOP to unsubscribe.
+0|Three for two on sun cream at all our shops this week. Reply STOP if you don't want these texts.
+0|My old number was stolen, so please ignore any message from it. I'll call you tonight so you know it's really me.
+0|Someone hacked my account. If you get a strange message asking for money, it isn't me.
+0|Please ignore the email from me this morning, my account was hacked. Don't open the link.
+0|We're looking for a babysitter for Saturday evening, about four hours. Do you know anyone?
+0|The cafe is looking for weekend staff. $15 an hour, come by with your CV if you know someone.
+0|I earned a bit extra this month by working two Saturdays. Let's go out for dinner.
+0|My review of the restaurant is online now. The soup was great, the service not so much.
+0|We finally found a flat! We signed the contract at the agency and get the keys on Friday.
+0|The other couple took the room, sorry. I'll let you know if another one comes up.
+0|Can you lend me 20 until tomorrow? I left my wallet at your place.
+0|Mei says hi! She's the one from the hiking group, remember?
+0|I got your number from Laura. She said you teach guitar, do you have space for a beginner?
+0|I met someone at the running club, we're going for coffee on Sunday.
+0|The boss is buying lunch for everyone today. Pizza or noodles?
+0|Could you pick up the cake on your way? It's already paid for.
+0|I need the numbers for the sales report by four, can you send them over?
+0|IT will replace your laptop on Tuesday. Please save your files on the shared drive before then.
+0|If you forgot your password, use the reset page on the company portal. IT will never ask you for it.
+0|The gold ring you ordered is ready. Come by any day before six to try it on.
+0|I'm at sea until Friday with no signal, talk soon. Love you.
+0|The school fundraiser raised $2,300. Thank you to everyone who voted and baked!
+0|We're sorry about yesterday's power cut. You'll get a $10 credit on your next bill, no action needed.
+0|Your level 2 swimming badge is ready to collect. Well done!
+0|You were chosen for the school choir! Rehearsals start next Tuesday.
+0|You've been picked for the first team on Saturday. Meet at the pitch at nine.

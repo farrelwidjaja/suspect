@@ -111,7 +111,8 @@ export function periksa(teks: string, peluang?: number, bahasa: BahasaPesan = 'i
   for (const aturan of ATURAN) {
     for (const pola of polaUntuk(aturan, bahasa)) {
       for (const m of teks.matchAll(pola)) {
-        if (aturan.tolakLarangan) {
+        // Dalam bahasa Inggris, "don't send money" juga peringatan, bukan permintaan
+        if (aturan.tolakLarangan || (bahasa !== 'id' && aturan.id === 'uang')) {
           const depan = teks.slice(Math.max(0, m.index - 32), m.index)
           if (LARANGAN.test(depan) || (bahasa !== 'id' && (LARANGAN_INGGRIS.test(depan) || BANTAHAN_INGGRIS.test(m[0])))) continue
           if (/\b(?:jangan|jgn|dilarang|tidak)\b/i.test(m[0])) continue

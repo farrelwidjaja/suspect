@@ -1,16 +1,25 @@
 {
   "data_latih": {
     "nyata": 7095,
-    "tulisan_sendiri": 369
+    "tulisan_sendiri": 457
   },
   "uji_sms_nyata": {
     "pesan": 1774,
     "penipuan": 809,
-    "presisi": 0.976,
-    "tangkapan": 0.958,
-    "f1": 0.967,
-    "salah_tuduh": 0.02,
-    "auc": 0.995
+    "presisi": 0.961,
+    "tangkapan": 0.948,
+    "f1": 0.955,
+    "salah_tuduh": 0.032,
+    "auc": 0.992
   },
-  "fitur": 7720
+  "fitur": 7584,
+  "uji_pertama": {
+    "pesan": 60,
+    "penipuan": 30,
+    "presisi": 0.897,
+    "tangkapan": 0.867,
+    "f1": 0.881,
+    "salah_tuduh": 0.1,
+    "auc": 0.961
+  }
 }
