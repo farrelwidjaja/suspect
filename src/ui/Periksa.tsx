@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { periksa, type Tingkat } from '../lib/deteksi.ts'
 import { gerakTenang, useHitung } from '../lib/gerak.ts'
 import { muatModel, type Model } from '../lib/model.ts'
+import { Sorot } from './Pesan.tsx'
 import { bunyi } from '../lib/suara.ts'
 
 const CONTOH = [
@@ -67,7 +68,7 @@ export function Periksa() {
                 {n.peluang >= 0.5 && n.kata.length > 0 && <p>Kata yang paling memengaruhi: {n.kata.map((k) => <span key={k}><span className="kata">{k}</span>{' '}</span>)}</p>}
               </div>
             )}
-            <p className="gelembung sorot">{h.potong.map((p, i) => p.nomor ? <mark key={i}>{p.teks}{'\u00a0'}<sup>{p.nomor}</sup></mark> : <span key={i}>{p.teks}</span>)}</p>
+            <p className="gelembung sorot">{h.potong.map((p, i) => p.nomor ? <Sorot key={i} teks={p.teks} nomor={p.nomor} /> : <span key={i}>{p.teks}</span>)}</p>
             {h.temuan.length > 0 && (
               <ol className="temuan">{h.temuan.map((t) => <li key={t.aturan.id}><span className="no" aria-hidden="true">{t.nomor}</span>{' '}<div><strong>{t.aturan.judul}</strong>{' '}<p>{t.aturan.kenapa}</p></div></li>)}</ol>
             )}

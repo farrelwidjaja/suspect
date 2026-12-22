@@ -8,12 +8,19 @@ function alamat(teks: string, kunci: string): ReactNode[] {
   return teks.split(RE_ALAMAT).map((t, i) => (i % 2 ? <span key={kunci + i} className="alamat">{t}</span> : t))
 }
 
+/** Kata terakhir direkatkan ke nomornya supaya nomor tidak turun baris sendirian. */
+export function Sorot({ teks, nomor }: { teks: string; nomor: string | number }) {
+  const i = teks.lastIndexOf(' ') + 1
+  const akhir = teks.length - i > 24 ? teks.length : i
+  return <mark>{teks.slice(0, akhir)}<span className="rekat">{teks.slice(akhir)}{'\u00a0'}<sup>{nomor}</sup></span></mark>
+}
+
 function isi(teks: string, tanda: boolean): ReactNode[] {
   return teks.split(/(\[\[\d+\|.*?\]\])/g).map((t, i) => {
     const m = t.match(/^\[\[(\d+)\|(.*)\]\]$/)
     if (!m) return <span key={i}>{alamat(t, 'a' + i)}</span>
     if (!tanda) return <span key={i}>{alamat(m[2], 'b' + i)}</span>
-    return <mark key={i}>{m[2]}{'\u00a0'}<sup>{m[1]}</sup></mark>
+    return <Sorot key={i} teks={m[2]} nomor={m[1]} />
   })
 }
 
