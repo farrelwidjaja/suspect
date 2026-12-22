@@ -10,18 +10,20 @@ function alamat(teks: string, kunci: string): ReactNode[] {
 }
 
 /** Kata terakhir direkatkan ke nomornya supaya nomor tidak turun baris sendirian. */
-export function Sorot({ teks, nomor }: { teks: string; nomor: string | number }) {
+export function Sorot({ teks, nomor, aktif, pilih }: { teks: string; nomor: string | number; aktif?: number; pilih?: (n: number) => void }) {
   const i = teks.lastIndexOf(' ') + 1
   const akhir = teks.length - i > 24 ? teks.length : i
-  return <mark>{teks.slice(0, akhir)}<span className="rekat">{teks.slice(akhir)}{'\u00a0'}<sup>{nomor}</sup></span></mark>
+  const n = +nomor
+  return <mark className={aktif === undefined ? undefined : aktif === n ? 'aktif' : 'redup'} data-tanda={n} onClick={pilih && (() => pilih(n))}>{teks.slice(0, akhir)}<span className="rekat">{teks.slice(akhir)}{'\u00a0'}<sup>{nomor}</sup></span></mark>
 }
 
-function isi(teks: string, tanda: boolean): ReactNode[] {
+interface Tunjuk { aktif: number; pilih: (n: number) => void }
+function isi(teks: string, tanda: boolean, tunjuk?: Tunjuk): ReactNode[] {
   return teks.split(/(\[\[\d+\|.*?\]\])/g).map((t, i) => {
     const m = t.match(/^\[\[(\d+)\|(.*)\]\]$/)
     if (!m) return <span key={i}>{alamat(t, 'a' + i)}</span>
     if (!tanda) return <span key={i}>{alamat(m[2], 'b' + i)}</span>
-    return <Sorot key={i} teks={m[2]} nomor={m[1]} />
+    return <Sorot key={i} teks={m[2]} nomor={m[1]} {...tunjuk} />
   })
 }
 
@@ -46,13 +48,15 @@ function KodeQr() {
   )
 }
 
-export function Pesan({ s, tanda = false, muncul = false }: { s: Skenario; tanda?: boolean; muncul?: boolean }) {
+/** tampil: jumlah gelembung yang sudah datang. Tempat gelembung berikutnya sudah disiapkan, jadi tata letak tidak bergeser. */
+export function Pesan({ s, tanda = false, tampil, tunjuk }: { s: Skenario; tanda?: boolean; tampil?: number; tunjuk?: Tunjuk }) {
+  const datang = (i: number) => (tampil === undefined || i < tampil ? '' : i === tampil ? ' menunggu-giliran mengetik' : ' menunggu-giliran')
   const l = s.lampiran
   return (
-    <div className={'gelembung-daftar' + (muncul ? ' muncul' : '') + (s.asli ? ' wajar' : '')}>
-      {s.pesan.map((p, i) => <p key={i} className="gelembung">{isi(p, tanda)}{' '}</p>)}
+    <div className={'gelembung-daftar' + (tampil === undefined ? '' : ' muncul') + (s.asli ? ' wajar' : '')}>
+      {s.pesan.map((p, i) => <p key={i} className={'gelembung' + datang(i)}>{isi(p, tanda, tunjuk)}{' '}</p>)}
       {l && (
-        <div className={'gelembung lampiran' + (tanda && l.tanda ? ' kena' : '')}>
+        <div className={'gelembung lampiran' + (tanda && l.tanda ? ' kena' : '') + (tunjuk && l.tanda ? (tunjuk.aktif === l.tanda ? ' aktif' : ' redup') : '') + datang(s.pesan.length)} onClick={tunjuk && l.tanda ? () => tunjuk.pilih(l.tanda!) : undefined}>
           {l.jenis === 'qr' ? <KodeQr /> : <span className="lampiran-ikon"><Ikon nama={l.jenis} besar={30} /></span>}
           <span><strong>{l.nama}</strong>{' '}<br />{l.ket}</span>{' '}
           {tanda && l.tanda && <sup>{l.tanda}</sup>}

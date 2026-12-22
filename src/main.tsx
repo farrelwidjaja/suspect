@@ -92,7 +92,7 @@ function App() {
         {bagian === 'main' ? <Main id={id} jawaban={jawaban} jawab={jawab} />
           : bagian === 'hasil' ? <Hasil jawaban={jawaban} ulang={ulang} />
           : bagian === 'lapor' ? <Lapor />
-          : bagian === 'periksa' ? <Periksa />
+          : bagian === 'periksa' ? <Periksa bagian={id} />
           : bagian === 'ai' ? <TentangAi />
           : <Beranda dijawab={Object.keys(jawaban).length} />}
       </Penjaga>

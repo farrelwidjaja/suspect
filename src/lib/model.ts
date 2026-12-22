@@ -7,7 +7,7 @@ interface Bobot { b: number; s: number; f: string; w: number[] }
 export interface AndilKata { kata: string; andil: number }
 /** 0 sedikit, 1 cukup, 2 sangat. Hanya untuk menerjemahkan angka menjadi kata biasa, tidak memengaruhi skor. */
 export const kuatPengaruh = (andil: number) => (Math.abs(andil) >= 0.7 ? 2 : Math.abs(andil) >= 0.4 ? 1 : 0)
-export interface Penilaian { peluang: number; kata: AndilKata[] }
+export interface Penilaian { peluang: number; kata: AndilKata[]; /** Rata-rata andil setiap kata, untuk mewarnai pesan. Tidak ikut menentukan skor. */ peta: Map<string, number> }
 export interface Model { nilai(teks: string): Penilaian }
 
 const TAUTAN = /https?:?\/{0,2}\S+|www\.\S+|\b(?:[a-z0-9-]+\.)+(?:com|co|id|net|org|info|biz|me|io|ly|gl|app|dev|link|xyz|top|site|online|click|live|shop|store|vip|icu|cc|tk|ml|ga|cf|gq|web|contoh)\b(?:\/\S*)?/g
@@ -43,7 +43,7 @@ export const PENGGANTI: Record<string, { id: string; en: string }> = {
   ztelp: { id: 'nomor telepon', en: 'a phone number' }, zangka: { id: 'angka', en: 'a number' },
 }
 /** Kata sambung tidak ditampilkan sebagai alasan karena tidak membantu pembaca. */
-const UMUM = new Set(['yang', 'atau', 'untuk', 'dari', 'dengan', 'anda', 'kamu', 'kami', 'saya', 'akan', 'dapat', 'bisa', 'pada', 'juga', 'nanti', 'sudah', 'kakak', 'ini', 'itu', 'dan', 'saja', 'kak', 'pun'])
+export const UMUM = new Set(['yang', 'atau', 'untuk', 'dari', 'dengan', 'anda', 'kamu', 'kami', 'saya', 'akan', 'dapat', 'bisa', 'pada', 'juga', 'nanti', 'sudah', 'kakak', 'ini', 'itu', 'dan', 'saja', 'kak', 'pun'])
 
 export function buatModel(m: Bobot): Model {
   const bobot = new Map(m.f.split('|').map((f, i) => [f, m.w[i]]))
@@ -64,7 +64,10 @@ export function buatModel(m: Bobot): Model {
       const per = new Map<string, number>()
       kata.forEach((k, i) => { if (!UMUM.has(k) && (k.length > 2 || k in PENGGANTI)) per.set(k, (per.get(k) ?? 0) + andil[i] * skala) })
       const atas = [...per].map(([k, v]) => ({ kata: k, andil: v })).filter((x) => Math.abs(x.andil) >= 0.05).sort((a, b) => Math.abs(b.andil) - Math.abs(a.andil)).slice(0, 6)
-      return { peluang: aktif ? 1 / (1 + Math.exp(-z)) : 0, kata: atas }
+      const kali = new Map<string, number>(), peta = new Map<string, number>()
+      kata.forEach((k, i) => { kali.set(k, (kali.get(k) ?? 0) + 1); peta.set(k, (peta.get(k) ?? 0) + andil[i] * skala) })
+      for (const [k, v] of peta) peta.set(k, v / kali.get(k)!)
+      return { peluang: aktif ? 1 / (1 + Math.exp(-z)) : 0, kata: atas, peta }
     },
   }
 }

@@ -2,6 +2,8 @@
 
 **A practice simulator for facing scams. You can be scammed safely here before you face the real thing, and two of the twelve messages are genuine, so you learn to tell them apart instead of suspecting everything.**
 
+SUSPECT pairs a safe scam rehearsal with an on-device checker for messages and links, so you practise first, then check the real thing without sending it to anyone.
+
 **Play in English: https://suspect-sigma.vercel.app/?lang=en**
 
 Main dalam Bahasa Indonesia: https://suspect-sigma.vercel.app
@@ -45,9 +47,9 @@ flowchart TB
 
 1. Open the inbox. It holds 12 messages: 10 follow scam patterns common in Indonesia, and 2 are genuine, so suspecting everything is not a winning strategy.
 2. Read a message and pick one of five actions: open the link, reply, ignore, verify through an official channel, or report.
-3. A dangerous choice plays a 3D scene of data and money leaving your phone for the scammer's server and account, one step at a time.
+3. Messages arrive one bubble at a time, as in a real chat. A dangerous choice plays a 3D scene of data and money leaving your phone for the scammer's server and account, one step at a time.
 4. A safe choice raises a shield that stops the attack, or shows a calm scene when the message is genuine, earns points and explains why it was safe. You can still watch what would have happened.
-5. Every message ends with its red flags, or the signs that it is genuine, highlighted in the original text.
+5. Every message ends with its red flags, or the signs that it is genuine. Tap one and it lights up in the original text. Below them: why scammers use that trick, how to make sure, and what to do if it has already happened.
 6. Finish all twelve to get a Scam Awareness Score out of 100 and a level: Rookie, Almost Alert (from 50), Alert (from 70) or Highly Alert (from 90). The level reflects practice, not a guarantee: scammers keep changing their methods, so the certificate reminds players to always check before they transfer. The result is a certificate you can share as an image, followed by what you would have lost, six habits to keep, and the official reporting channels.
 
 | Pattern | Pattern |
@@ -89,9 +91,27 @@ On the 40 newer messages the rules alone warned about 7 of 20 scams. Rules and A
 
 The same figures, data sources and limits are shown inside the app under **About AI**, read from the evaluation file itself. The result can be wrong, and the interface says so. A low score never claims that a message is safe.
 
+## Checking a link
+
+Many scams are not a message but a site: a copy that looks right under an address that is not. Paste a link under **Check, Link** and SUSPECT takes the address apart, shows which part decides who owns the site, gives a risk score and explains every reason. The link is never opened.
+
+![A lookalike link taken apart, with the real owner of the address highlighted](docs/link-check.png)
+
+This part is **not** a trained AI. It is a set of rules about how addresses are written, in [`src/lib/tautan.ts`](src/lib/tautan.ts): brand names on domains that are not theirs, swapped or added letters, a brand placed in the subdomain, letters from other alphabets, link shorteners, unusual endings, raw IP addresses, bait words, and more. It compares brands with 52 official domains that were opened and checked one by one. The list, the sources and the brands we left out are in [`docs/domain-resmi.md`](docs/domain-resmi.md).
+
+The test set, [`tests/set-tautan.ts`](tests/set-tautan.ts), was written and committed before the checker existed. These are the results of the first measurement, with no tuning afterwards:
+
+| Test links | Count | Low | Suspicious | High |
+| --- | --- | --- | --- | --- |
+| Official links | 48 | **48** | 0 | 0 |
+| Genuine sites left off the list on purpose | 14 | 12 | 2 | 0 |
+| Fictional fake links | 44 | 2 | 4 | **38** |
+
+The six fake links that were not rated high are a bare shortened link, `bansos-cair-2026.contoh`, `toko-murah-sejahtera.contoh`, `lintang-antar.contoh`, `kerja-santai.contoh` and a page on Google Sites. A scam site whose name mentions no brand can slip through, so a low score is never a guarantee, and the app says so. The fake links were written by the project author, so read the figures as an indication, not a benchmark. Run `node tests/ukur-tautan.ts` for the full table.
+
 ### Privacy
 
-**Nothing you paste leaves the device.** There is no server, no analytics and no storage of pasted text. The AI model is part of the page itself, so there is no API call to make. The production build also ships a Content Security Policy with `connect-src 'none'`, so the browser itself blocks background requests from the page. The request counter in the checker is supporting evidence only, because browsers do not log every kind of request. As with any website, the hosting provider still receives the normal requests that load the page.
+**Nothing you paste leaves the device.** There is no server, no analytics and no storage of pasted text, and a pasted link is never opened. The AI model is part of the page itself, so there is no API call to make. The production build also ships a Content Security Policy with `connect-src 'none'`, so the browser itself blocks background requests from the page. The request counter in the checker is supporting evidence only, because browsers do not log every kind of request. As with any website, the hosting provider still receives the normal requests that load the page.
 
 ## Reporting channels shown in the app
 
@@ -108,7 +128,7 @@ The same figures, data sources and limits are shown inside the app under **About
 - three.js for the attack scene, loaded only when it is needed. All models are built in code, with no downloaded assets
 - Web Audio for sound effects, synthesised in the browser, off until the player turns them on
 - English and Indonesian in one bundle. A test checks that both versions carry the same steps, amounts and red flags
-- Overpass, a typeface derived from road signs, self-hosted
+- Plus Jakarta Sans, a typeface by the Indonesian foundry Tokotype, self-hosted
 - Node's built-in test runner
 
 The scene pauses when it is off screen, lowers its resolution on slow devices, respects the reduced-motion setting, and falls back to a flat diagram when WebGL is unavailable.
@@ -120,7 +140,7 @@ Requires Node.js 22 or newer.
 ```bash
 npm ci
 npm run dev       # development server
-npm test          # model, checker, scenario, translation and sound tests
+npm test          # model, message and link checker, scenario, translation and sound tests
 npm run build     # static files in dist/
 npm run preview   # serve the production build
 ```
@@ -131,7 +151,7 @@ npm run preview   # serve the production build
 
 ```
 src/data/        scenarios and interface text in both languages, reporting channels
-src/lib/         AI model, message checker, sound, score card, saved progress
+src/lib/         AI model, message checker, link checker, sound, score card, saved progress
 ml/              training script, training messages and evaluation
 src/three/       the 3D attack scene
 src/ui/          screens

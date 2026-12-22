@@ -11,7 +11,7 @@
     "test": "node --experimental-strip-types --test tests/*.test.ts"
   },
   "dependencies": {
-    "@fontsource-variable/overpass": "^5.3.1",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.188.0"

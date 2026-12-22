@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { PANGKAT, kecilkan, kerugian, pangkat, type Level } from '../data/skenario.ts'
 import { kiraDolar, rupiah, useBahasa } from '../lib/bahasa.ts'
 import { WARNA_DIAL, busur, gambarKartu } from '../lib/kartu.ts'
-import { useHitung } from '../lib/gerak.ts'
+import { gerakTenang, useHitung } from '../lib/gerak.ts'
 import { bunyi } from '../lib/suara.ts'
 import { pergi, skorDari, type Jawaban } from '../lib/simpan.ts'
 import { Ikon } from './Ikon.tsx'
@@ -19,10 +19,27 @@ export function Hasil({ jawaban, ulang }: { jawaban: Jawaban; ulang: () => void 
   return <Selesai jawaban={jawaban} ulang={ulang} />
 }
 
+const WARNA_PITA = ['#ffc83d', '#ff5a4f', '#2ad1e8', '#ffffff', '#7be0b0', '#ff8a3d']
+/** Perayaan singkat, satu kali, tanpa menghalangi isi layar. Untuk skor di bawah 50 tidak dirayakan, karena pemain baru saja banyak tertipu. */
+function Pita() {
+  if (gerakTenang()) return null
+  return <div className="pita" aria-hidden="true">{Array.from({ length: 44 }, (_, i) => (
+    <i key={i} style={{ '--x': `${((i * 37) % 100) - 50}vw`, '--y': `${28 + ((i * 53) % 62)}vh`, '--p': `${(i * 97) % 720 - 360}deg`, '--d': `${1300 + ((i * 71) % 1300)}ms`, '--t': `${700 + ((i * 29) % 420)}ms`, background: WARNA_PITA[i % 6], borderRadius: i % 3 ? 2 : 99, width: 7 + (i % 4) * 2 } as React.CSSProperties} />
+  ))}</div>
+}
+
 function Selesai({ jawaban, ulang }: { jawaban: Jawaban; ulang: () => void }) {
   const { b, T, S } = useBahasa()
   const t = T.hasil
   const [kabar, setKabar] = useState('')
+  const plat = useRef<HTMLElement>(null)
+  // Sertifikat miring mengikuti jari atau tetikus, seperti kartu sungguhan yang memantulkan cahaya
+  const miring = (e: React.PointerEvent) => {
+    if (gerakTenang()) return
+    const k = plat.current!.getBoundingClientRect(), x = (e.clientX - k.left) / k.width, y = (e.clientY - k.top) / k.height
+    const g = plat.current!.style; g.setProperty('--mx', `${(x - 0.5) * 9}deg`); g.setProperty('--my', `${(0.5 - y) * 7}deg`); g.setProperty('--kx', `${x * 100}%`); g.setProperty('--ky', `${y * 100}%`)
+  }
+  const tegak = () => { const g = plat.current!.style; g.setProperty('--mx', '0deg'); g.setProperty('--my', '0deg') }
   const skor = skorDari(jawaban)
   const tampil = useHitung(skor, 1300)
   useEffect(() => bunyi('hasil'), [])
@@ -66,8 +83,10 @@ function Selesai({ jawaban, ulang }: { jawaban: Jawaban; ulang: () => void }) {
   return (
     <main className="halaman hasil">
       <div className="hasil-atas">
-        <section className="plat sertifikat">
-          <i className="sekrup" /><i className="sekrup" /><i className="sekrup" /><i className="sekrup" />
+        {skor >= 50 && <Pita />}
+        <section ref={plat} className={'sertifikat s-' + tingkat} onPointerMove={miring} onPointerLeave={tegak}>
+          <i className="kilap" aria-hidden="true" />
+          <span className="medali" aria-hidden="true"><Ikon nama="piala" besar={30} /></span>
           <h1>{t.judul}</h1>
           <div className="dial">
             <svg viewBox="0 0 240 240" aria-hidden="true">{level.map((l, i) => <path key={i} d={busur(i, level.length, 120, 106)} stroke={WARNA_DIAL[l]} style={{ animationDelay: `${i * 70}ms` }} />)}</svg>

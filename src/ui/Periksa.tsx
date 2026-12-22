@@ -3,17 +3,47 @@ import { ATURAN_INGGRIS } from '../data/aturan.en.ts'
 import { CONTOH } from '../data/contoh.ts'
 import { bukanIndonesia, useBahasa } from '../lib/bahasa.ts'
 import { periksa } from '../lib/deteksi.ts'
-import { gerakTenang, useHitung } from '../lib/gerak.ts'
+import { gerakTenang } from '../lib/gerak.ts'
 import { muatModel, type Model } from '../lib/model.ts'
 import { bunyi } from '../lib/suara.ts'
 import { BobotKata } from './BobotKata.tsx'
 import { Ikon } from './Ikon.tsx'
+import { Meter } from './Meter.tsx'
+import { PeriksaTautan } from './PeriksaTautan.tsx'
+import { PetaKata } from './PetaKata.tsx'
+import { tulisMs } from './PindaiAi.tsx'
 import { Sorot } from './Pesan.tsx'
 
 /** Dihitung dari catatan peramban sendiri, bukan angka tetap. */
 const permintaanKeluar = () => performance.getEntriesByType('resource').filter((r) => /^https?:/.test(r.name) && new URL(r.name).origin !== location.origin).length
 
-export function Periksa() {
+/** Tautan pertama di pesan, untuk diteruskan ke pemeriksa tautan. */
+const RE_TAUTAN = /https?:\/\/\S+|\b(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/\S*)?/i
+let titipan = ''
+
+export function Periksa({ bagian }: { bagian?: string }) {
+  const { T } = useBahasa()
+  const tautan = bagian === 'tautan'
+  const t = tautan ? T.tautan : T.cek
+  const awal = titipan
+  useEffect(() => { titipan = '' }, [tautan])
+  return (
+    <main className="halaman periksa">
+      <header className="halaman-kepala">
+        <nav className="tab" aria-label={T.cek.tab.label}>
+          <a href="#/periksa" aria-current={tautan ? undefined : 'page'}><Ikon nama="main" besar={20} />{T.cek.tab.pesan}</a>
+          <a href="#/periksa/tautan" aria-current={tautan ? 'page' : undefined}><Ikon nama="tautan" besar={20} />{T.cek.tab.tautan}</a>
+        </nav>
+        <h1>{t.judul}</h1>
+        <p className="pembuka">{t.pembuka}</p>
+        {!tautan && T.cek.batasJudul && <p className="info"><strong>{T.cek.batasJudul}</strong> {T.cek.batasIsi}</p>}
+      </header>
+      {tautan ? <PeriksaTautan awal={awal} /> : <PeriksaPesan />}
+    </main>
+  )
+}
+
+function PeriksaPesan() {
   const { b, T } = useBahasa()
   const t = T.cek
   const [teks, setTeks] = useState('')
@@ -22,9 +52,14 @@ export function Periksa() {
   const [model, setModel] = useState<Model | null | undefined>()
   useEffect(() => { muatModel().then(setModel, () => setModel(null)) }, [])
   const asing = useMemo(() => bukanIndonesia(diperiksa), [diperiksa])
-  const n = useMemo(() => (diperiksa && model && !asing ? model.nilai(diperiksa) : null), [diperiksa, model, asing])
-  const h = useMemo(() => (diperiksa && model !== undefined ? periksa(diperiksa, n?.peluang, asing) : null), [diperiksa, model, n, asing])
-  const tampil = useHitung(h?.skor ?? 0, 700)
+  const [n, h, ms] = useMemo(() => {
+    if (!diperiksa || model === undefined) return [null, null, 0] as const
+    const awal = performance.now()
+    const n = model && !asing ? model.nilai(diperiksa) : null
+    const h = periksa(diperiksa, n?.peluang, asing)
+    return [n, h, performance.now() - awal] as const
+  }, [diperiksa, model, asing])
+  const adaTautan = h && diperiksa.match(RE_TAUTAN)?.[0].replace(/[.,;:!?)]+$/, '')
   const aturan = (id: string, asal: { judul: string; kenapa: string }) => (b === 'en' ? ATURAN_INGGRIS[id] : asal)
   const arti = CONTOH.find((c) => c.teks === teks)?.arti
   const jalankan = (x: string) => {
@@ -36,12 +71,6 @@ export function Periksa() {
     }))
   }
   return (
-    <main className="halaman periksa">
-      <header className="halaman-kepala">
-        <h1>{t.judul}</h1>
-        <p className="pembuka">{t.pembuka}</p>
-        {t.batasJudul && <p className="info"><strong>{t.batasJudul}</strong> {t.batasIsi}</p>}
-      </header>
       <div className="periksa-kolom">
         <form onSubmit={(e) => { e.preventDefault(); if (teks.trim()) jalankan(teks) }}>
           <label htmlFor="pesan">{t.isi}</label>
@@ -61,14 +90,21 @@ export function Periksa() {
           {h && <p className="jalur">{asing ? t.jalur.asing : n ? t.jalur.indonesia : t.jalur.tanpaAi}</p>}
           {h && asing && <div className="nilai t-asing"><h2>{t.asingJudul}</h2><p>{t.asingIsi}</p><p><strong>{h.temuan.length ? t.asingAda(h.temuan.length) : t.asingKosong}</strong></p></div>}
           {h && !asing && <>
-            <div className={'nilai t-' + h.tingkat}>
-              <p className="nilai-angka"><strong>{tampil}</strong> {t.dari}</p>
-              <h2>{h.skor > 0 ? t.tingkat[h.tingkat].judul : t.takAda}</h2>
-              <div className="meter" aria-hidden="true"><i style={{ width: Math.max(2, h.skor) + '%' }} /></div>
-              <p>{t.tingkat[h.tingkat].isi}</p>
+            <div className={'nilai t-' + h.tingkat} key={diperiksa}>
+              <Meter skor={h.skor} tingkat={h.tingkat} dari={t.dari} />
+              <div><h2>{h.skor > 0 ? t.tingkat[h.tingkat].judul : t.takAda}</h2>
+                <p>{t.tingkat[h.tingkat].isi}</p></div>
             </div>
             <div className="pendapat">
               <h3>{t.pendapat}</h3>
+              {n && <div className="peta-kotak" key={'p' + diperiksa}>
+                <i className="sinar" aria-hidden="true" />
+                <h4>{t.peta}</h4>
+                <PetaKata teks={diperiksa} peta={n.peta} />
+                <p className="peta-arti"><span className="turun"><i />{t.petaArti[0]}</span><span className="naik"><i />{t.petaArti[1]}</span></p>
+                <p className="catatan">{t.petaCatatan}</p>
+                <p className="pindai-waktu"><Ikon nama="kilat" besar={18} />{t.waktu(tulisMs(ms, b))}</p>
+              </div>}
               {n ? <>
                 <p>{t.peluang}<strong>{Math.min(99, Math.max(1, Math.round(n.peluang * 100)))}%</strong>{n.peluang >= 0.5 ? t.peluangTinggi : t.peluangRendah}</p>
                 {n.kata.length > 0 && <><BobotKata kata={n.kata} /><p className="catatan">{t.bobot} <a href="#/ai">{t.bobotAngka}</a>.</p></>}
@@ -86,11 +122,11 @@ export function Periksa() {
             </div>
           )}
           {h && <>
+            {adaTautan && <a className="tombol" href="#/periksa/tautan" onClick={() => { titipan = adaTautan }}><Ikon nama="tautan" besar={20} />{t.keTautan}</a>}
             {(asing ? h.temuan.length > 0 : h.tingkat !== 'rendah') && <a className="tombol" href="#/lapor">{t.lihatLapor}</a>}
             <p className="catatan">{asing ? t.asingBatas : t.catatan}</p>
           </>}
         </section>
       </div>
-    </main>
   )
 }

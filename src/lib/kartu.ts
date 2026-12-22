@@ -15,7 +15,7 @@ export interface IsiKartu { skor: number; nama: string; level: Level[]; judul: s
 
 /** Kartu skor 1080 x 1350 yang digambar di perangkat. */
 export async function gambarKartu(k: IsiKartu): Promise<Blob> {
-  const F = '"Overpass Variable", sans-serif'
+  const F = '"Plus Jakarta Sans Variable", sans-serif'
   await document.fonts.load(`800 100px ${F}`)
   const el = document.createElement('canvas')
   el.width = 1080; el.height = 1350
@@ -28,14 +28,15 @@ export async function gambarKartu(k: IsiKartu): Promise<Blob> {
     c.fillText(t, 540, y)
   }
   c.textAlign = 'center'; c.lineCap = 'round'
-  c.fillStyle = '#e6eeea'; c.fillRect(0, 0, 1080, 1350)
-  const enamel = c.createLinearGradient(0, 50, 0, 1300); enamel.addColorStop(0, '#0e6a48'); enamel.addColorStop(1, '#094d34')
+  const senja = c.createLinearGradient(0, 0, 0, 1350)
+  for (const [p, w] of [[0, '#1c1552'], [0.3, '#4a2473'], [0.58, '#b9437a'], [0.82, '#ee7257'], [1, '#ffae62']] as const) senja.addColorStop(p, w)
+  c.fillStyle = senja; c.fillRect(0, 0, 1080, 1350)
+  const enamel = c.createLinearGradient(50, 50, 700, 1300); enamel.addColorStop(0, '#00805e'); enamel.addColorStop(1, '#053b2b')
   c.fillStyle = enamel; kotak(50, 50, 980, 1250, 48); c.fill()
-  c.strokeStyle = '#fff'; c.lineWidth = 6; kotak(80, 80, 920, 1190, 28); c.stroke()
-  for (const [x, y] of [[122, 122], [958, 122], [122, 1228], [958, 1228]]) {
-    c.fillStyle = '#ffc629'; c.beginPath(); c.arc(x, y, 13, 0, 7); c.fill()
-    c.strokeStyle = '#8a6100'; c.lineWidth = 3; c.beginPath(); c.moveTo(x - 7, y - 5); c.lineTo(x + 7, y + 5); c.stroke()
-  }
+  c.save(); kotak(50, 50, 980, 1250, 48); c.clip()
+  for (const [x, y, r, w] of [[1000, 60, 620, '43 189 139'], [60, 1300, 620, '39 70 232']] as const) { const q = c.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgb(${w} / 0.85)`); q.addColorStop(1, `rgb(${w} / 0)`); c.fillStyle = q; c.fillRect(50, 50, 980, 1250) }
+  c.restore()
+  c.strokeStyle = 'rgb(255 214 110 / 0.8)'; c.lineWidth = 4; kotak(78, 78, 924, 1194, 32); c.stroke()
   tulis('SUSPECT', 178, 40, 800)
   tulis(k.judul, 250, 58, 700)
   c.save(); c.translate(540 - 245, 545 - 245); c.scale(490 / 240, 490 / 240); c.lineWidth = 13; c.lineCap = 'butt'

@@ -7,6 +7,7 @@ import { gerakTenang, useHitung } from '../lib/gerak.ts'
 import { Aliran } from './Aliran.tsx'
 import { Ikon } from './Ikon.tsx'
 import { Pesan } from './Pesan.tsx'
+import { Kritis, Tanda } from './Tanda.tsx'
 import { Lencana, Wajah } from './Wajah.tsx'
 
 export function Main({ id, jawaban, jawab }: { id?: string; jawaban: Jawaban; jawab: (id: string, a: Aksi) => void }) {
@@ -50,15 +51,15 @@ export function Main({ id, jawaban, jawab }: { id?: string; jawaban: Jawaban; ja
   )
 }
 
-/** Jawaban baru bisa dipilih setelah gelembung terakhir selesai muncul (lihat .muncul di gaya.css). */
-function useTampilLengkap(jumlah: number) {
-  const [lengkap, setLengkap] = useState(gerakTenang)
+/** Gelembung datang satu per satu seperti di chat. Jawaban baru bisa dipilih setelah semuanya terbaca. Mengetuk percakapan melewati jedanya. */
+function useDatang(jumlah: number, sms: boolean) {
+  const [n, setN] = useState(() => (gerakTenang() ? jumlah : 0))
   useEffect(() => {
-    if (lengkap) return
-    const id = setTimeout(() => setLengkap(true), 320 + (jumlah - 1) * 160 + 80)
+    if (n >= jumlah) return
+    const id = setTimeout(() => setN(n + 1), n === 0 ? 420 : sms ? 380 : 720)
     return () => clearTimeout(id)
-  }, [lengkap, jumlah])
-  return lengkap
+  }, [n, jumlah, sms])
+  return [n, () => setN(jumlah)] as const
 }
 
 function Vonis({ s, aksi, judul }: { s: Skenario; aksi: Aksi; judul: React.RefObject<HTMLHeadingElement | null> }) {
@@ -86,7 +87,9 @@ function Baca({ s, aksi, jawaban, jawab }: { s: Skenario; aksi?: Aksi; jawaban: 
   const baru = useRef(false)
   const [intip, setIntip] = useState(false)
   const [ditekan, setDitekan] = useState<Aksi>()
-  const lengkap = useTampilLengkap(s.pesan.length + (s.lampiran ? 1 : 0))
+  const jumlah = s.pesan.length + (s.lampiran ? 1 : 0)
+  const [datang, lewati] = useDatang(jumlah, s.kanal === 'SMS')
+  const lengkap = datang >= jumlah
   useEffect(() => {
     if (!aksi || !baru.current) return
     baru.current = false
@@ -123,10 +126,10 @@ function Baca({ s, aksi, jawaban, jawab }: { s: Skenario; aksi?: Aksi; jawaban: 
       </header>
 
       {!p && <>
-        <div className="percakapan">
+        <div className={'percakapan k-' + s.kanal.toLowerCase()} onClick={lewati}>
           <p className="tanggal"><span>{`${t.hariIni}, ${s.jam}`}</span></p>
           {s.latar && <p className="latar">{s.latar}</p>}
-          <Pesan s={s} muncul />
+          <Pesan s={s} tampil={datang} />
         </div>
         <div className={'pilihan' + (ditekan ? ' sudah-tekan' : '')}>
           <h3>{t.tanya}</h3>
@@ -150,20 +153,16 @@ function Baca({ s, aksi, jawaban, jawab }: { s: Skenario; aksi?: Aksi; jawaban: 
 
         <div className="tanda">
           <h3>{s.asli ? t.wajar : t.tanda}</h3>
-          <div className="tanda-isi">
-            <Pesan s={s} tanda />
-            <ol className={s.asli ? 'wajar' : ''}>
-              {s.tanda.map((x, n) => <li key={n}><span className="no" aria-hidden="true">{n + 1}</span>{' '}<div><strong>{x.judul}</strong>{' '}<p>{x.isi}</p></div></li>)}
-            </ol>
-          </div>
+          <Tanda s={s} />
           {p.level !== 'aman' && !s.asli && (
             <p className="saran"><strong>{t.lebihBaik}</strong> {t.laluLapor(kecilkan(s.pilihan.verifikasi.detail))}</p>
           )}
           <p className="modus">{`${s.asli ? t.jenis : t.modus}${kecilkan(s.modus)}.`}</p>
         </div>
+        <Kritis s={s} />
 
         <div className="lanjut">
-          <button type="button" className="tombol utama besar" onClick={() => pergi(lanjut ? 'main/' + lanjut.id : 'hasil')}>{lanjut ? t.berikut : t.skor}</button>
+          <button type="button" className="tombol utama besar" onClick={() => pergi(lanjut ? 'main/' + lanjut.id : 'hasil')}>{lanjut ? t.berikut : t.skor}<Ikon nama="lanjut" besar={22} /></button>
         </div>
       </>}
     </section>
