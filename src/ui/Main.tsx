@@ -7,6 +7,9 @@ import { Aliran } from './Aliran.tsx'
 import { Ikon } from './Ikon.tsx'
 import { Pesan } from './Pesan.tsx'
 
+/** Huruf awal dikecilkan untuk tengah kalimat, kecuali singkatan seperti SMS. */
+const kecilkan = (t: string) => (/^[A-Z]{2}/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1))
+
 const STATUS = { aman: 'Aman', cukup: 'Selamat', kurang: 'Hampir kena', bahaya: 'Tertipu' } as const
 
 export function Main({ id, jawaban, jawab }: { id?: string; jawaban: Jawaban; jawab: (id: string, a: Aksi) => void }) {
@@ -110,9 +113,9 @@ function Baca({ s, aksi, jawaban, jawab }: { s: Skenario; aksi?: Aksi; jawaban: 
             </ol>
           </div>
           {p.level !== 'aman' && !s.asli && (
-            <p className="saran"><strong>Lebih baik:</strong> {s.pilihan.verifikasi.detail.charAt(0).toLowerCase() + s.pilihan.verifikasi.detail.slice(1)}, lalu laporkan.</p>
+            <p className="saran"><strong>Lebih baik:</strong> {kecilkan(s.pilihan.verifikasi.detail)}, lalu laporkan.</p>
           )}
-          <p className="modus">{s.asli ? 'Jenis pesan' : 'Modus ini'}: {s.modus.charAt(0).toLowerCase() + s.modus.slice(1)}.</p>
+          <p className="modus">{s.asli ? 'Jenis pesan' : 'Modus ini'}: {kecilkan(s.modus)}.</p>
         </div>
 
         <div className="lanjut">

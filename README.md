@@ -2,6 +2,8 @@
 
 **A simulated inbox that lets Indonesians get scammed safely, plus an on-device AI that checks the messages they really receive.**
 
+**Play it now: https://suspect-sigma.vercel.app**. No account needed.
+
 Built for ForgeHacks December 2026. The interface is in Indonesian because the people it is for read Indonesian.
 
 ![Home screen with a live 3D preview of an attack](docs/home.png)
