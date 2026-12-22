@@ -94,3 +94,11 @@ test('uang hilang dan data dicuri dihitung terpisah', () => {
   assert.deepEqual(kerugian([alur('diretas')]), { rupiah: 0, pesanUang: 0, data: ['Kode masuk'] })
   assert.deepEqual(kerugian([alur('diretas'), alur('qris'), alur('undangan')]), { rupiah: 3585000, pesanUang: 2, data: ['Kode masuk', 'Kode OTP'] })
 })
+
+test('regresi: tiga pesan pembanding tetap dinilai masuk akal', () => {
+  const m = model
+  const nilai = (t: string) => periksa(t, m.nilai(t).peluang)
+  assert.equal(nilai('SELAMAT! Anda memenangkan undian Rp100.000.000. Transfer pajak Rp1.000.000 dan kirim kode OTP untuk klaim hadiah hari ini.').tingkat, 'tinggi')
+  assert.equal(nilai('Kode OTP Anda 731204 untuk transaksi Rp150.000. JANGAN BERIKAN kode ini kepada siapa pun termasuk petugas bank.').tingkat, 'rendah')
+  assert.notEqual(nilai('Ma, ini nomor baruku. HP-ku jatuh. Adik masuk rumah sakit, tolong transfer dulu Rp3.000.000 buat biaya ya, nanti aku ganti.').tingkat, 'rendah')
+})

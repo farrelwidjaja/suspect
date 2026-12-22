@@ -21,6 +21,8 @@ const TITIK: Record<Simpul, THREE.Vector3> = {
 }
 const TINGGI_LABEL: Record<Simpul, number> = { ponsel: 1.75, server: 1.65, rekening: 1.15, kontak: 0.75 }
 const JUMLAH = 9
+/** Warna cakrawala saat senja. Kabut dan langit bertemu di warna yang sama. */
+const KABUT = 0xc65a5e
 const PERCIK = 46
 const PERISAI = 1.75
 
@@ -78,7 +80,7 @@ void main() {
 export class Adegan {
   private renderer: THREE.WebGLRenderer
   private scene = new THREE.Scene()
-  private kamera = new THREE.PerspectiveCamera(34, 1, 0.1, 80)
+  private kamera = new THREE.PerspectiveCamera(34, 1, 0.1, 140)
   private buang: { dispose(): void }[] = []
   private jalur = {} as Record<JenisLangkah, { kurva: THREE.QuadraticBezierCurve3; pipa: THREE.Mesh<THREE.TubeGeometry, THREE.MeshBasicMaterial> }>
   private muatan = {} as Record<JenisLangkah, THREE.InstancedMesh>
@@ -124,6 +126,8 @@ export class Adegan {
     private saatBingkai: (b: Bingkai) => void,
     private saatLangkah: (i: number) => void,
     private ulangTerus = false,
+    /** Layar pembuka: adegan memenuhi layar dan digeser supaya ada ruang untuk tulisan. */
+    private lapang = false,
   ) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' })
     this.rasio = Math.min(window.devicePixelRatio || 1, 2)
@@ -132,20 +136,54 @@ export class Adegan {
     this.renderer.toneMappingExposure = 1.16
     this.renderer.domElement.setAttribute('aria-hidden', 'true')
     wadah.appendChild(this.renderer.domElement)
-    this.scene.background = this.catat(kanvas(4, 256, (c) => {
-      const l = c.createLinearGradient(0, 0, 0, 256); l.addColorStop(0, '#0a2b20'); l.addColorStop(0.1, '#0c3628'); l.addColorStop(1, '#0c3628')
-      c.fillStyle = l; c.fillRect(0, 0, 4, 256)
-    }))
-    this.scene.fog = new THREE.Fog(0x0c3628, 13, 30)
+    this.scene.fog = new THREE.Fog(KABUT, 13, 30)
+    this.scene.background = new THREE.Color(KABUT)
     this.pantulan()
     this.bangun()
+    this.sentuhan()
+  }
+
+  // ---------- Sentuhan: geser untuk memutar, ketuk untuk menyentuh perisai atau ponsel ----------
+  private putarX = 0
+  private putarY = 0
+  private tujuX = 0
+  private tujuY = 0
+  private denyut = 0
+  private guncang = 0
+  private dampakTerakhir = ''
+  private langit!: THREE.Mesh
+  private pegang?: { x: number; y: number; ax: number; ay: number; jauh: number }
+  private lepasSentuh = () => {}
+  private sentuhan() {
+    const el = this.wadah
+    // Geser mendatar memutar adegan, geser tegak tetap menggulir halaman
+    el.style.touchAction = 'pan-y'
+    const turun = (e: PointerEvent) => { this.pegang = { x: e.clientX, y: e.clientY, ax: this.tujuX, ay: this.tujuY, jauh: 0 }; el.classList.add('dipegang') }
+    const gerak = (e: PointerEvent) => {
+      const p = this.pegang
+      if (p) {
+        const dx = e.clientX - p.x, dy = e.clientY - p.y
+        p.jauh = Math.max(p.jauh, Math.hypot(dx, dy))
+        this.tujuX = THREE.MathUtils.clamp(p.ax - dx * 0.006, -0.95, 0.95)
+        if (e.pointerType === 'mouse') this.tujuY = THREE.MathUtils.clamp(p.ay + dy * 0.004, -0.14, 0.3)
+      } else if (e.pointerType === 'mouse' && !this.tenang) {
+        const k = el.getBoundingClientRect()
+        // Hanya saat tetikus berada di atas adegan. Di luar itu kamera kembali sendiri ke tengah.
+        if (e.clientX < k.left || e.clientX > k.right || e.clientY < k.top || e.clientY > k.bottom) { this.tujuX = 0; this.tujuY = 0; return }
+        this.tujuX = -((e.clientX - k.left) / k.width - 0.5) * 0.26; this.tujuY = ((e.clientY - k.top) / k.height - 0.5) * 0.1
+      }
+      if (!this.aktif) this.gambar(0)
+    }
+    const naik = () => { if (this.pegang && this.pegang.jauh < 8) { this.denyut = 1; if (!this.tenang) this.guncang = Math.max(this.guncang, 0.25) } this.pegang = undefined; el.classList.remove('dipegang') }
+    el.addEventListener('pointerdown', turun); addEventListener('pointermove', gerak, { passive: true }); addEventListener('pointerup', naik); addEventListener('pointercancel', naik)
+    this.lepasSentuh = () => { el.removeEventListener('pointerdown', turun); removeEventListener('pointermove', gerak); removeEventListener('pointerup', naik); removeEventListener('pointercancel', naik) }
   }
 
   /** Ruang kecil bercahaya lembut yang dipantulkan kaca dan logam, supaya bendanya tidak tampak seperti plastik. */
   private pantulan() {
     const ruang = new THREE.Scene()
     const bola = new THREE.SphereGeometry(10, 24, 12)
-    const langit = new THREE.MeshBasicMaterial({ color: 0x1b5a44, side: THREE.BackSide })
+    const langit = new THREE.MeshBasicMaterial({ color: 0x6a3a72, side: THREE.BackSide })
     const bidang = new THREE.PlaneGeometry(7, 3), putih = new THREE.MeshBasicMaterial({ color: 0xffffff }), hangat = new THREE.MeshBasicMaterial({ color: 0xffc98a })
     putih.color.multiplyScalar(7); hangat.color.multiplyScalar(3)
     const atas = new THREE.Mesh(bidang, putih); atas.position.set(-3, 7, 4); atas.lookAt(0, 0, 0)
@@ -164,15 +202,24 @@ export class Adegan {
 
   private bangun() {
     const s = this.scene
-    s.add(new THREE.HemisphereLight(0xb9e6d2, 0x0b2a20, 1.05))
-    const bulan = new THREE.DirectionalLight(0xe9f6ff, 2.1)
+    // Langit: ungu di atas, mawar, lalu jingga di cakrawala
+    const langit = new THREE.Mesh(this.catat(new THREE.SphereGeometry(58, 32, 24)), this.catat(new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, toneMapped: false, depthWrite: false, map: this.catat(kanvas(8, 512, (c) => {
+      const l = c.createLinearGradient(0, 0, 0, 512)
+      for (const [p, w] of [[0, '#1c1552'], [0.3, '#2c1c69'], [0.385, '#6a2c7c'], [0.435, '#b9437a'], [0.472, '#ee7257'], [0.495, '#ffae62'], [0.505, '#c65a5e'], [1, '#c65a5e']] as const) l.addColorStop(p, w)
+      c.fillStyle = l; c.fillRect(0, 0, 8, 512)
+    })) })))
+    langit.renderOrder = -1
+    this.langit = langit
+    s.add(langit)
+    s.add(new THREE.HemisphereLight(0xffc4b0, 0x12483a, 1.25))
+    const bulan = new THREE.DirectionalLight(0xfff0dc, 2.2)
     bulan.position.set(-5, 9, 7)
     // Cahaya dari belakang memisahkan bentuk gelap dari latarnya
-    const tepi = new THREE.DirectionalLight(0x9fe8c8, 1.7)
+    const tepi = new THREE.DirectionalLight(0xff9a6a, 2.4)
     tepi.position.set(5, 5, -9)
     s.add(bulan, tepi)
 
-    const tanahnya = this.bahan(0x0f3f2c, 1); tanahnya.envMapIntensity = 0.12
+    const tanahnya = this.bahan(0x0b5a41, 1); tanahnya.envMapIntensity = 0.12
     const tanah = new THREE.Mesh(this.catat(new THREE.CircleGeometry(34, 48)), tanahnya)
     tanah.rotation.x = -Math.PI / 2
     s.add(tanah)
@@ -216,17 +263,17 @@ export class Adegan {
       if (rumah.some((q) => Math.hypot(q.x - x, q.z - zz) < 1.75)) continue
       rumah.push({ x, z: zz, w, h, d, r: (acak() - 0.5) * 0.5 })
     }
-    const badan = new THREE.InstancedMesh(this.catat(new THREE.BoxGeometry(1, 1, 1)), this.bahan(0x7fa692, 0.95), rumah.length)
+    const badan = new THREE.InstancedMesh(this.catat(new THREE.BoxGeometry(1, 1, 1)), this.bahan(0xc9d6d0, 0.95), rumah.length)
     const atapGeo = this.catat(new THREE.CylinderGeometry(0.001, 0.78, 1, 4))
     atapGeo.rotateY(Math.PI / 4)
-    const atap = new THREE.InstancedMesh(atapGeo, this.bahan(0x8b4a35, 0.9), rumah.length)
+    const atap = new THREE.InstancedMesh(atapGeo, this.bahan(0xd0694a, 0.9), rumah.length)
     const jendela = new THREE.InstancedMesh(this.catat(new THREE.PlaneGeometry(0.17, 0.2)), this.catat(new THREE.MeshBasicMaterial({ color: 0xffd36b })), rumah.length * 2)
     const o = new THREE.Object3D()
     const c = new THREE.Color()
     rumah.forEach((q, i) => {
       o.position.set(q.x, q.h / 2, q.z); o.rotation.set(0, q.r, 0); o.scale.set(q.w, q.h, q.d); o.updateMatrix()
       badan.setMatrixAt(i, o.matrix)
-      badan.setColorAt(i, c.setHSL(0.4 + acak() * 0.08, 0.2, 0.42 + acak() * 0.25))
+      badan.setColorAt(i, c.setHSL([0.42, 0.5, 0.08, 0.62][i % 4] + acak() * 0.04, 0.34, 0.5 + acak() * 0.24))
       o.position.y = q.h + 0.21; o.scale.set(q.w * 1.12, 0.42, q.d * 1.12); o.updateMatrix()
       atap.setMatrixAt(i, o.matrix)
       atap.setColorAt(i, c.setHSL(0.045 + acak() * 0.02, 0.26, 0.5 + acak() * 0.22))
@@ -542,9 +589,11 @@ export class Adegan {
     this.kamera.aspect = aspek
     const setengah = Math.tan(THREE.MathUtils.degToRad(this.kamera.fov / 2))
     // Muat 9,4 satuan mendatar dan 6,2 satuan tegak di titik fokus.
-    this.jarak = Math.max(4.7 / (setengah * aspek) + 1.4, 3.1 / setengah + 1.2)
+    const lebarPakai = this.lapang && aspek > 1.1 ? 0.6 : 1, tinggiPakai = this.lapang && aspek <= 1.1 ? 0.52 : 1
+    this.jarak = Math.max(4.7 / (setengah * aspek * lebarPakai) + 1.4, 3.1 / (setengah * tinggiPakai) + 1.2)
+    if (this.lapang) this.kamera.setViewOffset(this.lebar, this.tinggi, aspek > 1.1 ? -this.lebar * 0.2 : 0, aspek > 1.1 ? -this.tinggi * 0.05 : -this.tinggi * 0.195, this.lebar, this.tinggi)
     const kabut = this.scene.fog as THREE.Fog
-    kabut.near = this.jarak + 3; kabut.far = this.jarak + 19
+    kabut.near = this.jarak + 2; kabut.far = this.jarak + (this.lapang ? 24 : 21)
     this.kamera.updateProjectionMatrix()
     if (!this.aktif) this.gambar(0)
   }
@@ -576,7 +625,8 @@ export class Adegan {
 
   private putar = (kini: number) => {
     if (!this.aktif) return
-    const nyata = (kini - this.terakhir) / 1000
+    // Stempel waktu bingkai pertama bisa lebih tua daripada saat adegan dimulai. Selisih negatif akan melempar kamera keluar adegan.
+    const nyata = Math.max(0, kini - this.terakhir) / 1000
     this.terakhir = kini
     // Perangkat lemah: turunkan resolusi sekali daripada membiarkan gerak tersendat.
     if (nyata > 0.045 && nyata < 0.5) this.lambat++
@@ -682,7 +732,7 @@ export class Adegan {
       const u = this.bahanPerisai.uniforms
       u.uBuka.value = this.tenang ? 1 : halus(jepit(jam / 0.9))
       u.uKuat.value = damai ? 0.42 : 1
-      u.uHantam.value = this.tenang ? 0 : tiba
+      u.uHantam.value = this.tenang ? 0 : Math.max(tiba, this.denyut)
       u.uRiak.value = (jam * 1.5) % 1
       u.uTitik.value.copy(this.jalur.tahan.kurva.getPoint(0.66, this.v)).sub(TITIK.ponsel).normalize()
     }
@@ -734,17 +784,31 @@ export class Adegan {
     this.kilau[0].material.opacity *= 1 - this.redup
     this.kilau[1].material.opacity = 0.22 * (1 - this.redup)
 
+    // Hantaman terasa: kamera berguncang sekali saat uang atau data tiba, dan saat perisai menahan serangan
+    const saatIni = l && l.jenis !== 'tenang' && p > (l.jenis === 'tahan' ? 0.3 : 0.44) ? i + l.jenis : ''
+    if (saatIni && saatIni !== this.dampakTerakhir) this.guncang = l!.jenis === 'uang' ? 1 : l!.jenis === 'tahan' ? 0.7 : 0.55
+    this.dampakTerakhir = saatIni
+    this.guncang = Math.max(0, this.guncang - dt * 1.9); this.denyut = Math.max(0, this.denyut - dt * 1.6)
+    if (!this.pegang) { const pulih = Math.min(1, dt * 0.35); this.tujuX -= this.tujuX * pulih; this.tujuY -= this.tujuY * pulih }
+    const ikutTangan = dt ? Math.min(1, dt * 9) : 1
+    this.putarX += (this.tujuX - this.putarX) * ikutTangan; this.putarY += (this.tujuY - this.putarY) * ikutTangan
+    this.ponsel.scale.setScalar(1 + Math.sin(this.denyut * Math.PI) * 0.09)
+
     // Kamera: mendekat di awal, lalu mengayun pelan ke arah kejadian
     const masuk = this.tenang ? 1 : halus(jepit(jam / 1.6))
     const arah = l ? this.v.copy(TITIK[RUTE[l.jenis][0]]).lerp(TITIK[RUTE[l.jenis][1]], 0.6) : this.v.set(0, 1.1, 0)
     this.fokus.lerp(this.v2.set(arah.x * (this.kamera.aspect < 1.5 ? 0.09 : 0.2), 1.45, 0.2 + arah.z * 0.06), dt ? Math.min(1, dt * 1.6) : 1)
-    const putar = Math.sin(jam * 0.22) * 0.1 * g
+    const putar = Math.sin(jam * 0.22) * 0.1 * g + this.putarX
     // Tiap langkah kamera maju sedikit, lalu mundur lagi untuk langkah berikutnya
     const dekat = l && g ? Math.sin(Math.min(1, p * 1.25) * Math.PI) * 0.055 : 0
     const j = this.jarak * (1.22 - 0.22 * masuk - dekat)
-    const naik = 0.4
+    const naik = (this.lapang ? 0.17 : 0.34) + this.putarY
     this.kamera.position.set(this.fokus.x + Math.sin(putar) * j * Math.cos(naik), this.fokus.y + Math.sin(naik) * j, this.fokus.z + Math.cos(putar) * j * Math.cos(naik))
     this.kamera.lookAt(this.fokus)
+    const getarKamera = this.guncang * this.guncang * 0.085 * g
+    this.kamera.position.x += Math.sin(jam * 61) * getarKamera; this.kamera.position.y += Math.cos(jam * 53) * getarKamera
+    // Langit ikut kamera, jadi cakrawalanya selalu setinggi mata di semua ukuran layar
+    this.langit.position.copy(this.kamera.position)
     this.renderer.render(this.scene, this.kamera)
 
     const layar = (q: THREE.Vector3, tampak: boolean): LabelPos => {
@@ -768,7 +832,7 @@ export class Adegan {
   private v3 = new THREE.Vector3()
 
   tutup() {
-    this.jeda()
+    this.jeda(); this.lepasSentuh()
     for (const b of this.buang) b.dispose()
     this.renderer.dispose()
     this.renderer.forceContextLoss()

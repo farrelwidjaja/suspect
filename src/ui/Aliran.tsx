@@ -34,8 +34,10 @@ function penata(el: HTMLElement, label: Partial<Record<Simpul | 'muatan', HTMLSp
     for (const [n, p] of Object.entries(b.simpul) as [Simpul, Bingkai['muatan']][]) {
       const s = label[n]
       if (!s) continue
-      let k = kotak(s, p.x, Math.max(30, p.y))
-      for (let i = 0; i < 4 && p.tampak && bentrok(k); i++) k = kotak(s, p.x, k.b + 10)
+      const y = Math.max(34, p.y)
+      let k = kotak(s, p.x, y)
+      // Kalau bertabrakan, coba naik dulu karena bendanya ada di bawah, lalu turun
+      if (p.tampak && bentrok(k)) for (const d of [-12, -24, -36, -48, 12, 24, 36, 48, 60]) { if (y + d < 34) continue; const c = kotak(s, p.x, y + d); if (!bentrok(c)) { k = c; break } }
       if (p.tampak) terisi.push(k)
       pasang(s, k.x, k.b, p.tampak)
     }
@@ -72,7 +74,7 @@ export function Aliran({ langkah, contoh = false, judul }: { langkah: Langkah[];
     import('../three/adegan.ts').then(({ Adegan }) => {
       if (batal) return
       let a: Adegan
-      try { a = new Adegan(el, tenang, taruh, (i) => { setKini(i); if (!contoh) bunyi(terbaru.current[i].jenis) }, contoh) } catch { setGagal(true); return }
+      try { a = new Adegan(el, tenang, taruh, (i) => { setKini(i); if (!contoh) bunyi(terbaru.current[i].jenis) }, contoh, contoh) } catch { setGagal(true); return }
       adegan.current = a
       a.ukur()
       setSiap(true)
@@ -99,7 +101,8 @@ export function Aliran({ langkah, contoh = false, judul }: { langkah: Langkah[];
 
   return (
     <figure className={'aliran' + (contoh ? ' aliran-contoh' : '')}>
-      <div className="panggung">
+      <div className={'panggung' + (contoh ? '' : ' nada-' + l.jenis)} key="panggung">
+        {!contoh && siap && (l.jenis === 'uang' || l.jenis === 'kendali' || l.jenis === 'tahan') && <i key={kini + l.jenis} className="kilat" aria-hidden="true" />}
         <div ref={wadah} className={'kanvas' + (siap ? ' siap' : '')} role="img" aria-label={`${damai ? t.animasiAsli : t.animasi}${langkah.map((x) => x.teks).join(' ')}`} />
         {!siap && !gagal && <p className="panggung-tunggu"><i /><i /><i /><span>{t.siapkan}</span></p>}
         {!gagal && siap && (
@@ -121,6 +124,7 @@ export function Aliran({ langkah, contoh = false, judul }: { langkah: Langkah[];
           </div>
         )}
         {!contoh && total > 0 && <p className="rugi"><span>{t.hilang}</span>{' '}<strong>{rupiah(rugi, b)}</strong></p>}
+        {!contoh && siap && !gagal && <p className="petunjuk" aria-hidden="true"><Ikon nama="putar" besar={18} />{t.geser}</p>}
         {contoh && (
           <figcaption className="takarir">
             <p className="takarir-judul">{judul}</p>

@@ -1,5 +1,9 @@
 import type { Level } from './skenario.ts'
 import type { Tingkat } from '../lib/deteksi.ts'
+import type { IdTanda } from '../lib/tautan.ts'
+
+/** Yang disebut di dalam penjelasan tanda pada tautan. */
+export interface Isian { apa?: string; merek?: string; resmi?: string }
 
 /** Semua teks antarmuka. Bentuk versi Inggris dipaksa sama dengan versi Indonesia oleh TypeScript. */
 const ID = {
@@ -8,7 +12,7 @@ const ID = {
   langsungKeIsi: 'Langsung ke isi',
   menu: 'Menu utama', main: 'Main', periksa: 'Periksa', lapor: 'Lapor', ai: 'Tentang AI',
   pilihBahasa: 'Bahasa', nyalakanSuara: 'Nyalakan suara', matikanSuara: 'Matikan suara',
-  judulHalaman: { main: 'Kotak masuk', periksa: 'Periksa pesan', lapor: 'Cara lapor', hasil: 'Skor Kewaspadaan', ai: 'Tentang AI' } as Record<string, string>,
+  judulHalaman: { main: 'Kotak masuk', periksa: 'Periksa', lapor: 'Cara lapor', hasil: 'Skor Kewaspadaan', ai: 'Tentang AI' } as Record<string, string>,
   galat: { judul: 'Halaman ini gagal ditampilkan', isi: 'Kemajuanmu tetap tersimpan di perangkat ini. Muat ulang halamannya untuk melanjutkan.', tombol: 'Muat ulang' },
 
   beranda: {
@@ -20,6 +24,12 @@ const ID = {
     catatan: 'Gratis dan tanpa daftar. Semua nama, nomor, dan rekening di permainan ini fiktif.',
     contoh: 'Contoh: satu ketukan pada undangan palsu',
     kurs: '',
+    inovasi: 'SUSPECT menggabungkan latihan tertipu yang aman dengan pemeriksa pesan dan tautan di perangkat, jadi kamu berlatih dulu, lalu memeriksa yang asli tanpa mengirimkannya ke siapa pun.',
+    pindai: { judul: 'AI membaca pesan ini sekarang', isi: 'Bukan rekaman. Model kecilnya berjalan di perangkatmu dan memberi warna pada tiap kata: merah menaikkan risiko, hijau menurunkannya.', peluang: 'peluang penipuan', waktu: (ms: string) => `Dihitung dalam ${ms} ms di perangkat ini`, coba: 'Periksa pesanmu', lagi: 'Contoh berikutnya' },
+    alat: { judul: 'Tiga cara memakainya',
+      main: ['Berlatih', '12 pesan, dan dua di antaranya asli. Salah pilih, dan kamu melihat uangmu pergi.', 'Buka kotak masuk'],
+      pesan: ['Periksa pesan', 'Tempel pesan yang kamu terima. AI menilai tiap katanya.', 'Periksa pesan'],
+      tautan: ['Periksa tautan', 'Tahu siapa pemilik sebuah alamat tanpa harus membukanya.', 'Periksa tautan'] },
     inti: 'SUSPECT adalah simulator latihan menghadapi penipuan. Di sini kamu boleh tertipu dengan aman dulu sebelum menghadapi yang asli, dan dua dari dua belas pesannya sungguhan supaya kamu belajar membedakan, bukan mencurigai semuanya.',
     dampakJudul: 'Kenapa latihan ini penting',
     dampakPeriode: 'Laporan resmi yang diterima Indonesia Anti-Scam Centre (IASC) dari 22 November 2024 sampai 30 November 2025:',
@@ -49,12 +59,16 @@ const ID = {
     lebihBaik: 'Lebih baik:', laluLapor: (t: string) => `${t}, lalu laporkan.`,
     modus: 'Modus ini: ', jenis: 'Jenis pesan: ', berikut: 'Buka pesan berikutnya', skor: 'Lihat Skor Kewaspadaan',
     contohQr: 'CONTOH', gambarQr: 'Gambar kode QR',
+    mengetik: 'Sedang mengetik', ketukTanda: 'Ketuk satu tanda untuk melihat letaknya di pesan.', tandaKe: (n: number, dari: number) => `Tanda ${n} dari ${dari}`, sebelum: 'Tanda sebelumnya', sesudah: 'Tanda berikutnya',
+    kenapa: 'Kenapa penipu memakai cara ini', caraCek: 'Cara memastikannya', telanjur: 'Kalau sudah telanjur',
+    kenapaAsli: 'Kenapa pesan seperti ini sering ditiru', telanjurAsli: 'Kalau suatu hari ternyata palsu',
+    berkas: { judul: 'Baca akhiran berkasnya', isi: 'Nama di depan bisa ditulis apa saja. Yang menentukan jenis berkas adalah huruf setelah titik terakhir.', gambar: ['.jpg  .png', 'Gambar'], dokumen: ['.pdf', 'Dokumen'], aplikasi: ['.apk', 'Aplikasi. Jangan dipasang dari chat.'] },
   },
 
   adegan: {
     ponsel: 'Ponselmu', server: 'Server penipu', rekening: 'Rekening penipu', kontak: 'Kontakmu', asli: 'Pengirim asli', takKeluar: 'Tidak ada yang keluar',
     rute: { data: 'Data keluar dari ponselmu', uang: 'Uang keluar dari ponselmu', kendali: 'Penipu masuk ke ponselmu', sebar: 'Menyebar ke kontakmu', tahan: 'Serangan tertahan', tenang: 'Pesan asli sampai' },
-    animasi: 'Animasi aliran serangan: ', animasiAsli: 'Animasi pesan asli: ', hilang: 'Uang simulasi hilang', ulang: 'Putar ulang', siapkan: 'Menyiapkan adegan',
+    animasi: 'Animasi aliran serangan: ', animasiAsli: 'Animasi pesan asli: ', hilang: 'Uang simulasi hilang', ulang: 'Putar ulang', siapkan: 'Menyiapkan adegan', geser: 'Geser untuk memutar',
     datar: 'Perangkat ini tidak mendukung gambar 3D, jadi alurnya ditampilkan sebagai bagan.',
   },
 
@@ -105,6 +119,56 @@ const ID = {
     asingKosong: 'Aturan dasar tidak menemukan tanda bahaya, tetapi itu bukan berarti aman. Jangan kirim uang, kode, atau data sebelum memastikan pengirimnya.',
     asingBatas: 'Untuk bahasa Inggris, aturan hanya mengenali tanda yang umum dan ketepatannya belum diukur. Untuk bahasa lain, hanya tautan dan berkas .apk yang dikenali.',
     gagal: 'AI tidak bisa dimuat, jadi hasil ini hanya dari aturan tanda bahaya.',
+    tab: { label: 'Yang diperiksa', pesan: 'Pesan', tautan: 'Tautan' }, peta: 'Yang dilihat AI di pesanmu', petaArti: ['Menurunkan risiko', 'Menaikkan risiko'], petaCatatan: 'AI menilai tiap kata dari kebiasaannya di pesan lama. Kata OTP, misalnya, juga sering ada di pesan bank yang asli. Maksud kalimatnya diperiksa oleh aturan di bawah.', waktu: (ms: string) => `Selesai dalam ${ms} ms, semuanya di perangkat ini.`, keTautan: 'Periksa tautan di pesan ini',
+  },
+
+  tautan: {
+    judul: 'Periksa tautan sebelum mengetuknya',
+    pembuka: 'Tempel alamatnya, bukan membukanya. SUSPECT membaca tulisan alamatnya di perangkatmu dan tidak pernah mengunjungi situsnya.',
+    isi: 'Alamat tautan', tempat: 'Contoh: https://nama-situs.com', tombol: 'Periksa tautan', kosongkan: 'Kosongkan', coba: 'Belum punya tautan? Coba salah satu:',
+    contoh: ['Tautan resmi', 'Tiruan mirip merek', 'Tautan pemendek'],
+    menungguJudul: 'Bedah alamatnya muncul di sini', menunggu: 'Kamu akan melihat siapa pemilik alamatnya, skor risikonya, dan alasannya satu per satu.',
+    bukan: 'Ini bukan alamat situs', bukanIsi: 'Tempel alamat lengkapnya, misalnya yang diawali https:// atau yang berbentuk nama-situs.com. Untuk isi pesan, pakai tab Pesan.',
+    bedah: 'Bedah alamat', pemilik: 'Pemilik situs ditentukan oleh bagian ini', pemilikIsi: 'Baca dari belakang: bagian tepat sebelum garis miring pertama. Tulisan di kiri dan kanannya bisa dikarang siapa saja.',
+    nama: { skema: 'Cara tersambung', pengguna: 'Nama pengguna, bukan situs', sub: 'Bisa ditulis bebas', domain: 'Pemilik situs', port: 'Pintu masuk', jalur: 'Halaman di dalamnya' },
+    dari: 'dari 100',
+    tingkat: {
+      tinggi: { judul: 'Risiko tinggi', isi: 'Jangan dibuka. Alamat ini punya pola yang biasa dipakai situs tiruan.' },
+      sedang: { judul: 'Perlu dicurigai', isi: 'Jangan masukkan kata sandi, kode, atau data kartu di sana sebelum pemiliknya jelas.' },
+      rendah: { judul: 'Pola mencurigakan sedikit', isi: 'Ini bukan jaminan aman. Alamat yang bersih pun bisa dipakai menipu.' },
+    } as Record<Tingkat, { judul: string; isi: string }>,
+    resmi: (m: string) => `Domain resmi ${m}`, resmiIsi: 'Domain ini ada di daftar resmi yang kami periksa satu per satu. Tetap baca halamannya, dan jangan pernah memberikan kode OTP.',
+    pemerintah: 'Domain pemerintah Indonesia', pemerintahIsi: 'Akhiran .go.id hanya untuk instansi pemerintah. Situsnya sendiri masih mungkin diretas, jadi tetap berhati-hati.',
+    alasan: 'Alasannya', takAda: 'Tidak ada pola mencurigakan yang dikenali.',
+    langkahJudul: 'Cara memastikannya',
+    langkah: ['Jangan mulai dari tautan ini. Buka aplikasi resminya sendiri, lalu cari info yang sama di sana.', 'Kalau tidak punya aplikasinya, ketik sendiri alamat resminya di peramban.', 'Masih ragu? Telepon nomor di balik kartu atau di situs resminya.'],
+    langkahResmi: (d: string) => `Alamat resmi yang kami kenal: ${d}`,
+    dariPesan: 'Tautan ini datang dari pesan yang mencurigakan. Jangan dibuka, berapa pun skor alamatnya.',
+    batas: 'Hasil ini dari pola tulisan alamat dan daftar domain resmi, bukan dari isi situsnya dan bukan dari AI yang dilatih. Situs penipuan dengan nama yang tidak menyebut merek bisa lolos, dan situs asli yang tidak ada di daftar hanya kami sebut tidak dikenal.',
+    lokal: 'Tautanmu tidak dibuka dan tidak dikirim ke mana pun.', lihatLapor: 'Lihat cara lapor',
+    tanda: {
+      merek: (x: Isian) => ({ judul: `Memakai nama ${x.merek}, tetapi bukan domainnya`, isi: `Domain resmi ${x.merek} adalah ${x.resmi}. Yang ini milik ${x.apa}.` }),
+      ejaan: (x: Isian) => ({ judul: `Ejaannya mirip ${x.merek}`, isi: `Ada huruf yang diganti, ditambah, atau dihilangkan supaya sekilas terbaca seperti ${x.resmi}.` }),
+      subdomain: (x: Isian) => ({ judul: `Nama ${x.merek} hanya tempelan di depan`, isi: `Bagian depan alamat bisa ditulis apa saja. Pemilik situs ini adalah ${x.apa}, bukan ${x.resmi}.` }),
+      negara: (x: Isian) => ({ judul: `Nama ${x.merek} dengan akhiran yang berbeda`, isi: `Yang kami kenal adalah ${x.resmi}. Bisa jadi ini situs mereka di negara lain, bisa juga tiruan. Pastikan dulu.` }),
+      aksara: (x: Isian) => ({ judul: 'Ada huruf dari aksara lain', isi: `Bentuknya sama dengan huruf Latin, tetapi komputer membacanya sebagai alamat yang berbeda${x.resmi ? ` dari ${x.resmi}` : ''}.` }),
+      ip: (x: Isian) => ({ judul: 'Alamatnya angka, bukan nama', isi: `Layanan resmi tidak meminta pelanggan membuka alamat angka seperti ${x.apa}.` }),
+      pengguna: (x: Isian) => ({ judul: 'Ada tanda @ di tengah alamat', isi: `Semua tulisan sebelum @ diabaikan peramban. Situs yang sebenarnya terbuka adalah ${x.apa}.` }),
+      skema: (x: Isian) => ({ judul: 'Ini perintah, bukan alamat situs', isi: `Awalan ${x.apa} menjalankan sesuatu di perangkatmu. Jangan ditempel ke peramban.` }),
+      pendek: (x: Isian) => ({ judul: 'Tujuannya disembunyikan', isi: `${x.apa} adalah pemendek tautan. Kamu baru tahu tujuannya setelah membukanya, jadi minta alamat aslinya.` }),
+      akhiran: (x: Isian) => ({ judul: `Akhiran ${x.apa} jarang dipakai layanan resmi`, isi: 'Akhiran seperti ini murah dan cepat didaftarkan, jadi sering dipakai untuk situs sekali buang.' }),
+      umpan: (x: Isian) => ({ judul: 'Nama domainnya memakai kata umpan', isi: `Ada kata “${x.apa}” di nama domainnya. Perusahaan biasanya memakai namanya sendiri, bukan kata seperti ini.` }),
+      umpanjalur: (x: Isian) => ({ judul: 'Halamannya mengajakmu bertindak', isi: `Ada kata “${x.apa}” di alamat halamannya. Ini wajar di situs resmi, tetapi perlu diwaspadai di domain yang tidak dikenal.` }),
+      strip: () => ({ judul: 'Banyak tanda hubung atau angka', isi: 'Nama seperti ini sering dirakit otomatis karena nama yang bagus sudah dimiliki orang lain.' }),
+      panjang: () => ({ judul: 'Alamatnya sangat panjang', isi: 'Di layar ponsel ujungnya terpotong, padahal pemilik situs justru tertulis di ujung itu.' }),
+      http: () => ({ judul: 'Sambungannya tidak terkunci', isi: 'Alamat http tanpa s tidak menyandikan apa yang kamu ketik.' }),
+      apk: () => ({ judul: 'Langsung mengunduh aplikasi', isi: 'Alamat ini berakhir dengan .apk. Pasang aplikasi hanya dari toko resmi.' }),
+      port: (x: Isian) => ({ judul: `Memakai pintu ${x.apa}`, isi: 'Situs layanan pelanggan hampir tidak pernah mencantumkan nomor seperti ini di alamatnya.' }),
+      alih: () => ({ judul: 'Meneruskan ke alamat lain', isi: 'Di dalamnya ada alamat kedua. Yang akhirnya terbuka bukan situs yang tertulis di depan.' }),
+      numpang: (x: Isian) => ({ judul: 'Halaman buatan pengguna', isi: `Siapa pun bisa membuat halaman gratis di ${x.apa}. Nama besar di alamatnya bukan bukti siapa pembuatnya.` }),
+      merekjalur: (x: Isian) => ({ judul: `Menyebut ${x.merek} di belakang garis miring`, isi: `Bagian itu bisa ditulis siapa saja. Domain resminya adalah ${x.resmi}.` }),
+      asing: (x: Isian) => ({ judul: 'Domainnya tidak ada di daftar kami', isi: `Kami belum mengenal ${x.apa}. Itu bukan berarti palsu, hanya berarti kamu perlu memastikannya sendiri.` }),
+    } as Record<IdTanda, (x: Isian) => { judul: string; isi: string }>,
   },
 
   laporan: {
@@ -135,6 +199,10 @@ const ID = {
     wajar: (n: number, dari: number) => `${n} dari ${dari} pesan asli ikut dicurigai`, wajarKet: 'Tidak ada yang sampai dinyatakan berisiko tinggi.',
     ditandai: 'Ditandai', lolos: 'Lolos', dicurigai: 'Ikut dicurigai', benar: 'Tidak dicurigai',
     aiSaja: 'AI saja, tanpa aturan', kolom: ['Pesan uji', 'Jumlah', 'Penipuan tertangkap', 'Presisi', 'Pesan asli salah dituduh'], barisSms: 'SMS nyata', barisBaru: 'Gaya penipuan baru',
+    tautanJudul: 'Pemeriksa tautan', tautanIsi: 'Bagian ini bukan AI yang dilatih, melainkan aturan pola alamat dan daftar domain resmi. Set ujinya kami tulis sebelum pemeriksanya dibuat, dan hasil di bawah adalah pengukuran pertama tanpa penyetelan.',
+    tautanTiru: (n: number, dari: number) => `${n} dari ${dari} tautan tiruan dinilai berisiko tinggi`, tautanTiruKet: (sedang: number, rendah: number) => `${sedang} lainnya dinilai perlu dicurigai, dan ${rendah} lolos dengan skor rendah. Yang lolos tidak menyebut merek apa pun di alamatnya.`,
+    tautanAsli: (n: number, dari: number) => `${n} dari ${dari} tautan resmi dinilai rendah`, tautanAsliKet: (sedang: number, dari: number) => `Pada ${dari} situs asli yang sengaja tidak kami masukkan ke daftar, tidak ada yang dinilai berisiko tinggi, dan ${sedang} dinilai perlu dicurigai.`,
+    tautanBatas: 'Tautan tiruannya fiktif dan ditulis sendiri oleh pembuat proyek, jadi angka ini gambaran awal, bukan tolok ukur.', tinggi: 'Tinggi', tidakTinggi: 'Tidak sampai tinggi', rendah: 'Rendah', tidakRendah: 'Lebih tinggi',
     lemah: 'Kelemahannya',
     daftarLemah: [
       'SMS nyata yang dipelajari berasal dari 2016 sampai 2019. Modus yang lebih baru hanya diwakili pesan yang ditulis untuk proyek ini.',
@@ -146,6 +214,7 @@ const ID = {
     privasi: 'Privasi',
     daftarPrivasi: [
       'Isi pesanmu tidak dikirim. Model dan aturannya berjalan di perangkatmu, dan tidak ada permintaan keluar yang membawa isi pesan.',
+      'Tautan yang kamu tempel tidak pernah dibuka. Pemeriksa hanya membaca tulisan alamatnya.',
       'Pesan yang kamu tempel tidak disimpan. Yang disimpan di perangkatmu hanya jawaban permainan, pilihan bahasa, dan pilihan suara.',
       'Peramban ikut menjaganya. Halaman ini memasang aturan keamanan connect-src ‘none’, sehingga permintaan data di latar belakang diblokir.',
       'Penghitung permintaan di layar Periksa hanya pendukung, karena peramban tidak mencatat semua jenis permintaan. Seperti situs lain, penyedia hosting tetap menerima permintaan biasa untuk memuat halaman ini.',
@@ -169,7 +238,7 @@ const EN: Teks = {
   langsungKeIsi: 'Skip to content',
   menu: 'Main menu', main: 'Play', periksa: 'Check', lapor: 'Report', ai: 'About AI',
   pilihBahasa: 'Language', nyalakanSuara: 'Turn sound on', matikanSuara: 'Turn sound off',
-  judulHalaman: { main: 'Inbox', periksa: 'Check a message', lapor: 'How to report', hasil: 'Scam Awareness Score', ai: 'About the AI' },
+  judulHalaman: { main: 'Inbox', periksa: 'Check', lapor: 'How to report', hasil: 'Scam Awareness Score', ai: 'About the AI' },
   galat: { judul: 'This page could not be shown', isi: 'Your progress is still saved on this device. Reload the page to carry on.', tombol: 'Reload' },
 
   beranda: {
@@ -180,6 +249,12 @@ const EN: Teks = {
     periksa: 'Check your own message',
     catatan: 'Free, no sign-up. Every name, number and bank account in the game is fictional.',
     contoh: 'Example: one tap on a fake invitation',
+    inovasi: 'SUSPECT pairs a safe scam rehearsal with an on-device checker for messages and links, so you practise first, then check the real thing without sending it to anyone.',
+    pindai: { judul: 'The AI is reading this message right now', isi: 'Not a recording. The small model runs on your device and colours every word: red raises the risk, green lowers it.', peluang: 'scam probability', waktu: (ms) => `Worked out in ${ms} ms on this device`, coba: 'Check your message', lagi: 'Next example' },
+    alat: { judul: 'Three ways to use it',
+      main: ['Practise', '12 messages, and two of them are genuine. Choose wrong and you watch your money leave.', 'Open the inbox'],
+      pesan: ['Check a message', 'Paste a message you received. The AI weighs every word.', 'Check a message'],
+      tautan: ['Check a link', 'Find out who owns an address without ever opening it.', 'Check a link'] },
     kurs: 'The scams are the ones Indonesians really receive, so amounts are in rupiah. For scale, our estimate: Rp100,000 is about US$5, at a rounded rate of Rp18,400 per US dollar on 22 December 2026.',
     inti: 'SUSPECT is a practice simulator for facing scams. Here you can be scammed safely before you face the real thing, and two of the twelve messages are genuine, so you learn to tell them apart instead of suspecting everything.',
     dampakJudul: 'Why this practice matters',
@@ -210,12 +285,16 @@ const EN: Teks = {
     lebihBaik: 'Better:', laluLapor: (t) => `${t}, then report it.`,
     modus: 'This scam: ', jenis: 'Message type: ', berikut: 'Open the next message', skor: 'See your Scam Awareness Score',
     contohQr: 'SAMPLE', gambarQr: 'Picture of a QR code',
+    mengetik: 'Typing', ketukTanda: 'Tap a flag to see where it is in the message.', tandaKe: (n, dari) => `Flag ${n} of ${dari}`, sebelum: 'Previous flag', sesudah: 'Next flag',
+    kenapa: 'Why scammers use this trick', caraCek: 'How to make sure', telanjur: 'If it has already happened',
+    kenapaAsli: 'Why messages like this are often copied', telanjurAsli: 'If one day it turns out to be fake',
+    berkas: { judul: 'Read how the file name ends', isi: 'Anyone can write any name in front. The letters after the last dot decide what kind of file it is.', gambar: ['.jpg  .png', 'Picture'], dokumen: ['.pdf', 'Document'], aplikasi: ['.apk', 'App. Never install one from a chat.'] },
   },
 
   adegan: {
     ponsel: 'Your phone', server: 'Scammer’s server', rekening: 'Scammer’s account', kontak: 'Your contacts', asli: 'Real sender', takKeluar: 'Nothing leaves',
     rute: { data: 'Data leaves your phone', uang: 'Money leaves your phone', kendali: 'The scammer gets into your phone', sebar: 'It spreads to your contacts', tahan: 'Attack blocked', tenang: 'A real message arrives' },
-    animasi: 'Animation of the attack: ', animasiAsli: 'Animation of the genuine message: ', hilang: 'Simulated money lost', ulang: 'Play again', siapkan: 'Setting the scene',
+    animasi: 'Animation of the attack: ', animasiAsli: 'Animation of the genuine message: ', hilang: 'Simulated money lost', ulang: 'Play again', siapkan: 'Setting the scene', geser: 'Drag to look around',
     datar: 'This device cannot show 3D graphics, so the flow is shown as a diagram.',
   },
 
@@ -266,6 +345,56 @@ const EN: Teks = {
     asingKosong: 'The basic rules found no red flags, but that does not mean it is safe. Do not send money, a code or personal data until you know who is behind it.',
     asingBatas: 'For English, the rules only recognise common signs, and their accuracy has not been measured. For other languages, only links and .apk files are recognised.',
     gagal: 'The AI could not be loaded, so this result comes from the red-flag rules only.',
+    tab: { label: 'What to check', pesan: 'Message', tautan: 'Link' }, peta: 'What the AI sees in your message', petaArti: ['Lowers the risk', 'Raises the risk'], petaCatatan: 'The AI judges each word by how it was used in older messages. The word OTP, for example, is also common in genuine bank messages. The rules below check what the sentence means.', waktu: (ms) => `Finished in ${ms} ms, all on this device.`, keTautan: 'Check the link in this message',
+  },
+
+  tautan: {
+    judul: 'Check a link before you tap it',
+    pembuka: 'Paste the address instead of opening it. SUSPECT reads how it is written, on your device, and never visits the site.',
+    isi: 'Link address', tempat: 'Example: https://site-name.com', tombol: 'Check link', kosongkan: 'Clear', coba: 'No link at hand? Try one of these:',
+    contoh: ['Official link', 'Brand lookalike', 'Shortened link'],
+    menungguJudul: 'The address is taken apart here', menunggu: 'You will see who owns the address, a risk score, and the reasons one by one.',
+    bukan: 'This is not a web address', bukanIsi: 'Paste the full address, such as one that starts with https:// or looks like site-name.com. For the text of a message, use the Message tab.',
+    bedah: 'Inside the address', pemilik: 'This part decides who owns the site', pemilikIsi: 'Read from the back: the part right before the first single slash. Anyone can make up the text on either side of it.',
+    nama: { skema: 'Connection', pengguna: 'A user name, not the site', sub: 'Can say anything', domain: 'Owner of the site', port: 'Port', jalur: 'Page inside the site' },
+    dari: 'out of 100',
+    tingkat: {
+      tinggi: { judul: 'High risk', isi: 'Do not open it. This address has patterns that fake sites commonly use.' },
+      sedang: { judul: 'Be suspicious', isi: 'Do not enter a password, code or card details there until you know who owns it.' },
+      rendah: { judul: 'Few suspicious patterns', isi: 'This is no guarantee. A clean address can be used for a scam too.' },
+    },
+    resmi: (m) => `Official ${m} domain`, resmiIsi: 'This domain is on the official list we checked one by one. Still read the page, and never give away a one-time code.',
+    pemerintah: 'Indonesian government domain', pemerintahIsi: 'Only government bodies can use .go.id. The site itself could still be hacked, so stay careful.',
+    alasan: 'The reasons', takAda: 'No known suspicious pattern was found.',
+    langkahJudul: 'How to make sure',
+    langkah: ['Do not start from this link. Open the official app yourself and look for the same information there.', 'If you do not have the app, type the official address into your browser yourself.', 'Still unsure? Call the number on your card or on the official website.'],
+    langkahResmi: (d) => `The official address we know: ${d}`,
+    dariPesan: 'This link came from a suspicious message. Do not open it, whatever score the address gets.',
+    batas: 'This result comes from how the address is written and a list of official domains, not from the content of the site and not from a trained AI. A scam site whose name mentions no brand can slip through, and a genuine site that is not on the list is only called unknown.',
+    lokal: 'Your link is never opened and never sent anywhere.', lihatLapor: 'See how to report',
+    tanda: {
+      merek: (x) => ({ judul: `Uses the name ${x.merek}, but it is not their domain`, isi: `The official ${x.merek} domain is ${x.resmi}. This one belongs to ${x.apa}.` }),
+      ejaan: (x) => ({ judul: `Spelled almost like ${x.merek}`, isi: `A letter was swapped, added or dropped so that it reads like ${x.resmi} at a glance.` }),
+      subdomain: (x) => ({ judul: `The name ${x.merek} is only stuck on the front`, isi: `The front of an address can say anything. The owner of this site is ${x.apa}, not ${x.resmi}.` }),
+      negara: (x) => ({ judul: `The name ${x.merek} with a different ending`, isi: `The one we know is ${x.resmi}. This may be their site in another country, or a copy. Make sure first.` }),
+      aksara: (x) => ({ judul: 'Contains letters from another alphabet', isi: `They look like Latin letters, but a computer reads a different address${x.resmi ? ` from ${x.resmi}` : ''}.` }),
+      ip: (x) => ({ judul: 'The address is a number, not a name', isi: `Official services do not ask customers to open a number like ${x.apa}.` }),
+      pengguna: (x) => ({ judul: 'There is an @ sign inside the address', isi: `Browsers ignore everything before the @. The site that really opens is ${x.apa}.` }),
+      skema: (x) => ({ judul: 'This is a command, not a web address', isi: `The prefix ${x.apa} runs something on your device. Do not paste it into a browser.` }),
+      pendek: (x) => ({ judul: 'The destination is hidden', isi: `${x.apa} shortens links. You only learn where it leads after opening it, so ask for the original address.` }),
+      akhiran: (x) => ({ judul: `Official services rarely use ${x.apa}`, isi: 'Endings like this are cheap and quick to register, so they are often used for throwaway sites.' }),
+      umpan: (x) => ({ judul: 'The domain name uses bait words', isi: `The domain contains “${x.apa}”. Companies normally use their own name, not words like this.` }),
+      umpanjalur: (x) => ({ judul: 'The page wants you to act', isi: `The page address contains “${x.apa}”. That is normal on an official site, but a reason for care on an unknown one.` }),
+      strip: () => ({ judul: 'Many hyphens or digits', isi: 'Names like this are often put together automatically, because the good names are already taken.' }),
+      panjang: () => ({ judul: 'The address is very long', isi: 'A phone screen cuts off the end, and the end is exactly where the owner is written.' }),
+      http: () => ({ judul: 'The connection is not locked', isi: 'An http address without the s does not encrypt what you type.' }),
+      apk: () => ({ judul: 'Downloads an app directly', isi: 'This address ends in .apk. Install apps only from the official store.' }),
+      port: (x) => ({ judul: `Uses port ${x.apa}`, isi: 'Customer websites almost never show a number like this in their address.' }),
+      alih: () => ({ judul: 'Forwards to another address', isi: 'There is a second address inside. The site that finally opens is not the one written at the front.' }),
+      numpang: (x) => ({ judul: 'A page made by a user', isi: `Anyone can create a free page on ${x.apa}. A big name in the address does not prove who made it.` }),
+      merekjalur: (x) => ({ judul: `Mentions ${x.merek} after the slash`, isi: `Anyone can write that part. The official domain is ${x.resmi}.` }),
+      asing: (x) => ({ judul: 'The domain is not on our list', isi: `We do not know ${x.apa}. That does not make it fake, it only means you need to make sure yourself.` }),
+    },
   },
 
   laporan: {
@@ -297,6 +426,10 @@ const EN: Teks = {
     wajar: (n, dari) => `${n} of ${dari} genuine messages also raised suspicion`, wajarKet: 'None of them were marked high risk.',
     ditandai: 'Flagged', lolos: 'Missed', dicurigai: 'Wrongly suspected', benar: 'Not suspected',
     aiSaja: 'The AI alone, without the rules', kolom: ['Test messages', 'Count', 'Scams caught', 'Precision', 'Genuine messages wrongly flagged'], barisSms: 'Real SMS', barisBaru: 'Newer scam styles',
+    tautanJudul: 'The link checker', tautanIsi: 'This part is not a trained AI. It uses rules about how addresses are written and a list of official domains. We wrote the test set before building the checker, and the result below is the first measurement, with no tuning.',
+    tautanTiru: (n, dari) => `${n} of ${dari} fake links rated high risk`, tautanTiruKet: (sedang, rendah) => `${sedang} more were rated suspicious, and ${rendah} slipped through with a low score. Those two mention no brand in their address.`,
+    tautanAsli: (n, dari) => `${n} of ${dari} official links rated low`, tautanAsliKet: (sedang, dari) => `Of ${dari} genuine sites we left off the list on purpose, none were rated high risk and ${sedang} were rated suspicious.`,
+    tautanBatas: 'The fake links are fictional and were written by the project’s author, so read these figures as a first indication, not a benchmark.', tinggi: 'High', tidakTinggi: 'Not high', rendah: 'Low', tidakRendah: 'Higher',
     lemah: 'Where it falls short',
     daftarLemah: [
       'The real SMS it learned from date from 2016 to 2019. Newer tricks are covered only by messages written for this project.',
@@ -308,6 +441,7 @@ const EN: Teks = {
     privasi: 'Privacy',
     daftarPrivasi: [
       'The text of your message is not sent. The model and the rules run on your device, and no outgoing request carries what you paste.',
+      'A link you paste is never opened. The checker only reads how the address is written.',
       'What you paste is not stored. Only your game answers, language and sound setting are kept, on your own device.',
       'Your browser adds a layer of protection. The page ships the security rule connect-src ‘none’, which blocks background data requests.',
       'The request counter on the Check screen is supporting evidence only, because browsers do not log every kind of request. As with any website, the hosting provider still receives the normal requests that load this page.',

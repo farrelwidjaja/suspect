@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { GABUNGAN as G, LISENSI, REPO, SUMBER, UJI } from '../data/ai.ts'
+import { GABUNGAN as G, LISENSI, REPO, SUMBER, UJI, UJI_TAUTAN as L } from '../data/ai.ts'
 import { CONTOH } from '../data/contoh.ts'
 import { PANGKAT } from '../data/skenario.ts'
 import { useBahasa } from '../lib/bahasa.ts'
@@ -11,7 +11,7 @@ import { Dampak } from './Dampak.tsx'
 function Titik({ isi, dari, kelas, arti }: { isi: number; dari: number; kelas: string; arti: [string, string] }) {
   return (
     <>
-      <div className={'titik-uji ' + kelas} aria-hidden="true">{Array.from({ length: dari }, (_, i) => <i key={i} className={i < isi ? 'isi' : ''} />)}</div>
+      <div className={'titik-uji ' + kelas + (dari > 20 ? ' rapat' : '')} aria-hidden="true">{Array.from({ length: dari }, (_, i) => <i key={i} className={i < isi ? 'isi' : ''} />)}</div>
       <p className={'titik-arti ' + kelas}><span><i className="isi" />{`${arti[0]} ${isi}`}</span>{' '}<span><i />{`${arti[1]} ${dari - isi}`}</span></p>
     </>
   )
@@ -47,6 +47,14 @@ export function TentangAi() {
             <tr key={nama}><th scope="row">{nama}</th>{[ribu(u.pesan), persen(u.tangkapan), persen(u.presisi), persen(u.salah_tuduh)].map((x, i) => <td key={i} data-label={t.kolom[i + 1]}>{x}</td>)}</tr>
           ))}</tbody>
         </table></div>
+      </section>
+
+      <section><h2>{t.tautanJudul}</h2><p>{t.tautanIsi}</p>
+        <div className="uji-dua">
+          <div className="kartu"><strong>{t.tautanTiru(L.tiruanTinggi, L.tiruan)}</strong><Titik isi={L.tiruanTinggi} dari={L.tiruan} kelas="tepat" arti={[t.tinggi, t.tidakTinggi]} /><p>{t.tautanTiruKet(L.tiruanSedang, L.tiruanRendah)}</p></div>
+          <div className="kartu"><strong>{t.tautanAsli(L.resmiRendah, L.resmi)}</strong><Titik isi={L.resmiRendah} dari={L.resmi} kelas="tepat" arti={[t.rendah, t.tidakRendah]} /><p>{t.tautanAsliKet(L.luarSedang, L.luar)}</p></div>
+        </div>
+        <p className="catatan">{t.tautanBatas}</p>
       </section>
 
       <section><h2>{t.lemah}</h2><ul className="butir">{t.daftarLemah.map((x) => <li key={x}>{x}</li>)}</ul></section>

@@ -20,3 +20,6 @@ export const GLOS: Record<string, string> = {
   jangan: 'do not', berikan: 'give', kepada: 'to', siapa: 'whom', termasuk: 'including', mengaku: 'claiming', petugas: 'officer', bank: 'bank',
   hadiah: 'prize', pemenang: 'winner', selamat: 'congratulations', pulsa: 'phone credit', transfer: 'transfer', uang: 'money', pinjaman: 'loan', undangan: 'invitation', paket: 'parcel', gratis: 'free', klik: 'tap', hubungi: 'contact', biaya: 'fee', admin: 'admin', tolong: 'please', bayar: 'pay', dana: 'funds', untung: 'profit', undian: 'lottery', aplikasi: 'app',
 }
+
+/** Contoh tautan: satu domain resmi, sisanya fiktif. Akhiran .contoh tidak bisa didaftarkan, dan tautan pemendeknya sengaja tidak menunjuk ke mana pun. */
+export const CONTOH_TAUTAN = ['https://www.bca.co.id/id/individu', 'https://bca.co.id.verifikasi-akun.contoh/login', 'https://s.id/contoh-tautan-pendek-suspect']
