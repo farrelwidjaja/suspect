@@ -69,7 +69,7 @@ function App() {
 
   // Adegan 3D dan model AI diunduh saat peramban senggang, supaya siap sebelum dibutuhkan tanpa menahan tampilan pertama.
   useEffect(() => {
-    const siapkan = () => { void import('./three/adegan.ts').catch(() => {}); void muatModel().catch(() => {}) }
+    const siapkan = () => { void import('./three/adegan.ts').catch(() => {}); void muatModel(bacaBahasa()).catch(() => {}) }
     if (!('requestIdleCallback' in window)) { const t = setTimeout(siapkan, 1500); return () => clearTimeout(t) }
     const t = requestIdleCallback(siapkan, { timeout: 4000 })
     return () => cancelIdleCallback(t)

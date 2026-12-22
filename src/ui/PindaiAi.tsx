@@ -14,10 +14,11 @@ export function PindaiAi() {
   const { b, T } = useBahasa()
   const t = T.beranda.pindai
   const [model, setModel] = useState<Model>()
+  const contohku = CONTOH[b]
   const [ke, setKe] = useState(1)
   const [terlihat, setTerlihat] = useState(false)
   const kotak = useRef<HTMLElement>(null)
-  useEffect(() => { muatModel().then(setModel, () => {}) }, [])
+  useEffect(() => { let batal = false; setModel(undefined); muatModel(b).then((m) => { if (!batal) setModel(m) }, () => {}); return () => { batal = true } }, [b])
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => setTerlihat(e.isIntersecting), { threshold: 0.35 })
     io.observe(kotak.current!)
@@ -25,10 +26,10 @@ export function PindaiAi() {
   }, [])
   useEffect(() => {
     if (!terlihat || !model || gerakTenang()) return
-    const id = setInterval(() => { if (!document.hidden) setKe((k) => (k + 1) % CONTOH.length) }, 7500)
+    const id = setInterval(() => { if (!document.hidden) setKe((k) => (k + 1) % contohku.length) }, 7500)
     return () => clearInterval(id)
   }, [terlihat, model, ke])
-  const contoh = CONTOH[ke]
+  const contoh = contohku[ke]
   const hasil = useMemo(() => {
     if (!model) return
     const awal = performance.now(), n = model.nilai(contoh.teks)
@@ -43,16 +44,15 @@ export function PindaiAi() {
         <a className="tombol utama" href="#/periksa">{t.coba}</a>
       </div>
       <div className="pindai-layar">
-        <div className="pindai-pesan" key={ke}>
+        <div className="pindai-pesan" key={b + ke}>
           <i className="sinar" aria-hidden="true" />
-          {hasil ? <PetaKata teks={contoh.teks} peta={hasil.n.peta} jeda={34} /> : <p className="peta">{contoh.teks}</p>}
-          {b === 'en' && <p className="arti">{contoh.arti}</p>}
+          {hasil ? <PetaKata teks={contoh.teks} peta={hasil.n.peta} bahasa={b} jeda={34} /> : <p className="peta">{contoh.teks}</p>}
         </div>
         <div className="pindai-bawah">
           <Meter skor={persen} tingkat="ai" satuan="%" dari={t.peluang} />
           <div>
             <p className="pindai-waktu"><Ikon nama="kilat" besar={18} />{hasil ? t.waktu(tulisMs(hasil.ms, b)) : ' '}</p>
-            <button type="button" className="tombol-gelap" onClick={() => setKe((ke + 1) % CONTOH.length)}>{t.lagi}<Ikon nama="lanjut" besar={18} /></button>
+            <button type="button" className="tombol-gelap" onClick={() => setKe((ke + 1) % contohku.length)}>{t.lagi}<Ikon nama="lanjut" besar={18} /></button>
           </div>
         </div>
       </div>

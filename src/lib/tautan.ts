@@ -266,3 +266,20 @@ export function periksaTautan(masukan: string, dalam = 0): HasilTautan {
   const vonis: Vonis = skor >= 60 ? 'bahaya' : (pemilik || pemerintah) && !tanda.some((x) => BERAT.has(x.id)) ? 'resmi' : 'hati'
   return { jenis: 'tautan', skor, vonis, resmi: pemilik?.nama, pemerintah, ditiru, tujuan: kedua, pendek: PENDEK.has(domain), domain, bagian, tanda }
 }
+
+const URUT: Record<Vonis, number> = { resmi: 0, hati: 1, bahaya: 2 }
+/** Kalau yang ditempel berisi beberapa tautan, yang ditampilkan adalah yang paling berisiko, supaya tautan resmi di depan tidak menutupi yang palsu di belakangnya. */
+export function periksaTempelan(teks: string): { hasil: HasilTautan; alamat: string; jumlah: number } {
+  const semua = teks.trim().split(/\s+/).slice(0, 400).filter((x) => /[.:]/.test(x)).map((x) => ({ alamat: x, hasil: periksaTautan(x) })).filter((x) => x.hasil.jenis === 'tautan').slice(0, 40)
+  if (semua.length < 2) return { hasil: periksaTautan(teks), alamat: teks, jumlah: semua.length }
+  const nilai = (h: HasilTautan) => (h.jenis === 'tautan' ? URUT[h.vonis] * 1000 + h.skor : -1)
+  const pilih = semua.reduce((a, x) => (nilai(x.hasil) > nilai(a.hasil) ? x : a))
+  return { ...pilih, jumlah: semua.length }
+}
+
+/** Halaman pratinjau yang disediakan layanan pemendeknya sendiri. Hanya ditulis sebagai teks untuk diketik pengguna, tidak pernah dibuka oleh aplikasi. */
+export function pratinjauPendek(domain: string, jalur: string): string | undefined {
+  const kode = jalur.replace(/\/+$/, '')
+  if (!/^\/[\w-]+$/.test(kode)) return
+  return domain === 'bit.ly' ? `bit.ly${kode}+` : domain === 'tinyurl.com' ? `preview.tinyurl.com${kode}` : domain === 'is.gd' ? `is.gd${kode}-` : undefined
+}

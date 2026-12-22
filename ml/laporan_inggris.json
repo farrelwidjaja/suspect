@@ -21,5 +21,14 @@
     "f1": 0.881,
     "salah_tuduh": 0.1,
     "auc": 0.961
+  },
+  "uji_modus_baru": {
+    "pesan": 60,
+    "penipuan": 30,
+    "presisi": 0.917,
+    "tangkapan": 0.733,
+    "f1": 0.815,
+    "salah_tuduh": 0.067,
+    "auc": 0.893
   }
 }

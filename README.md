@@ -8,7 +8,7 @@ SUSPECT pairs a safe scam rehearsal with an on-device checker for messages and l
 
 Main dalam Bahasa Indonesia: https://suspect-sigma.vercel.app
 
-No account needed. Built for ForgeHacks December 2026. The app opens in Indonesian, the language of the people it is for. The EN/ID switch at the top changes everything except the messages you check yourself, and your choice is remembered on your device.
+No account needed. Built for ForgeHacks December 2026. The app opens in Indonesian, the language of the people it is for. The EN/ID switch at the top changes everything, and the message checker reads both languages, and your choice is remembered on your device.
 
 ![Home screen in English with a live 3D preview of an attack](docs/home.png)
 
@@ -32,14 +32,15 @@ SUSPECT puts them in front of the message, lets them choose, and shows the conse
 flowchart TB
   subgraph D["On the user's device: no server, your message is not sent"]
     direction LR
-    M["1. Message<br/>pasted by the user"] --> R["2. Red-flag rules<br/>19 clear signs"]
-    M --> A["2. AI model, 33 KB<br/>learned word weights"]
-    R --> S["3. Risk score<br/>0 to 100"]
+    M["1. Message<br/>pasted by the user"] --> R["3. Red-flag rules<br/>19 clear signs"]
+    M --> L["2. Language<br/>English or Indonesian"]
+    L --> A["3. AI model for that language<br/>33 KB, learned word weights"]
+    R --> S["4. Risk score<br/>0 to 100"]
     A --> S
-    S --> E["4. Explanation<br/>red flags and words"]
+    S --> E["5. Explanation<br/>red flags and words"]
   end
   classDef langkah fill:#ffffff,stroke:#0b5d3f,stroke-width:2px,color:#10261d
-  class M,R,A,S,E langkah
+  class M,L,R,A,S,E langkah
   style D fill:#e3f0e9,stroke:#0b5d3f,color:#10261d
 ```
 
@@ -69,7 +70,7 @@ flowchart TB
 
 Paste a suspicious message and the app returns a risk score from 0 to 100, the words that influenced the AI most and how strongly, in plain words, and an explanation of every red flag it highlights.
 
-The AI reads **Indonesian only**, because that is what it was trained on. In the English version the interface is English, the example messages stay in Indonesian with a translation, and the app says so before you start. A message in another language gets no score, rather than a misleading one. Every result states whether the message was treated as Indonesian. The app still lists the red flags its rules recognise and tells the user to be careful. For English these are simple patterns for common signs, and their accuracy has not been measured. For other languages only links and .apk files are recognised.
+It reads **English and Indonesian**. The app recognises the language of the message you paste, says which one it found, and uses the model trained for that language. The reasons appear in the language of the interface, whatever language the message is in. A message in any other language gets no score rather than a misleading one: the app says plainly that the language is not supported yet, and still lists the red flags its rules recognise.
 
 ![Message checker with highlighted red flags](docs/message-check.png)
 
@@ -77,8 +78,10 @@ The AI reads **Indonesian only**, because that is what it was trained on. In the
 
 Scam wording changes faster than any keyword list. The checker therefore combines two parts:
 
-1. **A trained text classifier** ([`src/lib/model.ts`](src/lib/model.ts)). It learned from 2,262 Indonesian messages: 2,019 real SMS from two open research datasets and 243 messages written for this project to cover newer tricks such as APK invitations, fake task jobs and QRIS swaps. It looks at words, word pairs and letter fragments, which helps with slang and altered spelling, and outputs the probability that a message is a scam. It also reports how much each word raised or lowered that probability, so the answer can be explained. The checker describes this in plain words, and **About AI** shows the actual numbers for one example.
-2. **Nineteen red-flag rules** ([`src/lib/deteksi.ts`](src/lib/deteksi.ts)). They give each finding a plain-language reason, such as "asks for a secret code" or "asks you to pay first".
+1. **Two trained text classifiers** ([`src/lib/model.ts`](src/lib/model.ts)), one per language, each about 33 KB and trained the same way. They look at words, word pairs and letter fragments, which helps with slang and altered spelling, and output the probability that a message is a scam. They also report how much each word raised or lowered that probability, so the answer can be explained. The checker describes this in plain words, and **About AI** shows the actual numbers for one example. The model for the interface language loads first, then the other one, so both keep working if the connection drops.
+   - Indonesian: 2,262 messages, made up of 2,019 real SMS from two open research datasets and 243 messages written for this project to cover newer tricks such as APK invitations, fake task jobs and QRIS swaps.
+   - English: 7,552 messages, made up of 7,095 real SMS from two other open research datasets, including recent smishing reports from 2025 research, and 457 messages written for this project.
+2. **Nineteen red-flag rules** ([`src/lib/deteksi.ts`](src/lib/deteksi.ts)), with patterns for both languages. They give each finding a plain-language reason, such as "asks for a secret code" or "asks you to pay first".
 
 The AI can raise the risk score but never lowers what the rules found, because a missed scam costs more than an extra check.
 
@@ -86,32 +89,60 @@ The AI can raise the risk score but never lowers what the rules found, because a
 | --- | --- | --- | --- | --- |
 | Real SMS, AI only | 505 | 90% | 87% | 4.2% |
 | Newer scam styles, AI only | 40 | 95% | 83% | 20% |
+| Real SMS, English AI only | 1,774 | 95% | 96% | 3.2% |
+| Newer scam styles, English AI only | 60 | 73% | 92% | 6.7% |
 
-On the 40 newer messages the rules alone warned about 7 of 20 scams. Rules and AI together warned about 19 of 20. The cost was 5 of 20 genuine messages marked "be suspicious", and none marked "high risk". That second set is small and was written by the project author, so read it as an indication, not a benchmark. Data sources, method and limits are in [`ml/README.md`](ml/README.md).
+The first two rows are Indonesian.
+
+**Rules and AI together, Indonesian.** On the 40 newer messages the rules alone warned about 7 of 20 scams. Rules and AI together warned about 19 of 20. The cost was 5 of 20 genuine messages marked "be suspicious", and none marked "high risk".
+
+**Rules and AI together, English.** On 60 newer messages the rules alone warned about 11 of 30 scams. Rules and AI together warned about 24 of 30. The cost was 2 of 30 genuine messages marked "be suspicious", and none marked "high risk". This set was written after the model was locked and was measured once. A first attempt, before more training examples were added, flagged 21 of 30 scams on a different set.
+
+What to keep in mind:
+
+- The newer-style sets are small and were written by the project author. Read them as an indication, not a benchmark.
+- The English real-SMS figures look better than they should. The scams are recent reports, while most of the genuine messages are SMS from the 2000s, and that difference is easy to spot. Trust the newer-style figures.
+- The six English scams that slipped through sound like ordinary chat: a child with a stolen phone, a remote job, a coin presale, concert tickets, a neighbour who needs money, and a boast about income.
+
+Data sources, method and limits are in [`ml/README.md`](ml/README.md).
 
 The same figures, data sources and limits are shown inside the app under **About AI**, read from the evaluation file itself. The result can be wrong, and the interface says so. A low score never claims that a message is safe.
 
 ## Checking a link
 
-Many scams are not a message but a site: a copy that looks right under an address that is not. Paste a link under **Check, Link** and SUSPECT takes the address apart, shows which part decides who owns the site, gives a risk score and explains every reason. The link is never opened.
+Many scams are not a message but a site: a copy that looks right under an address that is not. Paste a link under **Check, Link** and SUSPECT:
 
-![A lookalike link taken apart, with the real owner of the address highlighted](docs/link-check.png)
+- takes the whole address apart (connection, subdomain, owner's domain, ending, page and extra data) and highlights who really owns the site
+- recognises the brand being copied and puts the official domain next to it, with a button that opens the official site from our list
+- explains every reason in plain language: lookalike spelling, added words, hyphens, a brand in the subdomain, letters from other alphabets, raw IP addresses, sign-in, prize and bill bait, files in disguise such as `.jpg.apk`, and sign-in pages on free hosting
+- gives one of three verdicts: **official**, **caution** or **dangerous**. An unknown domain is always a caution, and no link is ever called certainly safe
+- explains that a short link hides its destination, and how to check it without opening it
 
-This part is **not** a trained AI. It is a set of rules about how addresses are written, in [`src/lib/tautan.ts`](src/lib/tautan.ts): brand names on domains that are not theirs, swapped or added letters, a brand placed in the subdomain, letters from other alphabets, link shorteners, unusual endings, raw IP addresses, bait words, and more. It compares brands with 52 official domains that were opened and checked one by one. The list, the sources and the brands we left out are in [`docs/domain-resmi.md`](docs/domain-resmi.md).
+The link is never opened. If several links are pasted, the riskiest one is shown.
 
-The test set, [`tests/set-tautan.ts`](tests/set-tautan.ts), was written and committed before the checker existed. These are the results of the first measurement, with no tuning afterwards:
+![A lookalike link taken apart, next to the official domain of the bank it copies](docs/link-check.png)
 
-| Test links | Count | Low | Suspicious | High |
+This part is **not** a trained AI. It is a set of rules about how addresses are written, in [`src/lib/tautan.ts`](src/lib/tautan.ts). It compares brands with 107 official domains. We opened 104 of them one by one. The other 3 are official reporting channels whose sites refused to load from where we checked. The list, the page titles and the brands we left out are in [`docs/domain-resmi.md`](docs/domain-resmi.md), and a test keeps all these counts identical.
+
+The test set, [`tests/set-tautan.ts`](tests/set-tautan.ts), was extended and committed before the engine was changed. These are the results of the first measurement, with no tuning afterwards. The phase 5 sets had been seen before, so the new sets are the ones to look at:
+
+| Test links | Count | Official | Caution | Dangerous |
 | --- | --- | --- | --- | --- |
-| Official links | 48 | **48** | 0 | 0 |
-| Genuine sites left off the list on purpose | 14 | 12 | 2 | 0 |
-| Fictional fake links | 44 | 2 | 4 | **38** |
+| Fake, new set | 43 | 0 | 6 | 37 |
+| Fake, phase 5 set | 44 | 0 | 5 | 39 |
+| Genuine, off the list, new set | 30 | 0 | 29 | 1 |
+| Genuine, off the list, phase 5 set | 14 | 0 | 14 | 0 |
+| Short links | 10 | 0 | 10 | 0 |
+| Official | 82 | 82 | 0 | 0 |
 
-The six fake links that were not rated high are a bare shortened link, `bansos-cair-2026.contoh`, `toko-murah-sejahtera.contoh`, `lintang-antar.contoh`, `kerja-santai.contoh` and a page on Google Sites. A scam site whose name mentions no brand can slip through, so a low score is never a guarantee, and the app says so. The fake links were written by the project author, so read the figures as an indication, not a benchmark. Run `node tests/ukur-tautan.ts` for the full table.
+- The genuine sites left off the list are the real test of false accusations. One of the 30 was wrongly called dangerous: `my-portfolio-2026.vercel.app`, a free page with hyphens and digits.
+- The official row is true by construction, because those links come from the same list. It says nothing about accuracy.
+- The six new fakes that only got a caution are `hotel-rating-team.contoh`, `e-tilang-nasional.contoh`, `kurir-cepat.contoh`, `quick-gain.contoh`, `lumbung-rejeki.contoh` and a Google redirect to `fiktif-klaim.contoh`. Most mention no brand. Real scam sites often look like that, so the real miss rate is probably higher.
+- The fake links are fictional and were written by the project author, so read the figures as an indication, not a benchmark. Run `node tests/ukur-tautan.ts` for the full table.
 
 ### Privacy
 
-**Nothing you paste leaves the device.** There is no server, no analytics and no storage of pasted text, and a pasted link is never opened. The AI model is part of the page itself, so there is no API call to make. The production build also ships a Content Security Policy with `connect-src 'none'`, so the browser itself blocks background requests from the page. The request counter in the checker is supporting evidence only, because browsers do not log every kind of request. As with any website, the hosting provider still receives the normal requests that load the page.
+**Nothing you paste leaves the device.** There is no server, no analytics and no storage of pasted text, and a pasted link is never opened. The AI models are part of the page itself, so there is no API call to make. The production build also ships a Content Security Policy with `connect-src 'none'`, so the browser itself blocks background requests from the page. The request counter in the checker is supporting evidence only, because browsers do not log every kind of request. As with any website, the hosting provider still receives the normal requests that load the page.
 
 ## Reporting channels shown in the app
 
@@ -124,7 +155,7 @@ The six fake links that were not rated high are a bare shortened link, `bansos-c
 ## Technology
 
 - Vite, React and TypeScript
-- A logistic regression text classifier trained with scikit-learn and run in plain TypeScript, about 33 KB compressed
+- Two logistic regression text classifiers, one for English and one for Indonesian, trained with scikit-learn and run in plain TypeScript, about 33 KB each when compressed
 - three.js for the attack scene, loaded only when it is needed. All models are built in code, with no downloaded assets
 - Web Audio for sound effects, synthesised in the browser, off until the player turns them on
 - English and Indonesian in one bundle. A test checks that both versions carry the same steps, amounts and red flags
@@ -151,8 +182,8 @@ npm run preview   # serve the production build
 
 ```
 src/data/        scenarios and interface text in both languages, reporting channels
-src/lib/         AI model, message checker, link checker, sound, score card, saved progress
-ml/              training script, training messages and evaluation
+src/lib/         AI models, language detection, message checker, link checker, sound, score card, saved progress
+ml/              training scripts, training messages and evaluation for both languages
 src/three/       the 3D attack scene
 src/ui/          screens
 tests/           model, checker, scenario, translation and sound tests
@@ -160,12 +191,17 @@ tests/           model, checker, scenario, translation and sound tests
 
 ## Data and licence
 
-The AI model is trained mostly on two Indonesian SMS datasets, both licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/):
+The Indonesian model is trained mostly on two SMS datasets, both licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/):
 
 - Rahmi, F. and Wibisono, Y. (2016). *Aplikasi SMS Spam Filtering pada Android menggunakan Naive Bayes*. [Dataset page](https://yudiwbs.wordpress.com/2018/08/05/dataset-klasifikasi-bahasa-indonesia-sms-spam-klasifikasi-teks-dengan-scikit-learn/)
 - Theodorus, A., Prasetyo, T. K., Hartono, R. and Suhartono, D. (2021). *Short Message Service (SMS) Spam Filtering using Machine Learning in Bahasa Indonesia*. EIConCIT 2021. [Repository](https://github.com/agustinustheo/sms-classifier-model)
 
-The model file, `src/lib/model.json`, is derived from both and is shared under the same licence. Full details are in [`ml/README.md`](ml/README.md).
+The English model is trained mostly on two other datasets, both licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We cleaned, filtered and sampled them, as described in [`ml/README.md`](ml/README.md):
+
+- Agarwal, S., Papasavva, A., Suarez-Tangil, G. and Vasek, M. (2025). *Fishing for Smishing: Understanding SMS Phishing Infrastructure and Strategies by Mining Public User Reports*. ACM IMC 2025. [Dataset](https://github.com/reportsmishing/Smishing-Dataset-IMC25)
+- Mishra, S. and Soni, D. (2022). *SMS Phishing Dataset for Machine Learning and Pattern Recognition*. Mendeley Data, V1. [Dataset page](https://data.mendeley.com/datasets/f45bkkt8pr/1)
+
+The model files, `src/lib/model.json` and `src/lib/model.en.json`, are derived from these datasets and are shared under CC BY-SA 4.0. Full details are in [`ml/README.md`](ml/README.md).
 
 ## A note on the content
 

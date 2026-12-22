@@ -80,5 +80,5 @@ export function buatModel(m: Bobot, b: BahasaModel = 'id'): Model {
 }
 
 const janji: Partial<Record<BahasaModel, Promise<Model>>> = {}
-/** Dimuat sebagai bagian aplikasi (bukan lewat permintaan data), dan hanya model yang dibutuhkan. */
-export const muatModel = (b: BahasaModel): Promise<Model> => (janji[b] ??= (b === 'en' ? import('./model.en.json') : import('./model.json')).then((x) => buatModel(x.default as Bobot, b)))
+/** Dimuat sebagai bagian aplikasi (bukan lewat permintaan data). Kalau gagal, permintaan berikutnya mencoba lagi. */
+export const muatModel = (b: BahasaModel): Promise<Model> => (janji[b] ??= (b === 'en' ? import('./model.en.json') : import('./model.json')).then((x) => buatModel(x.default as Bobot, b)).catch((e) => { delete janji[b]; throw e }))
