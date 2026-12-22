@@ -1,0 +1,58 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { SKENARIO, URUTAN_AKSI, pangkat } from '../src/data/skenario.ts'
+import { INGGRIS } from '../src/data/skenario.en.ts'
+import { KANAL, TIPS } from '../src/data/tips.ts'
+import { TEKS } from '../src/data/teks.ts'
+import { SKENARIO_INGGRIS, rupiah } from '../src/lib/bahasa.ts'
+
+const nomor = (pesan: string[]) => [...new Set([...pesan.join(' ').matchAll(/\[\[(\d+)\|/g)].map((m) => +m[1]))].sort()
+const angkaRp = (t: string) => [...t.matchAll(/Rp([\d.,]*\d)/g)].map((m) => +m[1].replace(/[.,]/g, '')).sort((a, b) => a - b)
+
+test('skenario Inggris lengkap dan sejajar dengan versi Indonesia', () => {
+  assert.deepEqual(Object.keys(INGGRIS), SKENARIO.map((s) => s.id))
+  SKENARIO.forEach((s, i) => {
+    const e = SKENARIO_INGGRIS[i]
+    assert.equal(e.pesan.length, s.pesan.length, s.id)
+    assert.deepEqual(nomor(e.pesan), nomor(s.pesan), `${s.id}: tanda yang disorot`)
+    assert.equal(e.tanda.length, s.tanda.length, s.id)
+    assert.equal(!!e.latar, !!s.latar, s.id)
+    for (const a of URUTAN_AKSI) {
+      const p = s.pilihan[a], q = e.pilihan[a]
+      assert.equal(q.level, p.level); assert.equal(!!q.label, !!p.label, `${s.id}/${a}`)
+      assert.deepEqual(q.alur?.map((l) => [l.jenis, l.rugi]), p.alur?.map((l) => [l.jenis, l.rugi]), `${s.id}/${a}`)
+      assert.equal(INGGRIS[s.id].pilihan[a].alur?.length, p.alur?.length, `${s.id}/${a}`)
+      for (const l of q.alur ?? []) if (l.rugi) assert.equal(l.label, rupiah(l.rugi, 'en'), `${s.id}/${a}`)
+    }
+  })
+})
+
+test('jumlah rupiah di pesan sama pada kedua bahasa', () => {
+  SKENARIO.forEach((s, i) => assert.deepEqual(angkaRp(SKENARIO_INGGRIS[i].pesan.join(' ')), angkaRp(s.pesan.join(' ')), s.id))
+})
+
+test('tidak ada sisa bahasa Indonesia di versi Inggris', () => {
+  const indo = /\b(?:yang|dan|untuk|dengan|kamu|anda|pesan|penipu|penipuan|tidak|uang|nomor|rekening|kirim|sudah|dari|bisa|kalau|lapor|skor|kembali|pukul)\b/i
+  const cek = (x: unknown, jalan: string): void => {
+    if (typeof x === 'function') { cek(String((x as (...a: unknown[]) => string)(2, 3, 4)), jalan); return }
+    if (typeof x === 'string') { assert.doesNotMatch(x.replace(/\b[a-z0-9-]+\.(?:contoh|id)\S*/g, ''), indo, jalan); return }
+    if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) cek(v, `${jalan}.${k}`)
+  }
+  cek(TEKS.en, 'teks'); cek(INGGRIS, 'skenario'); cek(TIPS.en, 'tips'); cek(KANAL.map((k) => [k.en.kapan, k.en.isi]), 'kanal')
+})
+
+test('tautan dan nomor di versi Inggris tetap fiktif', () => {
+  const izin = /^(?:cekrekening\.id|aduannomor\.id)$/
+  for (const m of JSON.stringify(INGGRIS).matchAll(/\b[a-z0-9-]+\.(?:com|id|net|xyz|contoh|co|ly)\b/g)) assert.ok(m[0].endsWith('.contoh') || izin.test(m[0]), m[0])
+  for (const m of JSON.stringify(INGGRIS).matchAll(/(?:\+62|\b08)[\dx -]+/g)) assert.match(m[0], /xx/, m[0])
+})
+
+test('angka dampak persis sama pada kedua bahasa', () => {
+  assert.deepEqual(TEKS.id.beranda.dampak.map((x) => x[0]), ['373.129', 'Rp8,2 triliun', 'Rp389,3 miliar'])
+  assert.deepEqual(TEKS.en.beranda.dampak.map((x) => x[0]), ['373,129', 'Rp8.2 trillion', 'Rp389.3 billion'])
+  assert.match(TEKS.id.beranda.dampak[2][1], /4,76 persen/); assert.match(TEKS.en.beranda.dampak[2][1], /4\.76 percent/)
+})
+
+test('tingkat kebal', () => {
+  assert.deepEqual([0, 59, 60, 89, 90, 100].map(pangkat), ['pemula', 'pemula', 'waspada', 'waspada', 'kebal', 'kebal'])
+})

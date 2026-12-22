@@ -1,0 +1,22 @@
+/** Judul dan alasan Inggris untuk tiap aturan di src/lib/deteksi.ts. */
+export const ATURAN_INGGRIS: Record<string, { judul: string; kenapa: string }> = {
+  rahasia: { judul: 'Asks for a secret code', kenapa: 'One-time codes, PINs and passwords are the keys to your account. Real staff never ask for them in a message.' },
+  apk: { judul: 'An app file (.apk)', kenapa: 'An APK is an app that can spy on your phone. Invitations, receipts and bills do not come as APK files.' },
+  untung: { judul: 'Promises guaranteed profit', kenapa: 'No investment is free of risk. A guaranteed profit is the mark of a fraudulent one.' },
+  hadiah: { judul: 'A sudden prize', kenapa: 'You cannot win a draw you never entered.' },
+  dimuka: { judul: 'Pay first', kenapa: 'Genuine prizes, loans and jobs do not ask for money up front.' },
+  data: { judul: 'Asks for personal data', kenapa: 'A photo of your ID card or your card number can be used to borrow money or scam others in your name.' },
+  izin: { judul: 'Tells you to install or allow something', kenapa: 'The permission you give can open your SMS, contacts and photos to a stranger.' },
+  uang: { judul: 'Asks for money or phone credit', kenapa: 'Call the person first to make sure it is them, and check the account holder’s name.' },
+  pinjol: { judul: 'An instant loan offer', kenapa: 'Licensed lenders do not make offers in private messages. Ask Kontak OJK on 157 whether they are licensed.' },
+  loker: { judul: 'A job that is too easy', kenapa: 'High pay for trivial tasks is usually bait before you are asked to deposit money.' },
+  ancaman: { judul: 'A threat', kenapa: 'Fear is used so you obey without asking questions.' },
+  desak: { judul: 'Puts you under time pressure', kenapa: 'A deadline makes you act before you have time to check.' },
+  bungkam: { judul: 'Tells you not to ask anyone', kenapa: 'An honest person does not mind if you call or tell your family.' },
+  nomorbaru: { judul: 'Someone you know with a new number', kenapa: 'Call the old number before you believe it.' },
+  gantibayar: { judul: 'The payment destination has changed', kenapa: 'Confirm a new QR code or account with the person directly, not with the number that told you.' },
+  bedanama: { judul: 'The recipient’s name is different', kenapa: 'If the recipient’s name does not match, your money goes to the wrong person.' },
+  'tautan-aneh': { judul: 'A suspicious link', kenapa: 'The address is shortened or uses a cheap domain ending, so you cannot tell where it really leads.' },
+  tautan: { judul: 'Contains a link', kenapa: 'Do not tap it yet. Type the official address yourself or open the app.' },
+  nomor: { judul: 'Contains a phone or account number', kenapa: 'Look up the account at cekrekening.id, and report a scammer’s phone number at aduannomor.id.' },
+}

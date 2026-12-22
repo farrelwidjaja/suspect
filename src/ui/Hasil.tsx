@@ -1,89 +1,113 @@
 import { useEffect, useState } from 'react'
-import { SKENARIO, kecilkan, kerugian, pangkat, rupiah } from '../data/skenario.ts'
-import { gambarKartu } from '../lib/kartu.ts'
+import { PANGKAT, kecilkan, kerugian, pangkat, type Level } from '../data/skenario.ts'
+import { kiraDolar, rupiah, useBahasa } from '../lib/bahasa.ts'
+import { WARNA_DIAL, busur, gambarKartu } from '../lib/kartu.ts'
 import { useHitung } from '../lib/gerak.ts'
 import { bunyi } from '../lib/suara.ts'
 import { pergi, skorDari, type Jawaban } from '../lib/simpan.ts'
+import { Ikon } from './Ikon.tsx'
 import { Kanal, Tips } from './Lapor.tsx'
 
 export function Hasil({ jawaban, ulang }: { jawaban: Jawaban; ulang: () => void }) {
-  const [kabar, setKabar] = useState('')
-  const dijawab = SKENARIO.filter((s) => jawaban[s.id])
-  if (dijawab.length < SKENARIO.length) {
-    const sisa = SKENARIO.length - dijawab.length
-    return (
-      <main className="halaman"><h1>Skormu belum selesai dihitung</h1>
-        <p className="pembuka">{`Masih ada ${sisa} pesan yang belum kamu jawab.`}</p>
-        <a className="tombol utama" href="#/main">Lanjutkan ke kotak masuk</a></main>
-    )
-  }
-  return <Selesai jawaban={jawaban} ulang={ulang} kabar={kabar} setKabar={setKabar} />
+  const { T, S } = useBahasa()
+  const sisa = S.filter((s) => !jawaban[s.id]).length
+  if (sisa) return (
+    <main className="halaman"><div className="keadaan"><span className="keadaan-ikon"><Ikon nama="perisai" besar={30} /></span><h1>{T.hasil.belumJudul}</h1>
+      <p>{T.hasil.belumIsi(sisa)}</p>
+      <a className="tombol utama" href="#/main">{T.hasil.belumTombol}</a></div></main>
+  )
+  return <Selesai jawaban={jawaban} ulang={ulang} />
 }
 
-function Selesai({ jawaban, ulang, kabar, setKabar }: { jawaban: Jawaban; ulang: () => void; kabar: string; setKabar: (k: string) => void }) {
-  const dijawab = SKENARIO
+function Selesai({ jawaban, ulang }: { jawaban: Jawaban; ulang: () => void }) {
+  const { b, T, S } = useBahasa()
+  const t = T.hasil
+  const [kabar, setKabar] = useState('')
   const skor = skorDari(jawaban)
   const tampil = useHitung(skor, 1300)
   useEffect(() => bunyi('hasil'), [])
-  const g = pangkat(skor)
-  const kena = dijawab.filter((s) => s.pilihan[jawaban[s.id]].level === 'bahaya')
+  const tingkat = pangkat(skor), nama = T.pangkat[tingkat].nama
+  const berikut = PANGKAT[PANGKAT.findIndex((p) => p.id === tingkat) + 1]
+  const level = S.map((s) => s.pilihan[jawaban[s.id]].level)
+  const hitung = (...l: Level[]) => level.filter((x) => l.includes(x)).length
+  const jumlah = [['aman', hitung('aman', 'cukup')], ['kurang', hitung('kurang')], ['bahaya', hitung('bahaya')]] as const
+  const kena = S.filter((s) => s.pilihan[jawaban[s.id]].level === 'bahaya')
   const rugi = kerugian(kena.map((s) => s.pilihan[jawaban[s.id]].alur!))
   const alamat = location.href.split('#')[0]
-  const teks = `Skor Kebal Tipu saya ${skor} dari 100 (${g.nama}). Coba punyamu di SUSPECT:`
+  const teks = t.teks(skor, nama)
+  const kartu = () => gambarKartu({ skor, nama, level, judul: t.judul, dari: t.dari, ajakan: t.kartu, situs: location.host, jumlah: jumlah.map(([l, n]) => [l, `${n} ${t.dial[l]}`]) })
+  const berkas = b === 'en' ? 'scam-proof-score.png' : 'skor-kebal-tipu.png'
 
+  const salin = async () => {
+    try { await navigator.clipboard.writeText(`${teks} ${alamat}`); setKabar(t.kabar.disalin) }
+    catch { setKabar(`${t.kabar.sendiri}${teks} ${alamat}`) }
+  }
   const bagikan = async () => {
     setKabar('')
     try {
-      const file = new File([await gambarKartu(skor)], 'skor-kebal-tipu.png', { type: 'image/png' })
+      const file = new File([await kartu()], berkas, { type: 'image/png' })
       const data = { text: `${teks} ${alamat}`, files: [file] }
       if (navigator.canShare?.(data)) { await navigator.share(data); return }
       if (navigator.share) { await navigator.share({ text: teks, url: alamat }); return }
       await salin()
     } catch (e) {
-      if ((e as Error).name !== 'AbortError') setKabar('Tidak bisa membuka menu berbagi. Coba tombol Salin teks.')
+      if ((e as Error).name !== 'AbortError') setKabar(t.kabar.gagal)
     }
   }
-  const salin = async () => {
-    try { await navigator.clipboard.writeText(`${teks} ${alamat}`); setKabar('Teks skor sudah disalin. Tinggal tempel di chat.') }
-    catch { setKabar(`Salin sendiri teks ini: ${teks} ${alamat}`) }
-  }
   const simpan = async () => {
-    const url = URL.createObjectURL(await gambarKartu(skor))
-    const a = document.createElement('a'); a.href = url; a.download = 'skor-kebal-tipu.png'; a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 5000)
-    setKabar('Gambar skor sudah disimpan.')
+    try {
+      const url = URL.createObjectURL(await kartu())
+      const a = document.createElement('a'); a.href = url; a.download = berkas; a.click()
+      setTimeout(() => URL.revokeObjectURL(url), 5000)
+      setKabar(t.kabar.disimpan)
+    } catch { setKabar(t.kabar.gagalGambar) }
   }
 
   return (
     <main className="halaman hasil">
-      <section className="plat plat-skor">
-        <h1>Skor Kebal Tipu</h1>
-        <p className="angka" aria-label={`${skor} dari 100`}>{tampil}<span> dari 100</span></p>
-        <p className="gelar">{g.nama}</p>
-        <p>{g.isi}</p>
-      </section>
-      <div className="aksi-skor">
-        <button type="button" className="tombol utama" onClick={bagikan}>Bagikan skor</button>
-        <button type="button" className="tombol" onClick={simpan}>Simpan gambar</button>
-        <button type="button" className="tombol" onClick={salin}>Salin teks</button>
-        <button type="button" className="tombol" onClick={() => { ulang(); pergi('main') }}>Main lagi</button>
+      <div className="hasil-atas">
+        <section className="plat sertifikat">
+          <i className="sekrup" /><i className="sekrup" /><i className="sekrup" /><i className="sekrup" />
+          <h1>{t.judul}</h1>
+          <div className="dial">
+            <svg viewBox="0 0 240 240" aria-hidden="true">{level.map((l, i) => <path key={i} d={busur(i, level.length, 120, 106)} stroke={WARNA_DIAL[l]} style={{ animationDelay: `${i * 70}ms` }} />)}</svg>
+            <p className="angka" role="img" aria-label={`${skor} ${t.dari}`}>{tampil}<span>{t.dari}</span></p>
+          </div>
+          <p className="gelar">{nama}</p>
+          <p className="gelar-isi">{T.pangkat[tingkat].isi}</p>
+          <ul className="dial-arti">{jumlah.map(([l, n]) => <li key={l}><i style={{ background: WARNA_DIAL[l] }} />{`${n} ${t.dial[l]}`}</li>)}</ul>
+        </section>
+
+        <div className="hasil-kanan">
+          <section className="tangga">
+            <h2>{t.tingkat}</h2>
+            <ol>{PANGKAT.map((p) => <li key={p.id} className={skor >= p.mulai ? 'capai' : ''} aria-current={p.id === tingkat ? 'step' : undefined}><strong>{T.pangkat[p.id].nama}</strong>{' '}<span>{p.mulai}+</span></li>)}</ol>
+            <p>{berikut ? t.naik(berikut.mulai - skor, T.pangkat[berikut.id].nama) : t.puncak}</p>
+          </section>
+          <div className="aksi-skor">
+            <button type="button" className="tombol utama besar" onClick={bagikan}><Ikon nama="bagikan" besar={22} />{t.bagikan}</button>
+            <button type="button" className="tombol" onClick={simpan}><Ikon nama="unduh" besar={20} />{t.simpan}</button>
+            <button type="button" className="tombol" onClick={salin}><Ikon nama="salin" besar={20} />{t.salin}</button>
+            <button type="button" className="tombol polos" onClick={() => { ulang(); pergi('main') }}><Ikon nama="ulang" besar={20} />{t.ulang}</button>
+          </div>
+          <p className="kabar" role="status">{kabar}</p>
+        </div>
       </div>
-      <p className="kabar" role="status">{kabar}</p>
 
       <section>
-        <h2>{kena.length ? `${kena.length} pesan berhasil menipumu` : 'Tidak ada pesan yang berhasil menipumu'}</h2>
-        {kena.length > 0 && <>
-          <p>Kalau ini sungguhan, inilah kerugianmu:</p>
+        <h2>{t.kena(kena.length)}</h2>
+        {kena.length === 0 ? <p>{t.bersih}</p> : <>
+          <p>{t.kalau}</p>
           <dl className="rugi-akhir">
-            <div><dt>Uang hilang</dt>{' '}<dd>{rugi.rupiah ? `${rupiah(rugi.rupiah)} dari ${rugi.pesanUang} pesan` : 'Tidak ada'}</dd></div>{' '}
-            <div><dt>Data dicuri</dt>{' '}<dd>{rugi.data.length ? rugi.data.map((d, i) => (i ? kecilkan(d) : d)).join(', ') : 'Tidak ada'}</dd></div>
+            <div><dt>{t.uang}</dt>{' '}<dd>{rugi.rupiah ? t.dariPesan(rupiah(rugi.rupiah, b), rugi.pesanUang) : t.tidakAda}{b === 'en' && rugi.rupiah > 0 && <span>{' '}{kiraDolar(rugi.rupiah)}</span>}</dd></div>{' '}
+            <div><dt>{t.data}</dt>{' '}<dd>{rugi.data.length ? rugi.data.map((d, i) => (i ? kecilkan(d) : d)).join(', ') : t.tidakAda}</dd></div>
           </dl>
-          <p>Buka lagi pesannya untuk membaca tanda bahayanya.</p>
-          <ul className="daftar-kena">{kena.map((s) => <li key={s.id}><a href={'#/main/' + s.id}>{s.modus}</a></li>)}</ul>
+          <p>{t.baca}</p>
+          <ul className="daftar-kena">{kena.map((s) => <li key={s.id}><a href={'#/main/' + s.id}>{s.modus}<Ikon nama="lanjut" besar={20} /></a></li>)}</ul>
         </>}
       </section>
-      <section><h2>Enam kebiasaan supaya tetap kebal</h2><Tips /></section>
-      <section><h2>Kalau terjadi sungguhan, lapor ke sini</h2><Kanal /></section>
+      <section><h2>{t.tips}</h2><Tips /></section>
+      <section><h2>{t.kanal}</h2>{T.laporan.luar && <p className="info">{T.laporan.luar}</p>}<Kanal /></section>
     </main>
   )
 }

@@ -47,13 +47,6 @@ export interface Skenario {
 
 export const POIN: Record<Level, number> = { aman: 10, cukup: 6, kurang: 3, bahaya: 0 }
 export const URUTAN_AKSI: Aksi[] = ['klik', 'balas', 'abaikan', 'verifikasi', 'lapor']
-export const NAMA_AKSI: Record<Aksi, string> = {
-  klik: 'Klik tautan',
-  balas: 'Balas',
-  abaikan: 'Abaikan',
-  verifikasi: 'Verifikasi lewat kanal resmi',
-  lapor: 'Lapor',
-}
 
 // Semua nama, nomor, rekening, dan alamat situs di bawah ini fiktif.
 // Akhiran .contoh tidak terdaftar sebagai domain, jadi tidak bisa dibuka.
@@ -778,7 +771,7 @@ export const SKENARIO: Skenario[] = [
       verifikasi: {
         detail: 'Telepon Dewi sekarang juga',
         level: 'aman',
-        judul: 'Tepat, suaranya tidak bisa bohong semudah itu',
+        judul: 'Tepat, satu telepon menjawab semuanya',
         isi: 'Dewi jadi tahu akunnya diambil alih dan bisa segera memulihkannya. Kalau tidak diangkat, tanya lewat teman lain.',
       },
       lapor: {
@@ -806,7 +799,7 @@ export function cuplikan(s: Skenario): string {
 }
 
 /** Huruf awal dikecilkan untuk tengah kalimat, kecuali singkatan seperti SMS atau PIN. */
-export const kecilkan = (t: string) => (/^[A-Z]{2}/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1))
+export const kecilkan = (t: string) => (/^(?:[A-Z]{2}|Rp|QR|SMS|PIN)/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1))
 
 /** Kerugian dipisah: rupiah hanya dari langkah uang, data curian disebut sendiri. */
 export function kerugian(alur: Langkah[][]) {
@@ -815,12 +808,7 @@ export function kerugian(alur: Langkah[][]) {
   return { rupiah: uang.reduce((a, b) => a + b, 0), pesanUang: uang.filter((n) => n > 0).length, data: [...new Set(data)] }
 }
 
-export const rupiah = (n: number) => 'Rp' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')
-
-export interface Pangkat { nama: string; isi: string }
-export function pangkat(skor: number): Pangkat {
-  if (skor >= 90) return { nama: 'Kebal Tipu', isi: 'Kamu memeriksa dulu, baru bertindak. Ajari satu orang di rumah cara yang sama.' }
-  if (skor >= 70) return { nama: 'Waspada', isi: 'Kebiasaanmu sudah baik. Tinggal biasakan memeriksa lewat kanal resmi dan melapor.' }
-  if (skor >= 40) return { nama: 'Masih Bisa Kena', isi: 'Beberapa pesan berhasil menjebakmu. Baca lagi tanda bahayanya, lalu coba ulang.' }
-  return { nama: 'Rawan Tertipu', isi: 'Tenang, ini cuma latihan. Lebih baik salah di sini daripada di ponselmu yang asli.' }
-}
+export type Pangkat = 'pemula' | 'waspada' | 'kebal'
+/** Tiga tingkat kebal beserta skor terendahnya. */
+export const PANGKAT: { id: Pangkat; mulai: number }[] = [{ id: 'pemula', mulai: 0 }, { id: 'waspada', mulai: 60 }, { id: 'kebal', mulai: 90 }]
+export const pangkat = (skor: number): Pangkat => PANGKAT.filter((p) => skor >= p.mulai).at(-1)!.id

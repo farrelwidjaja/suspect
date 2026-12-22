@@ -1,0 +1,60 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { GABUNGAN, UJI } from '../src/data/ai.ts'
+import { CONTOH } from '../src/data/contoh.ts'
+import { ATURAN_INGGRIS } from '../src/data/aturan.en.ts'
+import { TEKS } from '../src/data/teks.ts'
+import { bukanIndonesia } from '../src/lib/bahasa.ts'
+import { ATURAN, periksa } from '../src/lib/deteksi.ts'
+import { buatModel, ratakan } from '../src/lib/model.ts'
+
+const baca = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8')
+const bobot = JSON.parse(baca('../src/lib/model.json'))
+const model = buatModel(bobot)
+const uji = baca('../ml/uji_modern.txt').split('\n').filter((l) => /^[01]\|/.test(l)).map((l) => ({ teks: l.slice(2), tipu: l[0] === '1' }))
+
+test('angka gabungan di halaman Tentang AI sama dengan hasil hitung ulang', () => {
+  const h = uji.map((x) => ({ ...x, ai: periksa(x.teks, model.nilai(x.teks).peluang).tingkat, aturan: periksa(x.teks).tingkat }))
+  assert.deepEqual(GABUNGAN, {
+    penipuan: h.filter((x) => x.tipu).length, ditandai: h.filter((x) => x.tipu && x.ai !== 'rendah').length, aturanSaja: h.filter((x) => x.tipu && x.aturan !== 'rendah').length,
+    asli: h.filter((x) => !x.tipu).length, dicurigai: h.filter((x) => !x.tipu && x.ai === 'sedang').length, dituduhTinggi: h.filter((x) => !x.tipu && x.ai === 'tinggi').length,
+  })
+})
+
+test('angka di README sama dengan hasil uji yang ditampilkan aplikasi', () => {
+  const readme = baca('../README.md')
+  const persen = (n: number, d = 0) => (n * 100).toFixed(d) + '%'
+  const { uji_sms_nyata: a, uji_modus_baru: b, data_latih: d } = UJI
+  assert.ok(readme.includes(`| Real SMS, AI only | ${a.pesan} | ${persen(a.tangkapan)} | ${persen(a.presisi)} | ${persen(a.salah_tuduh, 1)} |`))
+  assert.ok(readme.includes(`| Newer scam styles, AI only | ${b.pesan} | ${persen(b.tangkapan)} | ${persen(b.presisi)} | ${persen(b.salah_tuduh)} |`))
+  assert.ok(readme.includes((d.nyata + d.tulisan_sendiri).toLocaleString('en-US')) && readme.includes(d.nyata.toLocaleString('en-US')) && readme.includes(String(d.tulisan_sendiri)))
+  assert.ok(readme.includes(`${GABUNGAN.aturanSaja} of ${GABUNGAN.penipuan}`) && readme.includes(`${GABUNGAN.ditandai} of ${GABUNGAN.penipuan}`) && readme.includes(`${GABUNGAN.dicurigai} of ${GABUNGAN.asli}`))
+})
+
+test('bobot kata yang ditampilkan memang menyusun peluang model', () => {
+  // Pesan tanpa kata yang disembunyikan: jumlah semua andil ditambah bias harus kembali menjadi peluangnya.
+  const h = model.nilai('hadiah undian transfer pulsa')
+  const z = h.kata.reduce((n, k) => n + k.andil, 0) + bobot.b
+  assert.equal(h.kata.length, ratakan('hadiah undian transfer pulsa').length)
+  assert.ok(Math.abs(1 / (1 + Math.exp(-z)) - h.peluang) < 1e-6)
+})
+
+test('contoh di layar periksa memberi hasil seperti namanya', () => {
+  const t = CONTOH.map((c) => periksa(c.teks, model.nilai(c.teks).peluang).tingkat)
+  assert.deepEqual(t, ['tinggi', 'tinggi', 'rendah'])
+})
+
+test('pesan Indonesia selalu diperiksa, pesan bahasa lain tidak diberi skor', () => {
+  const semua = ['uji_modern', 'validasi_modern', 'pesan_modern'].flatMap((f) => baca(`../ml/${f}.txt`).split('\n').filter((l) => /^[01]\|/.test(l)).map((l) => l.slice(2)))
+  for (const x of [...semua, ...CONTOH.map((c) => c.teks)]) assert.equal(bukanIndonesia(x), false, x)
+  for (const x of ['Your account will be blocked. Please click here to verify your bank details.', 'Dear customer, you have won a prize. Send your code now.', 'Hi mum, this is my new number, can you send money for the rent?', 'Your parcel is held. Pay the fee today', 'Tu cuenta será bloqueada hoy, envía el código', 'Sua conta será bloqueada hoje, envie o código', 'Votre compte sera bloqué aujourd’hui, cliquez ici', 'Ihr Konto wird heute gesperrt, senden Sie den Code', '您的账户将被冻结 请立即点击 链接']) {
+    assert.equal(bukanIndonesia(x), true, x)
+  }
+})
+
+test('semua aturan punya penjelasan Inggris dan jumlahnya sesuai yang ditulis', () => {
+  assert.equal(Object.keys(ATURAN_INGGRIS).length, 19)
+  for (const a of ATURAN) assert.ok(ATURAN_INGGRIS[a.id], a.id)
+  assert.match(TEKS.en.cek.catatan, /19/)
+})

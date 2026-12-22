@@ -3,7 +3,9 @@
  * Bobotnya ikut terpasang bersama aplikasi, jadi perhitungannya terjadi di perangkat ini.
  */
 interface Bobot { b: number; s: number; f: string; w: number[] }
-export interface Penilaian { peluang: number; kata: string[] }
+/** andil: sumbangan kata pada nilai model (log-odds). Positif mendorong ke arah penipuan. */
+export interface AndilKata { kata: string; andil: number }
+export interface Penilaian { peluang: number; kata: AndilKata[] }
 export interface Model { nilai(teks: string): Penilaian }
 
 const TAUTAN = /https?:?\/{0,2}\S+|www\.\S+|\b(?:[a-z0-9-]+\.)+(?:com|co|id|net|org|info|biz|me|io|ly|gl|app|dev|link|xyz|top|site|online|click|live|shop|store|vip|icu|cc|tk|ml|ga|cf|gq|web|contoh)\b(?:\/\S*)?/g
@@ -33,8 +35,13 @@ function fitur(kata: string[]): Map<string, Set<number>> {
   return f
 }
 
+/** Nama yang bisa dibaca untuk potongan yang diseragamkan oleh ratakan(). */
+export const PENGGANTI: Record<string, { id: string; en: string }> = {
+  zapk: { id: 'berkas .apk', en: 'an .apk file' }, zurl: { id: 'tautan', en: 'a link' }, zuang: { id: 'jumlah uang', en: 'an amount of money' },
+  ztelp: { id: 'nomor telepon', en: 'a phone number' }, zangka: { id: 'angka', en: 'a number' },
+}
 /** Kata sambung tidak ditampilkan sebagai alasan karena tidak membantu pembaca. */
-const UMUM = new Set(['yang', 'atau', 'untuk', 'dari', 'dengan', 'anda', 'kamu', 'kami', 'saya', 'akan', 'dapat', 'bisa', 'pada', 'juga', 'nanti', 'sudah', 'kakak'])
+const UMUM = new Set(['yang', 'atau', 'untuk', 'dari', 'dengan', 'anda', 'kamu', 'kami', 'saya', 'akan', 'dapat', 'bisa', 'pada', 'juga', 'nanti', 'sudah', 'kakak', 'ini', 'itu', 'dan', 'saja', 'kak', 'pun'])
 
 export function buatModel(m: Bobot): Model {
   const bobot = new Map(m.f.split('|').map((f, i) => [f, m.w[i]]))
@@ -50,9 +57,11 @@ export function buatModel(m: Bobot): Model {
         for (const i of asal) andil[i] += w / asal.size
       }
       const z = (jumlah * m.s) / Math.sqrt(Math.max(1, aktif)) + m.b
+      // Andil tiap kata memakai skala yang sama dengan z, jadi jumlah semua andil ditambah m.b persis sama dengan z.
+      const skala = m.s / Math.sqrt(Math.max(1, aktif))
       const per = new Map<string, number>()
-      kata.forEach((k, i) => { if (k.length > 3 && !UMUM.has(k) && !k.startsWith('z')) per.set(k, Math.max(per.get(k) ?? -Infinity, andil[i])) })
-      const atas = [...per].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k]) => k)
+      kata.forEach((k, i) => { if (!UMUM.has(k) && (k.length > 2 || k in PENGGANTI)) per.set(k, (per.get(k) ?? 0) + andil[i] * skala) })
+      const atas = [...per].map(([k, v]) => ({ kata: k, andil: v })).filter((x) => Math.abs(x.andil) >= 0.05).sort((a, b) => Math.abs(b.andil) - Math.abs(a.andil)).slice(0, 6)
       return { peluang: aktif ? 1 / (1 + Math.exp(-z)) : 0, kata: atas }
     },
   }

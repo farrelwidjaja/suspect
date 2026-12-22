@@ -1,16 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Langkah } from '../data/skenario.ts'
-import { rupiah } from '../data/skenario.ts'
+import { kiraDolar, rupiah, useBahasa } from '../lib/bahasa.ts'
 import type { Adegan, Bingkai, Simpul } from '../three/adegan.ts'
 import { bunyi } from '../lib/suara.ts'
-import { useHitung } from '../lib/gerak.ts'
+import { gerakTenang, useHitung } from '../lib/gerak.ts'
 import { Ikon } from './Ikon.tsx'
 
-const NAMA: Record<Simpul, string> = { ponsel: 'Ponselmu', server: 'Server penipu', rekening: 'Rekening penipu', kontak: 'Kontakmu' }
-const RUTE_TEKS = {
-  data: 'Data keluar dari ponselmu', uang: 'Uang keluar dari ponselmu',
-  kendali: 'Penipu masuk ke ponselmu', sebar: 'Menyebar ke kontakmu', tahan: 'Serangan tertahan', tenang: 'Pesan asli sampai',
-} as const
+const SIMPUL: Simpul[] = ['ponsel', 'server', 'rekening', 'kontak']
 
 /** Tinggi muatan terhadap jalurnya, urut dari yang paling disukai: di bawah jalur, lalu di atasnya. */
 const GESER = [40, -20, 76, -56, 112]
@@ -52,29 +48,35 @@ function penata(el: HTMLElement, label: Partial<Record<Simpul | 'muatan', HTMLSp
   }
 }
 
-export function Aliran({ langkah, contoh = false }: { langkah: Langkah[]; contoh?: boolean }) {
+export function Aliran({ langkah, contoh = false, judul }: { langkah: Langkah[]; contoh?: boolean; judul?: string }) {
+  const { b, T } = useBahasa()
+  const t = T.adegan
   const wadah = useRef<HTMLDivElement>(null)
   const label = useRef<Partial<Record<Simpul | 'muatan', HTMLSpanElement | null>>>({})
   const adegan = useRef<Adegan | null>(null)
   const [kini, setKini] = useState(0)
   const [gagal, setGagal] = useState(false)
   const [siap, setSiap] = useState(false)
+  // Ganti bahasa hanya mengganti tulisan. Adegan 3D-nya tidak perlu dibangun ulang.
+  const alur = langkah.map((l) => l.jenis + (l.rugi ?? '')).join()
+  const terbaru = useRef(langkah)
+  terbaru.current = langkah
 
   useEffect(() => {
     let batal = false
     let lepas = () => {}
     const el = wadah.current!
-    const tenang = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const tenang = gerakTenang()
     const taruh = penata(el, label.current)
-    setGagal(false)
+    setGagal(false); setSiap(false); setKini(0)
     import('../three/adegan.ts').then(({ Adegan }) => {
       if (batal) return
       let a: Adegan
-      try { a = new Adegan(el, tenang, taruh, (i) => { setKini(i); if (!contoh) bunyi(langkah[i].jenis) }, contoh) } catch { setGagal(true); return }
+      try { a = new Adegan(el, tenang, taruh, (i) => { setKini(i); if (!contoh) bunyi(terbaru.current[i].jenis) }, contoh) } catch { setGagal(true); return }
       adegan.current = a
       a.ukur()
       setSiap(true)
-      a.mainkan(langkah)
+      a.mainkan(terbaru.current)
       const ro = new ResizeObserver(() => a.ukur())
       ro.observe(el)
       let terlihat = true
@@ -85,23 +87,24 @@ export function Aliran({ langkah, contoh = false }: { langkah: Langkah[]; contoh
       lepas = () => { ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', atur); a.tutup(); adegan.current = null }
     }).catch(() => { if (!batal) setGagal(true) })
     return () => { batal = true; lepas() }
-  }, [langkah, contoh])
+  }, [alur, contoh])
 
   const l = langkah[kini] ?? langkah[0]
   const damai = l.jenis === 'tenang'
   // Di balik perisai, label penipu dibuat redup supaya pilihan aman tidak terlihat seperti alarm
   const nada = damai ? ' damai' : langkah.some((x) => x.jenis === 'tahan') ? ' reda' : ''
-  const nama = { ...NAMA, server: damai ? 'Pengirim asli' : NAMA.server }
+  const nama = { ponsel: t.ponsel, server: damai ? t.asli : t.server, rekening: t.rekening, kontak: t.kontak }
   const total = langkah.slice(0, kini + 1).reduce((n, x) => n + (x.rugi ?? 0), 0)
   const rugi = useHitung(total)
 
   return (
     <figure className={'aliran' + (contoh ? ' aliran-contoh' : '')}>
       <div className="panggung">
-        <div ref={wadah} className="kanvas" role="img" aria-label={`${damai ? 'Animasi pesan asli' : 'Animasi aliran serangan'}: ${langkah.map((x) => x.teks).join(' ')}`} />
+        <div ref={wadah} className={'kanvas' + (siap ? ' siap' : '')} role="img" aria-label={`${damai ? t.animasiAsli : t.animasi}${langkah.map((x) => x.teks).join(' ')}`} />
+        {!siap && !gagal && <p className="panggung-tunggu"><i /><i /><i /><span>{t.siapkan}</span></p>}
         {!gagal && siap && (
           <div className="label-3d" aria-hidden="true">
-            {(Object.keys(NAMA) as Simpul[]).map((n) => (
+            {SIMPUL.map((n) => (
               <span key={n} ref={(e) => { label.current[n] = e }} className={'lb lb-' + n + (n === 'ponsel' && !damai ? '' : nada)}>{nama[n]}</span>
             ))}
             <span ref={(e) => { label.current.muatan = e }} className={'lb lb-muatan j-' + l.jenis}>{l.label}</span>
@@ -109,16 +112,24 @@ export function Aliran({ langkah, contoh = false }: { langkah: Langkah[]; contoh
         )}
         {gagal && (
           <div className="datar">
-            <span className="lb">Ponselmu</span>{' '}
-            <span className={'lb lb-muatan j-' + l.jenis}>{l.label}</span>{' '}
-            <span className={'lb lb-server' + (damai || l.jenis === 'tahan' ? ' damai' : '')}>{damai ? nama.server : l.jenis === 'tahan' ? 'Tidak ada yang keluar' : l.jenis === 'uang' ? NAMA.rekening : l.jenis === 'sebar' ? NAMA.kontak : NAMA.server}</span>
+            <div className="datar-alur">
+              <span className="lb">{t.ponsel}</span>
+              <span className={'lb lb-muatan j-' + l.jenis}>{l.label}</span>
+              <span className={'lb lb-server' + (damai || l.jenis === 'tahan' ? ' damai' : '')}>{damai ? t.asli : l.jenis === 'tahan' ? t.takKeluar : l.jenis === 'uang' ? t.rekening : l.jenis === 'sebar' ? t.kontak : t.server}</span>
+            </div>
+            <p>{t.datar}</p>
           </div>
         )}
-        {!contoh && total > 0 && <p className="rugi">{'Uang simulasi hilang '}<strong>{rupiah(rugi)}</strong></p>}
+        {!contoh && total > 0 && <p className="rugi"><span>{t.hilang}</span>{' '}<strong>{rupiah(rugi, b)}</strong>{b === 'en' && <span className="dolar">{' '}{kiraDolar(total)}</span>}</p>}
+        {contoh && (
+          <figcaption className="takarir">
+            <p className="takarir-judul">{judul}</p>
+            <p key={kini} className="takarir-isi"><strong>{`${t.rute[l.jenis]}.`}</strong>{` ${l.teks}`}</p>
+            <div className="takarir-langkah" aria-hidden="true">{langkah.map((_, i) => <i key={i} className={i === kini ? 'kini' : i < kini ? 'lewat' : ''} />)}</div>
+          </figcaption>
+        )}
       </div>
-      {contoh ? (
-        <figcaption><strong>{`${RUTE_TEKS[l.jenis]}.`}</strong>{` ${l.teks}`}</figcaption>
-      ) : (
+      {!contoh && (
         <figcaption>
           <ol className="langkah">
             {langkah.map((x, i) => (
@@ -126,14 +137,14 @@ export function Aliran({ langkah, contoh = false }: { langkah: Langkah[]; contoh
                 <button type="button" className={i === kini ? 'kini' : ''} aria-current={i === kini ? 'step' : undefined}
                   onClick={() => { setKini(i); adegan.current?.lompat(i) }}>
                   <span className={'no j-' + x.jenis}>{i + 1}</span>{' '}
-                  <span><strong>{RUTE_TEKS[x.jenis]}</strong>{' '}{x.teks}</span>
+                  <span><strong>{t.rute[x.jenis]}</strong>{' '}{x.teks}</span>
                 </button>
               </li>
             ))}
           </ol>
           {!gagal && (
-            <button type="button" className="tombol tipis" onClick={() => { setKini(0); adegan.current?.mainkan(langkah) }}>
-              <Ikon nama="ulang" /> Putar ulang
+            <button type="button" className="tombol tipis" onClick={() => { setKini(0); adegan.current?.mainkan(terbaru.current) }}>
+              <Ikon nama="ulang" besar={20} /> {t.ulang}
             </button>
           )}
         </figcaption>

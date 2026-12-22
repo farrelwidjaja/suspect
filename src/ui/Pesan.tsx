@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Skenario } from '../data/skenario.ts'
+import { useBahasa } from '../lib/bahasa.ts'
 import { Ikon } from './Ikon.tsx'
 
 const RE_ALAMAT = /([a-z0-9-]+\.contoh(?:\/[a-z]+)?)/g
@@ -25,6 +26,7 @@ function isi(teks: string, tanda: boolean): ReactNode[] {
 }
 
 function KodeQr() {
+  const { T } = useBahasa()
   // Pola hiasan, bukan kode QR yang bisa dipindai.
   const n = 13
   const isiKotak: ReactNode[] = []
@@ -33,13 +35,13 @@ function KodeQr() {
     if (!sudut && (x * 7 + y * 11 + x * y) % 5 < 2) isiKotak.push(<rect key={x + '-' + y} x={x} y={y} width="1" height="1" />)
   }
   return (
-    <svg viewBox="-1 -1 15 15" className="qr" role="img" aria-label="Gambar kode QR">
+    <svg viewBox="-1 -1 15 15" className="qr" role="img" aria-label={T.pesan.gambarQr}>
       <rect x="-1" y="-1" width="15" height="15" fill="#fff" />
       {isiKotak}
       {[[0, 0], [10, 0], [0, 10]].map(([x, y]) => (
         <g key={x + '' + y}><rect x={x} y={y} width="3" height="3" /><rect x={x + 0.6} y={y + 0.6} width="1.800" height="1.800" fill="#fff" /><rect x={x + 1} y={y + 1} width="1" height="1" /></g>
       ))}
-      <rect x="2.600" y="5" width="7.800" height="3" fill="#bf1e1a" /><text x="6.500" y="7.100" textAnchor="middle" fontSize="1.700" fontWeight="700" fill="#fff">CONTOH</text>
+      <rect x="2.600" y="5" width="7.800" height="3" fill="#a81a16" /><text x="6.500" y="7.100" textAnchor="middle" fontSize="1.700" fontWeight="700" fill="#fff">{T.pesan.contohQr}</text>
     </svg>
   )
 }
