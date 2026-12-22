@@ -6,14 +6,16 @@ import { TEKS } from '../data/teks.ts'
 export type Bahasa = 'id' | 'en'
 const KUNCI = 'suspect:bahasa'
 
-/** Urutan: tautan (?lang=en), pilihan terakhir pengunjung, lalu bahasa Indonesia. */
+const ingat = (b: Bahasa) => { try { localStorage.setItem(KUNCI, b) } catch { /* mode privat */ } }
+
+/** Urutan: tautan (?lang=en), pilihan terakhir pengunjung, lalu bahasa Indonesia. Bahasa dari tautan ikut diingat. */
 export function bacaBahasa(): Bahasa {
   const tautan = new URLSearchParams(location.search).get('lang')
-  if (tautan === 'en' || tautan === 'id') return tautan
+  if (tautan === 'en' || tautan === 'id') { ingat(tautan); return tautan }
   try { return localStorage.getItem(KUNCI) === 'en' ? 'en' : 'id' } catch { return 'id' }
 }
 export function simpanBahasa(b: Bahasa) {
-  try { localStorage.setItem(KUNCI, b) } catch { /* mode privat */ }
+  ingat(b)
   // Alamat ikut berubah supaya tautan yang disalin membuka bahasa yang sama.
   const u = new URL(location.href)
   if (b === 'en') u.searchParams.set('lang', 'en'); else u.searchParams.delete('lang')

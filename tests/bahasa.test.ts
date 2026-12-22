@@ -4,7 +4,7 @@ import { PANGKAT, POIN, SKENARIO, URUTAN_AKSI, pangkat } from '../src/data/skena
 import { INGGRIS } from '../src/data/skenario.en.ts'
 import { KANAL, TIPS } from '../src/data/tips.ts'
 import { TEKS } from '../src/data/teks.ts'
-import { SKENARIO_INGGRIS, kiraDolar, rupiah } from '../src/lib/bahasa.ts'
+import { SKENARIO_INGGRIS, bacaBahasa, kiraDolar, rupiah } from '../src/lib/bahasa.ts'
 
 const nomor = (pesan: string[]) => [...new Set([...pesan.join(' ').matchAll(/\[\[(\d+)\|/g)].map((m) => +m[1]))].sort()
 const angkaRp = (t: string) => [...t.matchAll(/Rp([\d.,]*\d)/g)].map((m) => +m[1].replace(/[.,]/g, '')).sort((a, b) => a - b)
@@ -75,4 +75,22 @@ test('alasan batas tingkat sesuai dengan hitungan skornya', () => {
 
 test('tingkat kewaspadaan', () => {
   assert.deepEqual([0, 49, 50, 69, 70, 89, 90, 100].map(pangkat), ['pemula', 'pemula', 'hampir', 'hampir', 'waspada', 'waspada', 'sangat', 'sangat'])
+})
+
+test('bahasa dari tautan diingat untuk kunjungan berikutnya ke alamat polos', () => {
+  const simpanan = new Map<string, string>(), g = globalThis as Record<string, unknown>
+  const buka = (search: string) => { g.location = { search }; return bacaBahasa() }
+  const simpan = Object.getOwnPropertyDescriptor(g, 'localStorage')
+  Object.defineProperty(g, 'localStorage', { configurable: true, value: { getItem: (k: string) => simpanan.get(k) ?? null, setItem: (k: string, v: string) => simpanan.set(k, v) } })
+  try {
+    assert.equal(buka(''), 'id')
+    assert.equal(buka('?lang=en'), 'en'); assert.equal(buka(''), 'en')
+    assert.equal(buka('?lang=fr'), 'en')
+    assert.equal(buka('?lang=id'), 'id'); assert.equal(buka(''), 'id')
+    Object.defineProperty(g, 'localStorage', { configurable: true, get() { throw new Error('diblokir') } })
+    assert.equal(buka('?lang=en'), 'en'); assert.equal(buka(''), 'id')
+  } finally {
+    delete g.location
+    if (simpan) Object.defineProperty(g, 'localStorage', simpan); else delete g.localStorage
+  }
 })
