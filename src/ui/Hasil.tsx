@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { SKENARIO, pangkat, rupiah } from '../data/skenario.ts'
 import { gambarKartu } from '../lib/kartu.ts'
+import { useHitung } from '../lib/gerak.ts'
+import { bunyi } from '../lib/suara.ts'
 import { pergi, skorDari, type Jawaban } from '../lib/simpan.ts'
 import { Kanal, Tips } from './Lapor.tsx'
 
@@ -15,7 +17,14 @@ export function Hasil({ jawaban, ulang }: { jawaban: Jawaban; ulang: () => void 
         <a className="tombol utama" href="#/main">Lanjutkan ke kotak masuk</a></main>
     )
   }
+  return <Selesai jawaban={jawaban} ulang={ulang} kabar={kabar} setKabar={setKabar} />
+}
+
+function Selesai({ jawaban, ulang, kabar, setKabar }: { jawaban: Jawaban; ulang: () => void; kabar: string; setKabar: (k: string) => void }) {
+  const dijawab = SKENARIO
   const skor = skorDari(jawaban)
+  const tampil = useHitung(skor, 1300)
+  useEffect(() => bunyi('hasil'), [])
   const g = pangkat(skor)
   const kena = dijawab.filter((s) => s.pilihan[jawaban[s.id]].level === 'bahaya')
   const rugi = kena.reduce((n, s) => n + s.pilihan[jawaban[s.id]].alur!.reduce((m, l) => m + (l.rugi ?? 0), 0), 0)
@@ -49,7 +58,7 @@ export function Hasil({ jawaban, ulang }: { jawaban: Jawaban; ulang: () => void 
     <main className="halaman hasil">
       <section className="plat plat-skor">
         <h1>Skor Kebal Tipu</h1>
-        <p className="angka">{skor}<span> dari 100</span></p>
+        <p className="angka" aria-label={`${skor} dari 100`}>{tampil}<span> dari 100</span></p>
         <p className="gelar">{g.nama}</p>
         <p>{g.isi}</p>
       </section>

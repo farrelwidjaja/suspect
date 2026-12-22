@@ -8,9 +8,9 @@ export interface Bingkai { simpul: Record<Simpul, LabelPos>; muatan: LabelPos }
 
 export const DURASI_LANGKAH = 4.2
 
-const WARNA: Record<JenisLangkah, number> = { data: 0x6cc4ff, uang: 0xff7a68, kendali: 0xffc629, sebar: 0xffa03a }
+const WARNA: Record<JenisLangkah, number> = { data: 0x6cc4ff, uang: 0xff7a68, kendali: 0xffc629, sebar: 0xffa03a, tahan: 0xff5a4a }
 const RUTE: Record<JenisLangkah, [Simpul, Simpul]> = {
-  data: ['ponsel', 'server'], uang: ['ponsel', 'rekening'], kendali: ['server', 'ponsel'], sebar: ['ponsel', 'kontak'],
+  data: ['ponsel', 'server'], uang: ['ponsel', 'rekening'], kendali: ['server', 'ponsel'], sebar: ['ponsel', 'kontak'], tahan: ['server', 'ponsel'],
 }
 const TITIK: Record<Simpul, THREE.Vector3> = {
   ponsel: new THREE.Vector3(-3.1, 1.75, 1.2),
@@ -20,6 +20,8 @@ const TITIK: Record<Simpul, THREE.Vector3> = {
 }
 const TINGGI_LABEL: Record<Simpul, number> = { ponsel: 1.75, server: 1.65, rekening: 1.15, kontak: 0.75 }
 const JUMLAH = 9
+const PERCIK = 46
+const PERISAI = 1.75
 
 const halus = (t: number) => t * t * (3 - 2 * t)
 const jepit = (t: number) => Math.min(1, Math.max(0, t))
@@ -54,6 +56,15 @@ export class Adegan {
   private kontak = new THREE.Group()
   private tumpukan!: THREE.InstancedMesh
   private cincin!: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>
+  private percik!: THREE.InstancedMesh
+  private arahPercik: { v: THREE.Vector3; fase: number }[] = []
+  private perisai = new THREE.Group()
+  private bahanPerisai: THREE.MeshBasicMaterial[] = []
+  private penipu = new THREE.Group()
+  private jendela!: THREE.InstancedMesh
+  private dataJendela: { jauh: number; warna: THREE.Color }[] = []
+  private merahJendela = -1
+  private kilau: THREE.Sprite[] = []
   private langkah: Langkah[] = []
   private waktu = 0
   private awal = 0
@@ -121,6 +132,9 @@ export class Adegan {
     this.buatServer()
     this.buatRekening()
     this.buatKontak()
+    this.buatPenipu()
+    this.buatPerisai()
+    this.buatSuasana()
     this.buatJalur()
   }
 
@@ -155,9 +169,12 @@ export class Adegan {
         o.position.set(q.x + dx * Math.cos(q.r) + (q.d / 2 + 0.006) * Math.sin(q.r), q.h * 0.52, q.z - dx * Math.sin(q.r) + (q.d / 2 + 0.006) * Math.cos(q.r))
         o.scale.setScalar(1); o.updateMatrix()
         jendela.setMatrixAt(i * 2 + k, o.matrix)
-        jendela.setColorAt(i * 2 + k, c.set(acak() < 0.72 ? 0xffd36b : 0x20463a))
+        c.set(acak() < 0.72 ? 0xffd36b : 0x20463a)
+        jendela.setColorAt(i * 2 + k, c)
+        this.dataJendela.push({ jauh: Math.hypot(q.x - TITIK.ponsel.x, q.z - TITIK.ponsel.z), warna: c.clone() })
       }
     })
+    this.jendela = jendela
     this.scene.add(badan, atap, jendela)
     this.buang.push(badan, atap, jendela)
   }
@@ -285,6 +302,78 @@ export class Adegan {
     this.scene.add(this.kontak)
   }
 
+  /** Sosok bertudung di samping server. Sengaja tanpa wajah: siapa pun bisa jadi penipu. */
+  private buatPenipu() {
+    const kain = this.bahan(0x2b2430, 0.95)
+    const p: [number, number][] = [[0.62, 0], [0.6, 0.35], [0.46, 0.8], [0.36, 1.08], [0.2, 1.22], [0.001, 1.26]]
+    const badan = new THREE.Mesh(this.catat(new THREE.LatheGeometry(p.map(([x, y]) => new THREE.Vector2(x, y)), 28)), kain)
+    const tudung = new THREE.Mesh(this.catat(new THREE.SphereGeometry(0.37, 24, 18)), kain)
+    tudung.position.y = 1.42; tudung.scale.set(1, 1.12, 1.05)
+    const gelap = new THREE.Mesh(this.catat(new THREE.SphereGeometry(0.27, 20, 14)), this.catat(new THREE.MeshBasicMaterial({ color: 0x0a0709 })))
+    gelap.position.set(0, 1.41, 0.15)
+    const mata = this.catat(new THREE.SphereGeometry(0.036, 10, 8))
+    const nyala = this.catat(new THREE.MeshBasicMaterial({ color: 0xff4a3a, toneMapped: false }))
+    for (const x of [-0.09, 0.09]) { const m = new THREE.Mesh(mata, nyala); m.position.set(x, 1.45, 0.405); this.penipu.add(m) }
+    const papan = new THREE.Mesh(this.catat(new RoundedBoxGeometry(0.74, 0.04, 0.46, 2, 0.02)), this.bahan(0x59655f, 0.4, 0.5))
+    papan.position.set(0, 0.74, 0.66)
+    const layar = new THREE.Mesh(this.catat(new RoundedBoxGeometry(0.74, 0.48, 0.03, 2, 0.02)), this.bahan(0x59655f, 0.4, 0.5))
+    layar.position.set(0, 0.98, 0.9); layar.rotation.x = 0.22
+    this.penipu.add(badan, tudung, gelap, papan, layar)
+    this.penipu.position.set(TITIK.server.x - 1.62, 0, TITIK.server.z + 0.1)
+    this.penipu.rotation.y = 0.12
+    this.scene.add(this.penipu)
+  }
+
+  /** Kubah pelindung ponsel, tampil saat pemain memilih dengan aman. */
+  private buatPerisai() {
+    const isi = this.catat(new THREE.MeshBasicMaterial({ color: 0x8df0bd, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }))
+    const rangka = this.catat(new THREE.MeshBasicMaterial({ color: 0xd8ffe9, transparent: true, opacity: 0, wireframe: true, depthWrite: false, toneMapped: false }))
+    this.bahanPerisai = [isi, rangka]
+    this.perisai.add(new THREE.Mesh(this.catat(new THREE.SphereGeometry(PERISAI, 40, 28)), isi), new THREE.Mesh(this.catat(new THREE.IcosahedronGeometry(PERISAI, 2)), rangka))
+    this.perisai.position.copy(TITIK.ponsel)
+    this.perisai.visible = false
+    this.scene.add(this.perisai)
+  }
+
+  /** Bayangan lembut, lampu jalan, dan pendar. Murah: hanya bidang dan sprite bertekstur. */
+  private buatSuasana() {
+    const bulat = (isi: string, tepi: string) => this.catat(kanvas(128, 128, (c) => {
+      const g = c.createRadialGradient(64, 64, 4, 64, 64, 64); g.addColorStop(0, isi); g.addColorStop(1, tepi)
+      c.fillStyle = g; c.fillRect(0, 0, 128, 128)
+    }))
+    const bayang = this.catat(new THREE.MeshBasicMaterial({ map: bulat('rgba(2,18,12,.75)', 'rgba(2,18,12,0)'), transparent: true, depthWrite: false }))
+    const bidang = this.catat(new THREE.PlaneGeometry(1, 1))
+    const jatuh = (x: number, z: number, u: number) => {
+      const m = new THREE.Mesh(bidang, bayang); m.rotation.x = -Math.PI / 2; m.position.set(x + 0.18, 0.012, z - 0.1); m.scale.setScalar(u); this.scene.add(m)
+    }
+    for (const n of ['ponsel', 'server', 'rekening'] as const) jatuh(TITIK[n].x, TITIK[n].z, 4.2)
+    jatuh(this.penipu.position.x, this.penipu.position.z, 2.1)
+
+    const pendar = bulat('rgba(255,255,255,1)', 'rgba(255,255,255,0)')
+    const cahaya = (warna: number, x: number, y: number, z: number, u: number, o: number) => {
+      const s = new THREE.Sprite(this.catat(new THREE.SpriteMaterial({ map: pendar, color: warna, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })))
+      s.position.set(x, y, z); s.scale.setScalar(u); this.scene.add(s); return s
+    }
+    const tiang = this.catat(new THREE.CylinderGeometry(0.035, 0.05, 1.9, 8)), bahanTiang = this.bahan(0x2a4a3d, 0.7, 0.3)
+    const bohlam = this.catat(new THREE.SphereGeometry(0.1, 12, 10)), bahanBohlam = this.catat(new THREE.MeshBasicMaterial({ color: 0xffe2a0, toneMapped: false }))
+    for (const [x, z] of [[-5.4, -2.2], [-2.3, -4.1], [3.6, -3.9], [5.7, -1.2]]) {
+      const t = new THREE.Mesh(tiang, bahanTiang); t.position.set(x, 0.95, z)
+      const b = new THREE.Mesh(bohlam, bahanBohlam); b.position.set(x, 1.95, z)
+      this.scene.add(t, b)
+      cahaya(0xffc861, x, 1.95, z, 2.1, 0.4)
+    }
+    this.kilau = [cahaya(0xff3322, TITIK.server.x, 1.9, TITIK.server.z + 0.8, 4.4, 0.25), cahaya(0xff3322, this.penipu.position.x, 1.45, this.penipu.position.z + 0.5, 1.1, 0.4)]
+
+    this.percik = new THREE.InstancedMesh(this.catat(new THREE.TetrahedronGeometry(0.065)), this.catat(new THREE.MeshBasicMaterial({ toneMapped: false })), PERCIK)
+    this.percik.frustumCulled = false; this.percik.visible = false
+    for (let k = 0; k < PERCIK; k++) {
+      const a = k * 2.39996, naik = 0.35 + ((k * 7) % 10) / 12
+      this.arahPercik.push({ v: new THREE.Vector3(Math.cos(a), naik, Math.sin(a)).multiplyScalar(1.1 + ((k * 13) % 10) / 9), fase: ((k * 17) % 23) / 23 })
+    }
+    this.buang.push(this.percik)
+    this.scene.add(this.percik)
+  }
+
   private buatJalur() {
     const strip = this.catat(kanvas(64, 8, (c) => {
       c.clearRect(0, 0, 64, 8); c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(0, 0, 64, 8)
@@ -304,15 +393,16 @@ export class Adegan {
       uang: new THREE.MeshBasicMaterial({ map: this.texUang(), toneMapped: false }),
       kendali: new THREE.MeshBasicMaterial({ color: WARNA.kendali, toneMapped: false }),
       sebar: new THREE.MeshBasicMaterial({ color: WARNA.sebar, toneMapped: false }),
+      tahan: new THREE.MeshBasicMaterial({ color: WARNA.tahan, toneMapped: false }),
     }
-    const bentuk: Record<JenisLangkah, THREE.BufferGeometry> = { data: kotakData, uang: lembar, kendali: bola, sebar: amplop }
+    const bentuk: Record<JenisLangkah, THREE.BufferGeometry> = { data: kotakData, uang: lembar, kendali: bola, sebar: amplop, tahan: amplop }
     for (const j of Object.keys(RUTE) as JenisLangkah[]) {
       const [a, b] = RUTE[j].map((n) => TITIK[n])
       const tengah = a.clone().lerp(b, 0.5)
       tengah.y += j === 'uang' ? 3 : j === 'sebar' ? 1.5 : 2.1
       if (j === 'uang') tengah.z += 1.2
       if (j === 'data') tengah.x -= 0.5
-      if (j === 'kendali') { tengah.x -= 1.1; tengah.z += 0.8 }
+      if (j === 'kendali' || j === 'tahan') { tengah.x -= 1.1; tengah.z += 0.8 }
       const kurva = new THREE.QuadraticBezierCurve3(a, tengah, b)
       const peta = this.catat(strip.clone())
       peta.wrapS = THREE.RepeatWrapping
@@ -414,12 +504,24 @@ export class Adegan {
         const tampak = maju > 0 && maju < 1
         kurva.getPoint(halus(u) * 0.35 + u * 0.65, this.obj.position)
         const goyang = Math.sin(jam * 3 + k * 1.9) * g
+        let lenyap = 1
+        if (j === 'tahan') {
+          // Pesan meluncur ke kubah, terpental di permukaannya, lalu jatuh
+          const kena = 0.62, w = Math.min(1, u / kena)
+          kurva.getPoint(w * 0.66, this.obj.position)
+          if (u > kena) {
+            const s = (u - kena) / (1 - kena)
+            this.obj.position.x += s * (1.5 + (k % 3) * 0.5); this.obj.position.z += s * ((k % 5) - 2) * 0.55
+            this.obj.position.y += s * 1.5 - s * s * 3.4
+            lenyap = 1 - s * s
+          }
+        }
         this.obj.position.x += goyang * 0.07 + ((k % 3) - 1) * 0.14
         this.obj.position.y += Math.cos(jam * 2.6 + k * 2.3) * 0.07 * g + ((k % 2) - 0.5) * 0.16
         if (j === 'uang') this.obj.rotation.set(0.35 + goyang * 0.5, 0.2 + goyang * 0.4, goyang * 0.4 + (k - 4) * 0.06)
         else if (j === 'kendali') this.obj.rotation.set(jam * 2 * g, jam * 2.4 * g + k, 0)
         else this.obj.rotation.set(-0.1, 0.25 + goyang * 0.35, goyang * 0.12)
-        this.obj.scale.setScalar(tampak ? 1.55 * Math.min(1, u * 9, (1 - u) * 9 + 0.05) : 0.0001)
+        this.obj.scale.setScalar(tampak ? 1.55 * Math.min(1, u * 9, (1 - u) * 9 + 0.05) * lenyap : 0.0001)
         this.obj.updateMatrix()
         m.setMatrixAt(k, this.obj.matrix)
       }
@@ -436,6 +538,51 @@ export class Adegan {
       this.cincin.material.color.set(WARNA[l.jenis])
       this.cincin.material.opacity = (1 - q) * jepit((p - 0.3) * 5) * 0.9
     } else this.cincin.visible = false
+
+    // Percikan saat muatan tiba di tujuan, atau saat menghantam perisai
+    const tiba = l ? (l.jenis === 'tahan' ? jepit((p - 0.27) * 9) * jepit((0.86 - p) * 9) : jepit((p - 0.42) * 9) * jepit((0.96 - p) * 9)) : 0
+    this.percik.visible = tiba > 0.01 && !this.tenang
+    if (l && this.percik.visible) {
+      const titik = l.jenis === 'tahan' ? this.jalur.tahan.kurva.getPoint(0.66, this.v) : this.v.copy(TITIK[RUTE[l.jenis][1]])
+      this.arahPercik.forEach(({ v, fase }, k) => {
+        const s = (jam * 0.95 + fase) % 1
+        this.obj.position.copy(titik).addScaledVector(v, s * 1.15)
+        this.obj.position.y -= s * s * 1.7
+        this.obj.rotation.set(jam * 5 + k, jam * 4, k)
+        this.obj.scale.setScalar(Math.max(0.001, (1 - s) * tiba * 1.5))
+        this.obj.updateMatrix()
+        this.percik.setMatrixAt(k, this.obj.matrix)
+      })
+      ;(this.percik.material as THREE.MeshBasicMaterial).color.set(l.jenis === 'tahan' ? 0xb8ffd8 : WARNA[l.jenis])
+      this.percik.instanceMatrix.needsUpdate = true
+    }
+
+    // Perisai mengembang, lalu berdenyut tiap kali dihantam
+    const lindung = this.langkah.some((q) => q.jenis === 'tahan')
+    this.perisai.visible = lindung
+    if (lindung) {
+      const buka = this.tenang ? 1 : halus(jepit(jam / 0.7)), denyut = tiba * (0.5 + 0.5 * Math.sin(jam * 13)) * g
+      this.perisai.scale.setScalar(Math.max(0.01, buka * (1 + denyut * 0.025)))
+      this.perisai.rotation.y = jam * 0.18 * g
+      this.bahanPerisai[0].opacity = 0.13 + denyut * 0.16
+      this.bahanPerisai[1].opacity = 0.2 + denyut * 0.4
+    }
+
+    // Saat menyebar ke kontak, jendela rumah di kampung ikut memerah satu per satu
+    const sebar = this.langkah.findIndex((q) => q.jenis === 'sebar')
+    const jangkau = sebar >= 0 && t >= 0 ? (i > sebar ? 40 : i === sebar ? jepit((p - 0.3) * 1.7) * 24 : 0) : 0
+    if (Math.abs(jangkau - this.merahJendela) > 0.15 || (jangkau === 0 && this.merahJendela > 0)) {
+      this.merahJendela = jangkau
+      this.dataJendela.forEach((d, k) => this.jendela.setColorAt(k, d.jauh < jangkau ? this.merahnya : d.warna))
+      this.jendela.instanceColor!.needsUpdate = true
+    }
+
+    // Penipu mencondong saat data masuk dan tersentak saat serangannya tertahan
+    const senang = l && l.jenis !== 'tahan' ? jepit((p - 0.35) * 3) : 0
+    this.penipu.rotation.x = senang * 0.09
+    this.penipu.rotation.z = (l?.jenis === 'tahan' ? tiba * Math.sin(jam * 17) * 0.06 : Math.sin(jam * 1.1) * 0.02) * g
+    this.penipu.position.y = Math.abs(Math.sin(jam * 5)) * 0.07 * senang * g
+    this.kilau[0].material.opacity = 0.2 + (l?.jenis === 'data' ? tiba * 0.3 : 0) + Math.sin(jam * 3) * 0.04 * g
 
     // Ponsel berubah merah begitu dikendalikan, dan tetap merah sesudahnya
     const kuasa = this.langkah.findIndex((q) => q.jenis === 'kendali')
@@ -464,9 +611,11 @@ export class Adegan {
     // Kamera: mendekat di awal, lalu mengayun pelan ke arah kejadian
     const masuk = this.tenang ? 1 : halus(jepit(jam / 1.6))
     const arah = l ? this.v.copy(TITIK[RUTE[l.jenis][0]]).lerp(TITIK[RUTE[l.jenis][1]], 0.6) : this.v.set(0, 1.1, 0)
-    this.fokus.lerp(this.v2.set(arah.x * 0.1, 1.45, 0.2 + arah.z * 0.05), dt ? Math.min(1, dt * 1.6) : 1)
+    this.fokus.lerp(this.v2.set(arah.x * (this.kamera.aspect < 1.5 ? 0.09 : 0.2), 1.45, 0.2 + arah.z * 0.06), dt ? Math.min(1, dt * 1.6) : 1)
     const putar = Math.sin(jam * 0.22) * 0.1 * g
-    const j = this.jarak * (1.18 - 0.18 * masuk)
+    // Tiap langkah kamera maju sedikit, lalu mundur lagi untuk langkah berikutnya
+    const dekat = l && g ? Math.sin(Math.min(1, p * 1.25) * Math.PI) * 0.055 : 0
+    const j = this.jarak * (1.22 - 0.22 * masuk - dekat)
     const naik = 0.4
     this.kamera.position.set(this.fokus.x + Math.sin(putar) * j * Math.cos(naik), this.fokus.y + Math.sin(naik) * j, this.fokus.z + Math.cos(putar) * j * Math.cos(naik))
     this.kamera.lookAt(this.fokus)
@@ -482,6 +631,7 @@ export class Adegan {
     const ikut = l ? this.jalur[l.jenis].kurva.getPoint(this.tenang ? 0.5 : 0.42 + 0.16 * halus(jepit(p * 1.5)), this.v3) : this.v3.set(0, 0, 0)
     this.saatBingkai({ simpul, muatan: layar(ikut, !!l && (this.tenang || (p > 0.04 && p < 0.97))) })
   }
+  private merahnya = new THREE.Color(0xff4a3a)
   private v2 = new THREE.Vector3()
   private v3 = new THREE.Vector3()
 

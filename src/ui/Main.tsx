@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { NAMA_AKSI, POIN, SKENARIO, URUTAN_AKSI, type Aksi, type Skenario } from '../data/skenario.ts'
-import { pergi, skorDari, type Jawaban } from '../lib/simpan.ts'
+import { NAMA_AKSI, POIN, SKENARIO, TAHAN, URUTAN_AKSI, type Aksi, type Skenario } from '../data/skenario.ts'
+import { pergi, poinDari, type Jawaban } from '../lib/simpan.ts'
+import { bunyi } from '../lib/suara.ts'
+import { gerakTenang } from '../lib/gerak.ts'
 import { Aliran } from './Aliran.tsx'
 import { Ikon } from './Ikon.tsx'
 import { Pesan } from './Pesan.tsx'
@@ -15,7 +17,7 @@ export function Main({ id, jawaban, jawab }: { id?: string; jawaban: Jawaban; ja
       <section className="kotak-masuk" aria-label="Kotak masuk">
         <div className="kotak-kepala">
           <h1>Kotak masuk</h1>
-          <p>{banyak === 0 ? 'Ketuk satu pesan untuk mulai.' : `${banyak} dari ${SKENARIO.length} pesan dijawab, skor ${skorDari(jawaban)}.`}</p>
+          <p>{banyak === 0 ? 'Ketuk satu pesan untuk mulai.' : `${banyak} dari ${SKENARIO.length} pesan dijawab, ${poinDari(jawaban)} poin.`}</p>
           <div className="kemajuan" aria-hidden="true">{SKENARIO.map((x) => <i key={x.id} className={jawaban[x.id] ? 'l-' + x.pilihan[jawaban[x.id]].level : ''} />)}</div>
         </div>
         <ul>
@@ -29,7 +31,7 @@ export function Main({ id, jawaban, jawab }: { id?: string; jawaban: Jawaban; ja
                   <span className="baris-isi">
                     <span className="baris-atas"><strong>{x.pengirim}</strong><time>{x.jam}</time></span>
                     <span className="cuplikan">{x.cuplikan}</span>
-                    {lv && <span className={'status l-' + lv}>{STATUS[lv]}, {POIN[lv]} poin</span>}
+                    {lv && <span className={'status l-' + lv}>{lv === 'kurang' && x.asli ? 'Salah sangka' : STATUS[lv]}, {POIN[lv]} poin</span>}
                   </span>
                 </a>
               </li>
@@ -53,14 +55,15 @@ function Baca({ s, aksi, jawaban, jawab }: { s: Skenario; aksi?: Aksi; jawaban: 
     if (!aksi || !baru.current) return
     baru.current = false
     hasil.current?.focus({ preventScroll: true })
-    const halus = !matchMedia('(prefers-reduced-motion: reduce)').matches
+    const halus = !gerakTenang()
     hasil.current?.closest('.vonis')?.scrollIntoView({ behavior: halus ? 'smooth' : 'auto', block: 'start' })
   }, [aksi])
 
   const p = aksi && s.pilihan[aksi]
   const i = SKENARIO.indexOf(s)
   const lanjut = [...SKENARIO.slice(i + 1), ...SKENARIO.slice(0, i)].find((x) => !jawaban[x.id])
-  const contoh = s.pilihan[s.contohAksi]
+  const contoh = s.contohAksi && s.pilihan[s.contohAksi].alur
+  const tertahan = !s.asli && (p?.level === 'aman' || p?.level === 'cukup')
 
   return (
     <section className="baca" aria-label={'Pesan dari ' + s.pengirim}>
@@ -71,11 +74,11 @@ function Baca({ s, aksi, jawaban, jawab }: { s: Skenario; aksi?: Aksi; jawaban: 
       </header>
 
       {!p && <>
-        <div className="percakapan"><Pesan s={s} /></div>
+        <div className="percakapan">{s.latar && <p className="latar">{s.latar}</p>}<Pesan s={s} muncul /></div>
         <div className="pilihan">
           <h3>Apa yang kamu lakukan?</h3>
           {URUTAN_AKSI.map((a) => (
-            <button key={a} type="button" onClick={() => { baru.current = true; jawab(s.id, a) }}>
+            <button key={a} type="button" onClick={() => { baru.current = true; bunyi(s.pilihan[a].level === 'bahaya' ? 'bahaya' : s.pilihan[a].level === 'kurang' ? 'ketuk' : 'aman'); jawab(s.id, a) }}>
               <span className="pilihan-ikon"><Ikon nama={a} besar={26} /></span>
               <span><strong>{s.pilihan[a].label ?? NAMA_AKSI[a]}</strong>{s.pilihan[a].detail}</span>
             </button>
@@ -92,23 +95,24 @@ function Baca({ s, aksi, jawaban, jawab }: { s: Skenario; aksi?: Aksi; jawaban: 
         </div>
 
         {p.alur ? <Aliran langkah={p.alur} />
-          : intip ? <Aliran langkah={contoh.alur!} />
-          : <button type="button" className="tombol intip" onClick={() => setIntip(true)}>
+          : intip && contoh ? <Aliran key="intip" langkah={contoh} />
+          : tertahan && <Aliran key="tahan" langkah={TAHAN} />}
+        {!p.alur && contoh && !intip && <button type="button" className="tombol intip" onClick={() => { bunyi('bahaya'); setIntip(true) }}>
               Lihat yang terjadi kalau kamu {s.contohAksi === 'klik' ? (s.lampiran?.jenis === 'berkas' ? 'membuka berkasnya' : s.lampiran?.jenis === 'qr' ? 'membayarnya' : 'mengeklik tautannya') : 'menurutinya'}
             </button>}
 
         <div className="tanda">
-          <h3>Tanda bahaya di pesan ini</h3>
+          <h3>{s.asli ? 'Kenapa pesan ini wajar' : 'Tanda bahaya di pesan ini'}</h3>
           <div className="tanda-isi">
             <Pesan s={s} tanda />
-            <ol>
+            <ol className={s.asli ? 'wajar' : ''}>
               {s.tanda.map((t, n) => <li key={n}><span className="no" aria-hidden="true">{n + 1}</span><div><strong>{t.judul}</strong><p>{t.isi}</p></div></li>)}
             </ol>
           </div>
-          {p.level !== 'aman' && (
+          {p.level !== 'aman' && !s.asli && (
             <p className="saran"><strong>Lebih baik:</strong> {s.pilihan.verifikasi.detail.charAt(0).toLowerCase() + s.pilihan.verifikasi.detail.slice(1)}, lalu laporkan.</p>
           )}
-          <p className="modus">Modus ini: {s.modus.charAt(0).toLowerCase() + s.modus.slice(1)}.</p>
+          <p className="modus">{s.asli ? 'Jenis pesan' : 'Modus ini'}: {s.modus.charAt(0).toLowerCase() + s.modus.slice(1)}.</p>
         </div>
 
         <div className="lanjut">

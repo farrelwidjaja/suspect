@@ -1,0 +1,41 @@
+# Set uji akhir: ditulis setelah pengaturan model dikunci, tidak dipakai melatih maupun memilih pengaturan.
+1|Bpk/Ibu yang berbahagia, detail acara resepsi kami ada di lampiran, pasang lalu buka ya. E-Invitation.apk
+1|Surat panggilan sidang atas nama anda terlampir, segera buka berkas panggilan.apk
+1|Limit kartu kredit ibu bisa dinaikkan sekarang, cukup sebutkan 16 angka di depan kartu dan kode yang masuk
+1|Nomor rekening Anda terdeteksi dipakai penipu. Amankan saldo dengan memindahkannya ke rekening penampungan bank
+1|Admin marketplace di sini, toko kakak kena suspend. Kirim kode OTP supaya toko bisa jualan lagi
+1|Terpilih sebagai penerima voucher minyak goreng 1 juta, tebus dengan mengisi data di tebus-voucher.contoh
+1|Cari karyawan packing rumahan, lem dan bahan dikirim, bayar jaminan bahan 300rb dulu ya kak
+1|Bantu naikkan rating hotel, 1 klik 15 ribu, sehari bisa setengah juta, japri kalau mau
+1|Grup copy trading premium, kemarin member wd 80 juta, yang mau ikut setor minimal 1 juta ke admin
+1|Eyang, ini cucu eyang. Aku ditilang polisi, tolong kirim 700 ribu ya, jangan bilang mama
+1|Rumah kontrakan murah pusat kota 8 juta setahun, saya di luar kota, transfer tanda jadi dulu baru kunci dikirim
+1|Uang refund belanja kakak sudah siap, scan kode ini lalu ketik PIN untuk menerima
+1|Teman kamu telat bayar pinjaman dan mencantumkan nomor kamu. Lunasi atau nomormu kami teror tiap hari
+1|Foto profil kakak masuk nominasi, minta dukungan dengan login di dukung-foto.contoh pakai nomor WA
+1|Kami tim cyber, bisa lacak penipu dan tarik kembali uangnya, bayar di awal 750rb saja
+1|Umur kartu SIM anda habis, registrasi ulang dengan KTP dan foto wajah lewat daftar-sim.contoh malam ini
+1|Dapat warisan dari almarhum nasabah luar negeri, kita bagi dua, saya butuh data rekening dan paspor anda
+1|Jual akun game sultan murah, tf dulu baru data login dikasih, no rekber
+1|Pajak kendaraan bapak menunggak, dapat potongan 70 persen kalau dibayar sekarang ke rekening ini
+1|Link nonton bola gratis, daftar masukin nomor kartu dulu cuma buat verifikasi umur
+0|Mbak Sri, besok saya izin tidak masuk ya, anak demam
+0|Verifikasi login: 640218. Abaikan pesan ini jika Anda tidak sedang masuk. Jangan berikan ke orang lain
+0|Paket sudah diterima oleh Ibu Kos pada pukul 14.05. Terima kasih sudah berbelanja
+0|Kartu Anda dipakai belanja Rp312.000 di apotek. Bukan Anda? Hubungi nomor resmi di belakang kartu
+0|Uang jajan adik sudah ditransfer belum Yah? Katanya mau study tour besok
+0|Tolong kirim nomor rekeningmu ya, honor panitia mau aku transfer sore ini
+0|Bukti transfernya sudah aku terima, makasih banyak ya Mbak
+0|Kita ketemu jam 7 di warung biasa, aku yang traktir, baru gajian nih
+0|Pelanggan yth, akan ada pemeliharaan jaringan air Rabu pukul 22.00 sampai 04.00. Mohon menampung air
+0|Hasil seleksi beasiswa diumumkan di papan pengumuman kampus tanggal 15
+0|Awas penipuan loker. Perusahaan kami tidak memungut biaya apa pun dalam proses rekrutmen
+0|Diskon akhir tahun 50% untuk perlengkapan bayi, berlaku di semua cabang sampai 2 Januari
+0|Ayah sudah di stasiun, jemput di pintu selatan ya
+0|Cek ombak dulu, besok kalau cerah kita ke pantai
+0|Pinjaman koperasi Ibu sudah lunas bulan ini. Terima kasih atas kerja samanya
+0|Investasi reksa dana memiliki risiko, nilai dapat naik atau turun. Baca prospektus sebelum memutuskan
+0|Nomor antrean Anda 41. Perkiraan dilayani pukul 10.20
+0|Adek kirim foto KTP nya ke grup keluarga ya buat pesan tiket kereta mudik
+0|Hari ini terakhir pengumpulan formulir, serahkan ke Bu Lastri di ruang TU
+0|Sudah aku daftarin lomba nyanyi, latihannya mulai Senin sore

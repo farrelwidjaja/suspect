@@ -89,7 +89,7 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .kotak-masuk { background: var(--putih); padding-bottom: 20px; }
 .kotak-kepala { padding: 18px 16px 14px; background: var(--plat); color: #fff; }
 .kotak-kepala h1 { font-size: 1.7rem; }
-.kemajuan { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-top: 12px; }
+.kemajuan { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; margin-top: 12px; }
 .kemajuan i { height: 8px; background: #3a7c62; }
 .kemajuan .l-aman, .kemajuan .l-cukup { background: #fff; } .kemajuan .l-kurang { background: var(--kuning); } .kemajuan .l-bahaya { background: #ff7a6b; }
 .baris { display: flex; gap: 13px; padding: 13px 16px; text-decoration: none; color: inherit; border-bottom: 1.5px solid #dbe6e0; }
@@ -230,3 +230,31 @@ textarea::placeholder { color: var(--redup); }
 }
 @media (max-width: 899px) { .ada-pesan .kotak-masuk { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+/* Suara */
+.suara { width: 48px; height: 48px; display: grid; place-items: center; border: 0; background: transparent; color: var(--plat); border-radius: 8px; cursor: pointer; }
+.suara:hover { background: var(--latar); }
+.suara[aria-pressed='false'] { color: var(--redup); }
+
+/* Pesan asli yang diselipkan, dan keadaan pemain sebelum menilainya */
+.latar { margin-bottom: 14px; padding: 10px 14px; background: var(--kuning-muda); font-weight: 600; border-radius: 8px; max-width: 36em; }
+.wajar mark { background: #cdeedb; border-color: var(--plat); } .wajar sup, .wajar .no { background: var(--plat); }
+.wajar .lampiran.kena { box-shadow: 0 0 0 3px var(--plat); }
+
+/* Pendapat model */
+.pendapat { background: var(--putih); border: 2px solid var(--garis); border-radius: 10px; padding: 16px 18px; display: grid; gap: 8px; }
+.pendapat h3 { font-size: 1.14rem; }
+.kata { display: inline-block; margin: 3px 6px 3px 0; padding: 1px 10px; background: #d8e8fb; color: #0b3d78; font-weight: 700; border-radius: 4px; }
+
+.lb.j-tahan { background: var(--hijau-muda); color: var(--plat-tua); } .no.j-tahan { background: var(--plat); color: #fff; }
+
+/* Gerak hanya menjawab tindakan pemain */
+@keyframes masuk { from { opacity: 0; transform: translateY(14px) scale(0.97); } }
+@keyframes buka { from { clip-path: inset(0 100% 0 0); } }
+@keyframes tempel { from { transform: scale(1.5) rotate(-5deg); opacity: 0; } }
+.muncul > * { animation: masuk 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards; transform-origin: left top; }
+.muncul > :nth-child(2) { animation-delay: 0.16s; } .muncul > :nth-child(3) { animation-delay: 0.32s; } .muncul > :nth-child(4) { animation-delay: 0.48s; }
+.vonis { animation: buka 0.38s cubic-bezier(0.6, 0, 0.2, 1); }
+.gelar { animation: tempel 0.35s 1.25s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards; }
+@media (min-width: 900px) { .suara { order: 3; margin-left: 8px; } .atas nav { margin-left: auto; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }

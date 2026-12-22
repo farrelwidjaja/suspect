@@ -1,6 +1,6 @@
 # SUSPECT
 
-**A ten-message simulation that lets Indonesians get scammed safely, so they recognise the real thing.**
+**A simulated inbox that lets Indonesians get scammed safely, plus an on-device AI that checks the messages they really receive.**
 
 Built for ForgeHacks December 2026. The interface is in Indonesian because the people it is for read Indonesian.
 
@@ -14,12 +14,12 @@ SUSPECT puts them in front of the message, lets them choose, and shows the conse
 
 ## How to play
 
-1. Open the inbox. It holds 10 messages, each based on a scam pattern common in Indonesia.
+1. Open the inbox. It holds 12 messages: 10 follow scam patterns common in Indonesia, and 2 are genuine, so suspecting everything is not a winning strategy.
 2. Read a message and pick one of five actions: open the link, reply, ignore, verify through an official channel, or report.
 3. A dangerous choice plays a 3D scene of data and money leaving your phone for the scammer's server and account, one step at a time.
-4. A safe choice earns points and explains why it was safe. You can still watch what would have happened.
-5. Every message ends with its red flags highlighted in the original text.
-6. Finish all ten to get a *Kebal Tipu* (scam-proof) score out of 100, a shareable score card, six habits to keep, and the official reporting channels.
+4. A safe choice raises a shield that stops the attack, earns points and explains why it was safe. You can still watch what would have happened.
+5. Every message ends with its red flags, or the signs that it is genuine, highlighted in the original text.
+6. Finish all twelve to get a *Kebal Tipu* (scam-proof) score out of 100, a shareable score card, six habits to keep, and the official reporting channels.
 
 | Pattern | Pattern |
 | --- | --- |
@@ -28,6 +28,7 @@ SUSPECT puts them in front of the message, lets them choose, and shows the conse
 | Fake bank asking for an OTP | Buyer with a forged transfer receipt |
 | Lottery prize | Replaced QRIS payment code |
 | Illegal online loan | Hacked friend asking for phone credit |
+| *Genuine:* a real courier | *Genuine:* a real one-time code |
 
 ![Attack flow after paying a fake courier fee](docs/attack-flow.png)
 
@@ -35,13 +36,31 @@ SUSPECT puts them in front of the message, lets them choose, and shows the conse
 
 ## Check your own message
 
-Paste a suspicious message and the app returns a risk score from 0 to 100, highlights the risky parts, and explains each one.
+Paste a suspicious message and the app returns a risk score from 0 to 100, the AI's opinion and the words that shaped it, and an explanation of every red flag it highlights.
 
 ![Message checker with highlighted red flags](docs/message-check.png)
 
-The checker is a weighted set of Indonesian language patterns in [`src/lib/deteksi.ts`](src/lib/deteksi.ts). It can be wrong, and the interface says so. A low score never claims that a message is safe.
+### What the AI does
 
-**Nothing you paste leaves the device.** There is no server, no analytics and no storage of pasted text. The production build also ships a Content Security Policy with `connect-src 'none'`, so the browser itself blocks background requests from the page.
+Scam wording changes faster than any keyword list. The checker therefore combines two parts:
+
+1. **A trained text classifier** ([`src/lib/model.ts`](src/lib/model.ts)). It learned from 2,262 Indonesian messages: 2,019 real SMS from two open research datasets and 243 messages written for this project to cover newer tricks such as APK invitations, fake task jobs and QRIS swaps. It looks at words, word pairs and letter fragments, which helps with slang and altered spelling, and outputs the probability that a message is a scam. It also reports which words pushed that probability up, so the answer can be explained.
+2. **Nineteen red-flag rules** ([`src/lib/deteksi.ts`](src/lib/deteksi.ts)). They give each finding a plain-language reason, such as "asks for a secret code" or "asks you to pay first".
+
+The AI can raise the risk score but never lowers what the rules found, because a missed scam costs more than an extra check.
+
+| Evaluation on messages kept out of training | Messages | Scams caught | Precision | Genuine messages wrongly flagged |
+| --- | --- | --- | --- | --- |
+| Real SMS, AI only | 505 | 90% | 87% | 4.2% |
+| Newer scam styles, AI only | 40 | 95% | 83% | 20% |
+
+On the 40 newer messages the rules alone warned about 7 of 20 scams. Rules and AI together warned about 19 of 20. The cost was 5 of 20 genuine messages marked "be suspicious", and none marked "high risk". That second set is small and was written by the project author, so read it as an indication, not a benchmark. Data sources, method and limits are in [`ml/README.md`](ml/README.md).
+
+The result can be wrong, and the interface says so. A low score never claims that a message is safe.
+
+### Privacy
+
+**Nothing you paste leaves the device.** There is no server, no analytics and no storage of pasted text. The AI model is part of the page itself, so there is no API call to make. The production build also ships a Content Security Policy with `connect-src 'none'`, so the browser itself blocks background requests from the page.
 
 ## Reporting channels shown in the app
 
@@ -54,7 +73,9 @@ The checker is a weighted set of Indonesian language patterns in [`src/lib/detek
 ## Technology
 
 - Vite, React and TypeScript
+- A logistic regression text classifier trained with scikit-learn and run in plain TypeScript, about 33 KB compressed
 - three.js for the attack scene, loaded only when it is needed. All models are built in code, with no downloaded assets
+- Web Audio for sound effects, synthesised in the browser, with a mute button
 - Overpass, a typeface derived from road signs, self-hosted
 - Node's built-in test runner
 
@@ -67,7 +88,7 @@ Requires Node.js 22 or newer.
 ```bash
 npm ci
 npm run dev       # development server
-npm test          # checker and scenario tests
+npm test          # model, checker and scenario tests
 npm run build     # static files in dist/
 npm run preview   # serve the production build
 ```
@@ -78,10 +99,11 @@ npm run preview   # serve the production build
 
 ```
 src/data/        scenarios, tips and reporting channels
-src/lib/         message checker, score card, saved progress
+src/lib/         AI model, message checker, sound, score card, saved progress
+ml/              training script, training messages and evaluation
 src/three/       the 3D attack scene
 src/ui/          screens
-tests/           checker and scenario tests
+tests/           model, checker and scenario tests
 ```
 
 ## A note on the content

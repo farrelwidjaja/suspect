@@ -1,0 +1,51 @@
+# Set validasi: dipakai memilih pengaturan, bukan melatih dan bukan angka akhir.
+1|Yth Bpk/Ibu, kiriman anda tidak dapat diantar. Lihat bukti foto paket: Resi_Pengiriman.apk
+1|kak ini undangan digital acara nikahan aku, instal dulu ya baru kebuka. wedding invitation.apk
+1|Info: rekening tabungan anda akan ditutup. Konfirmasikan nomor kartu dan PIN melalui tautan nasabah-update.contoh
+1|Mbak boleh minta tolong? kode 6 digit yang barusan masuk ke hp mbak itu punya saya, tolong kirimkan
+1|Uang 50 juta menjadi milik Bapak dari undian minuman kemasan. Harap lunasi pajak hadiah 2 juta hari ini
+1|Mau tambahan penghasilan? cukup tonton video, dibayar 250rb tiap hari, tanpa syarat, chat admin
+1|Untuk ambil komisi, kakak isi saldo 800 ribu dulu di sistem kami, otomatis balik dengan bonus
+1|Modal 2 juta seminggu jadi 6 juta, tanpa resiko, sudah ribuan member bergabung
+1|Mah aku kecopetan, ini hp orang. Kirim 1,5 juta ke rekening temanku ya cepet, jangan ditelpon
+1|Halo, dengan bagian keamanan bank. Kami lihat ada penarikan 7 juta, mohon bacakan kode SMS untuk pembatalan
+1|Dana darurat 3 juta langsung cair malam ini, modal KTP saja, bayar admin 150rb di awal
+1|Hari ini terakhir! Kalau utang tidak dilunasi, foto anda dikirim ke semua teman kantor
+1|Kami bea cukai, paket anda berisi barang ilegal. Bayar denda via transfer atau diproses hukum
+1|Pembayaran warung pindah ke QR baru ini ya, namanya emang bukan nama warung, gpp
+1|Transferan saya kelebihan 400rb kak, balikin ke nomor rekening istri saya aja ya sekarang
+1|Bantu pilih anakku di lomba foto dong, login pakai nomor WA di pilih-foto.contoh
+1|Dapat subsidi listrik 600 ribu, isi nama ibu kandung dan nomor rekening di subsidi-listrik.contoh
+1|Saya jaksa yang menangani perkara saudara, siapkan 20 juta bila ingin kasus dihentikan, rahasiakan
+1|iphone 15 cuma 3jt barang bea cukai, transfer setengah dulu sisanya kalau sudah sampai
+1|Akun kamu dilaporkan spam dan ditutup malam ini, masukkan password di pusat-bantuan.contoh untuk membuka
+1|Kenalan dong. Pamanku analis emas, tiap minggu pasti untung, kamu ikut deposit kecil dulu aja
+1|Selamat, perusahaan menerima anda. Harap bayar biaya pelatihan 750rb ke rekening HRD hari ini juga
+1|Bagi-bagi pulsa 100rb rayakan ulang tahun operator, sebar ke 5 grup dan klik pulsa-hadiah.contoh
+1|Uang bapak yang hilang kena tipu bisa kami tarik lagi, tinggal bayar biaya pengurusan 500 ribu
+1|main di sini aja bos, depo receh menang jutaan, wd cepat, daftar rajamenang.contoh
+0|Kode masuk Anda 730114. Demi keamanan jangan beri tahu siapa pun, termasuk petugas kami
+0|Mbak, paketnya saya lempar ke dalam pagar ya karena rumah kosong. Makasih
+0|Pesanan 0091 sedang diantar kurir. Total sudah dibayar, tidak ada biaya tambahan
+0|Mah, beras habis. Sekalian beli minyak ya kalau lewat pasar
+0|Undangan rapat orang tua murid, Rabu pukul 13.00, ruang aula lantai 2
+0|Pak, ini nomor saya yang baru. Besok ketemu di kantor saja biar jelas
+0|Tarik tunai Rp500.000 di ATM berhasil. Bila bukan Anda, telepon nomor di balik kartu
+0|Tagihan air bulan ini Rp78.000, bisa dibayar di loket sampai tanggal 20
+0|Jangan klik tautan hadiah di grup sebelah, itu penipuan
+0|Kak, uang kosnya sudah aku transfer ya, cek mutasinya
+0|Aku titip beliin pulsa 20rb di warung depan ya, uangnya aku kasih nanti di rumah
+0|Yang belum bayar kas kelas tolong segera ya, 10 ribu aja, ke bendahara
+0|Wawancara kerja Anda dijadwalkan Kamis pukul 09.00. Bawa CV cetak
+0|Diskon 30% khusus member sampai 31 Desember, tunjukkan kartu di kasir
+0|Vaksin flu tersedia di puskesmas, daftar di loket dengan membawa KTP
+0|Motornya boleh dicek dulu Mas, kalau cocok baru bayar di tempat
+0|Alhamdulillah kakek sudah boleh pulang dari rumah sakit siang ini
+0|Selamat, tim kita menang lomba cerdas cermat! Pialanya ditaruh di ruang guru
+0|Nanti jangan lupa matikan kompor dan kunci pintu ya
+0|Jadwal bus berubah, berangkat pukul 06.30 dari terminal
+0|Bu, cicilan arisan bulan ini saya bayar pas ketemu hari Minggu ya
+0|Pinjaman buku perpustakaan atas nama Andi harus dikembalikan besok
+0|Oke siap, nanti aku kabari kalau sudah sampai stasiun
+0|Rekening koran bulan November sudah tersedia di aplikasi bank Anda
+0|Sinyal di sini jelek banget, telepon rumah saja kalau penting

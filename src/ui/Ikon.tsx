@@ -11,6 +11,8 @@ const JALUR: Record<string, string> = {
   ulang: 'M4 12a8 8 0 1 1 2.500 5.800M4 19v-5h5',
   main: 'M4 6h16v10H11l-4 4v-4H4z',
   periksa: 'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500 21 21',
+  suara: 'M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11',
+  senyap: 'M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5',
   telepon: 'M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z',
 }
 export function Ikon({ nama, besar = 24 }: { nama: string; besar?: number }) {

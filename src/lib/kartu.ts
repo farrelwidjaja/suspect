@@ -1,4 +1,4 @@
-import { pangkat } from '../data/skenario.ts'
+import { SKENARIO, pangkat } from '../data/skenario.ts'
 
 /** Kartu skor 1080 x 1350 yang digambar di perangkat. */
 export async function gambarKartu(skor: number): Promise<Blob> {
@@ -21,7 +21,7 @@ export async function gambarKartu(skor: number): Promise<Blob> {
   c.fillStyle = '#ffc629'; kotak(170, 820, 740, 140, 16); c.fill()
   c.fillStyle = '#10261d'; c.font = `800 74px ${F}`; c.fillText(pangkat(skor).nama, 540, 916)
   c.fillStyle = '#fff'; c.font = `500 46px ${F}`
-  c.fillText('Berani coba? Ada 10 pesan', 540, 1056); c.fillText('yang siap menjebakmu.', 540, 1114)
+  c.fillText(`Berani coba? Ada ${SKENARIO.length} pesan,`, 540, 1056); c.fillText('dan tidak semuanya penipuan.', 540, 1114)
   c.font = `800 50px ${F}`; c.fillText('SUSPECT', 540, 1210)
   return new Promise((ya, tidak) => el.toBlob((b) => (b ? ya(b) : tidak(new Error('kartu gagal dibuat'))), 'image/png'))
 }

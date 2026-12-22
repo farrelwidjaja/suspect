@@ -1,0 +1,245 @@
+# Pesan tulisan sendiri untuk melatih model mengenali modus yang belum ada di dataset SMS lama.
+# 1 = penipuan, 0 = wajar. Semua nama, nomor, rekening, dan tautan fiktif.
+1|Assalamualaikum pak, ini undangan pernikahan anak saya. Mohon dibuka filenya ya. Surat Undangan Digital.apk
+1|Permisi kak, paketnya atas nama kakak ya? Tolong cek foto resi ini. LIHAT-FOTO-PAKET.apk
+1|Selamat pagi, saya kurir ekspedisi. Alamat bapak tidak lengkap, silakan isi lewat aplikasi berikut lalu izinkan. Cek Resi.apk
+1|Undangan syukuran hari sabtu, lokasi dan jamnya ada di file ini. Undangan_syukuran.apk
+1|Bapak/Ibu mendapat surat tilang elektronik. Rincian pelanggaran dapat dilihat di Surat-Tilang.apk
+1|Tagihan listrik bulan ini naik, cek rinciannya di aplikasi tagihan.apk sebelum diputus
+1|Pemberitahuan BPJS: kartu Anda dinonaktifkan. Aktifkan kembali dengan memasang aplikasi layanan-kesehatan.apk
+1|Mohon doa restunya, undangan nikah kami klik di sini ya undangan-kami.contoh kalau diminta izin SMS pilih izinkan
+1|Pak ini foto barang yang rusak, tolong dilihat dulu Foto Barang.apk
+1|Pengumuman dari kelurahan, data penerima bantuan ada di aplikasi ini, pasang dulu lalu izinkan semua akses
+1|Kami dari bank. Ada transaksi mencurigakan di rekening Anda. Sebutkan kode OTP yang baru masuk supaya kami batalkan
+1|Nasabah Yth, tarif transfer berubah menjadi Rp150.000 per bulan. Jika tidak setuju isi formulir di tarif-bank.contoh
+1|Perubahan biaya admin menjadi 150 ribu per bulan berlaku malam ini. Balas TIDAK SETUJU lalu isi data kartu di tautan berikut
+1|Kartu ATM Bapak akan diblokir karena belum pembaruan data. Kirim nomor kartu, masa berlaku, dan 3 angka di belakang kartu
+1|Akun mobile banking Anda login di perangkat lain. Jika bukan Anda segera verifikasi dengan PIN di sini bank-aman.contoh
+1|Halo kak saya CS dompet digital. Saldo kakak tertahan, kirim kode verifikasi 6 angka ya untuk mencairkan
+1|Kak maaf nomor kakak kepakai untuk daftar akun saya, bisa tolong kirim kode yang masuk ke SMS kakak?
+1|Poin Anda akan hangus hari ini. Tukarkan dengan hadiah langsung di poin-nasabah.contoh masukkan user dan password
+1|Kami petugas bank ingin membantu upgrade menjadi nasabah prioritas gratis. Mohon infokan nomor kartu dan OTP
+1|Rekening Anda dibekukan sementara. Hubungi admin lewat WA ini dan siapkan PIN untuk pembukaan blokir
+1|Paket Anda ditahan bea cukai. Bayar pajak Rp1.750.000 ke rekening petugas agar tidak dikenakan sanksi pidana
+1|Barang kiriman dari luar negeri tertahan di bandara, transfer biaya pelepasan hari ini ke rekening a.n. Budi
+1|Paket anda gagal dikirim karena ongkir kurang 15 ribu, bayar disini kirim-ulang.contoh
+1|Paket COD Kakak sudah di gudang, mohon transfer dulu biaya asuransi 50rb biar bisa diantar
+1|Selamat! Nomor WhatsApp Anda terpilih mendapat hadiah motor. Hubungi panitia dan siapkan biaya administrasi
+1|SELAMAT anda pemenang undian ulang tahun toko kami, uang tunai 25 juta. Kirim KTP dan no rekening sekarang
+1|Kejutan akhir tahun! Klaim saldo gratis Rp300.000, cukup masuk dengan nomor HP dan PIN di saldo-gratis.contoh
+1|Dana kaget khusus kamu, klik sebelum habis bagi-dana.contoh lalu login akun
+1|Giveaway artis terkenal, kamu juara 2. Transfer 200 ribu untuk ongkos kirim hadiah iPhone
+1|Program bantuan sosial tahap akhir cair 2,4 juta. Daftar dengan NIK dan nomor rekening di bansos-cair.contoh
+1|Bantuan pemerintah untuk UMKM sudah cair, segera isi data KTP dan foto selfie di link berikut sebelum ditutup
+1|Butuh uang cepat? Pinjaman online tanpa jaminan cair 10 menit cukup KTP. Klik pinjam-kilat.contoh
+1|Pinjaman 10 juta bunga 0 persen, langsung cair hari ini, biaya admin 300rb dibayar dulu
+1|Tagihan pinjaman Anda lewat 1 hari. Bayar sekarang atau foto KTP dan data kontak kami sebar
+1|Kalau malam ini tidak bayar, semua kontak di HP kamu kami hubungi dan foto kamu kami edit
+1|Dana sudah masuk ke rekening Anda walau tidak mengajukan. Kembalikan dua kali lipat ke rekening ini atau kami laporkan
+1|Limit pinjaman Anda disetujui Rp20.000.000. Untuk pencairan kirim biaya materai dan aktivasi Rp450.000
+1|Lowongan kerja online, kerja dari rumah cuma like dan subscribe, dapat 500 ribu sehari. Minat balas YA
+1|Halo saya dari agensi iklan. Kakak cukup follow akun dan kirim screenshot, komisi 20rb per tugas langsung cair
+1|Tugas berikutnya butuh top up 500rb dulu, nanti dikembalikan 700rb. Slot terbatas ya kak
+1|Komisi kakak sudah 3 juta tapi belum bisa ditarik, harus selesaikan 1 tugas lagi dengan deposit 1,5 juta
+1|Anda lolos seleksi karyawan BUMN. Wajib transfer uang tiket dan hotel ke travel rekanan, nanti diganti perusahaan
+1|Panggilan interview PT besar. Peserta harap memesan akomodasi lewat agen kami dan membayar di muka
+1|Kerja paruh waktu input data gaji 8 juta tanpa pengalaman, daftar bayar seragam 250 ribu
+1|Investasi titip dana 500rb jadi 5 juta dalam 3 jam, amanah dan terpercaya, testimoni banyak
+1|Gabung grup saham kami gratis, sinyal pasti profit 30% seminggu, dibimbing guru ahli. Transfer modal ke rekening admin
+1|Robot trading otomatis untung 1 persen per hari dijamin modal kembali. Ajak teman dapat bonus
+1|Trading kripto dijamin cuan, modal 1 juta balik 10 juta. Hubungi mentor sekarang juga
+1|Arisan online get 10 juta cukup bayar 700rb, slot tinggal 2 kak buruan
+1|Dana investasi kakak sudah berkembang 45 juta. Untuk penarikan bayar pajak 10 persen dulu ya
+1|Ma ini aku pakai nomor teman, HP ku rusak. Tolong transfer 2 juta dulu ke rekening ini penting banget
+1|Pa ini nomor baruku ya yang lama hilang. Bisa kirim uang sebentar? nanti aku jelasin jangan telepon dulu
+1|Bu anak ibu kecelakaan sekarang di rumah sakit, butuh biaya operasi segera transfer 15 juta
+1|Anak bapak kami tangkap karena narkoba. Kalau mau damai siapkan uang 30 juta dan jangan bilang siapa siapa
+1|Halo ini aku, masa lupa? ganti nomor nih. Lagi butuh pinjam 1 juta sampai besok, bisa?
+1|Bro bisa pinjem duit 500rb dulu gak? limit transferku habis, kirim ke rek temenku aja
+1|Tolong belikan voucher game 5 lembar, kirim kodenya ke sini ya, nanti saya ganti. Saya sedang rapat
+1|Pagi, ini Pak Direktur. Saya lagi rapat penting. Tolong transfer ke vendor sekarang, jangan telepon dulu
+1|Dukung anak saya lomba nyanyi ya, vote di sini vote-anak.contoh masukkan nomor dan kode yang masuk
+1|Halo kak tolong vote keponakan saya, masuk pakai WhatsApp di polling-lomba.contoh
+1|Saya sudah transfer kelebihan 900 ribu untuk pesanan motor, tolong kembalikan ke rekening adik saya
+1|Bukti transfer sudah saya kirim ya gan, barang langsung dikirim aja sekarang, kurir saya sudah di jalan
+1|Barang jualan kakak saya beli. Biar uangnya masuk, kakak klik link ini dan isi data kartu terima-dana.contoh
+1|Beli lewat WA aja kak lebih murah, jangan lewat aplikasi. Transfer langsung ke rekening pribadi saya ya
+1|HP bekas mulus cuma 1 juta karena butuh uang. Yang serius DP dulu 500rb, nggak COD
+1|Mobil lelang resmi harga miring, menang lelang wajib transfer uang jaminan 5 juta ke panitia hari ini
+1|Tiket konser masih ada 2 kak, full payment dulu ya baru dikirim e-ticketnya, banyak yang antre
+1|Pesanan kakak bermasalah, untuk refund silakan scan QR ini dan masukkan PIN dompet digital
+1|QRIS toko sudah diganti ya, bayar ke gambar yang ini. Abaikan nama penerimanya
+1|Donasi korban bencana, transfer ke rekening pribadi berikut, bukti dikirim ke nomor ini
+1|Mohon transfer pelunasan ke rekening baru kami, rekening lama sedang diaudit
+1|Hotel kakak sudah kami konfirmasi, tapi kartu gagal. Masukkan ulang nomor kartu di pesan-hotel.contoh dalam 12 jam
+1|Nomor Anda akan dinonaktifkan 2 jam lagi oleh kementerian. Tekan 1 atau hubungi petugas kami
+1|Ini dari kepolisian, nama Anda terlibat pencucian uang. Pindahkan dana ke rekening aman untuk pemeriksaan
+1|Kami dari kantor pajak. Ada tunggakan pajak, unduh aplikasi dan lakukan pembayaran hari ini agar tidak disita
+1|NIK anda terdaftar judi online. Untuk pemutihan data kirim foto KTP dan bayar 500 ribu
+1|Akun WhatsApp Anda akan dihapus. Verifikasi di sini agar tetap aktif wa-verifikasi.contoh
+1|Akun media sosial kamu melanggar hak cipta dan akan dihapus dalam 24 jam. Ajukan banding di banding-akun.contoh
+1|Hai kak salah kirim ya hehe, kenalan yuk. Aku kerja di luar negeri, lagi cuan dari trading, mau aku ajarin?
+1|Sayang aku kirim paket hadiah dari London buat kamu, petugas bandara nanti minta biaya tolong dibayar dulu ya
+1|Gacor hari ini! deposit 50rb dapat bonus 100 persen, pasti maxwin di situs kami menang-terus.contoh
+1|sl0t g4c0r malam ini jp terus, depo 25 bonus 25, link alternatif di bio
+1|Paket umroh murah 12 juta berangkat bulan depan, kuota tinggal 3, DP 5 juta ke rekening pribadi ustaz
+1|Kuota gratis 100GB untuk semua operator, bagikan ke 10 grup lalu klik kuota-gratis.contoh
+1|Jasa pulihkan uang korban penipuan, dijamin kembali 100 persen, bayar biaya hacker 1 juta dulu
+1|Kami bisa bantu mengembalikan dana bapak yang ditipu. Mohon transfer biaya proses ke rekening tim kami
+1|Kode voucher belanja 1 juta untuk 100 orang pertama, isi survei dan data kartu di survei-toko.contoh
+1|Meteran listrik bapak terdeteksi bermasalah, denda 3 juta, transfer sekarang atau diputus petugas
+1|Pulsa nyasar nih kak 100rb ke nomor kakak, tolong dikirim balik ya ke nomor ini
+1|Beasiswa kuliah 10 juta telah disetujui, orang tua harap ke ATM dan ikuti panduan petugas lewat telepon
+1|Sertifikat tanah ibu harus didigitalkan, isi data dan bayar 200 ribu di tanah-digital.contoh
+0|Pak RT, iuran kebersihan bulan ini sudah saya titipkan ke Bu Yanti ya, terima kasih
+0|Assalamualaikum, mengundang Bapak Ibu ke acara syukuran di rumah kami hari Sabtu jam 10. Salam, keluarga Hartono blok C
+0|Undangan nikah Rani dan Bayu saya kirim gambarnya ya, acaranya tanggal 12 di gedung serbaguna. Ini Tante Lilis
+0|Selamat siang Kak, saya kurir. Paketnya saya titip di satpam depan ya, sudah lunas
+0|Paket dari toko buku sudah dikirim dengan resi LT0012345. Pantau di aplikasi belanja Anda
+0|Kak saya sudah di depan pagar warna hijau, ada paket atas nama Dimas
+0|Pesanan Anda telah tiba. Beri penilaian di aplikasi
+0|Kode OTP Anda 552901. JANGAN BERIKAN kode ini kepada siapa pun termasuk pihak bank
+0|Kode verifikasi Anda adalah 118402. Berlaku 5 menit. Jangan bagikan ke siapa pun
+0|Jangan pernah memberikan PIN dan OTP kepada siapa pun. Bank tidak pernah meminta data rahasia Anda
+0|Transaksi kartu debit Rp85.000 di minimarket berhasil. Jika bukan Anda, hubungi call center di balik kartu
+0|Transfer masuk Rp1.500.000 dari SITI AMINAH. Saldo dapat dilihat di aplikasi
+0|Tagihan internet bulan Desember Rp325.000 jatuh tempo tanggal 20. Bayar lewat aplikasi atau minimarket
+0|Pembayaran listrik Anda sebesar Rp210.450 telah berhasil. Terima kasih
+0|Waspada penipuan yang mengatasnamakan bank kami. Kami tidak pernah meminta OTP lewat telepon
+0|Hati-hati ya Bu, lagi banyak penipuan undangan apk. Jangan dibuka kalau dapat
+0|Teman teman akun WA ku dibajak, kalau ada yang minta uang atau pulsa jangan ditanggapi ya
+0|Ma, aku pulang agak malam, ada tugas kelompok di rumah Dita
+0|Pa jangan lupa jemput adik jam 4 di tempat les
+0|Nak, uang bulanan sudah ibu transfer ya. Dihemat
+0|Bu minta uang buat bayar buku 75 ribu, besok terakhir kata bu guru
+0|Kak tolong belikan telur sama sabun cuci piring, uangnya pakai yang di laci
+0|Tolong transfer uang patungan kado ke aku ya guys, 50rb per orang, rekeningnya yang biasa
+0|Bro utang makan siang kemarin 35rb ya wkwk, nanti aja pas ketemu
+0|Bisa pinjam bor listriknya Pak? Mau pasang rak besok pagi
+0|Kamu jadi ikut futsal nanti malam? patungan lapangan 30rb
+0|Rapat dimajukan jam 9 ya, materi sudah saya unggah di folder tim
+0|Mohon kirim laporan mingguan sebelum jam 5 sore ini. Terima kasih
+0|Pak, revisi kontrak sudah saya email. Mohon dicek dulu sebelum tanda tangan
+0|Selamat pagi Bapak/Ibu wali murid, besok anak anak membawa bekal dan baju ganti
+0|Pengambilan rapor hari Jumat pukul 08.00 sampai 11.00 di kelas masing masing
+0|Diberitahukan warga RW 05, besok ada pemadaman listrik pukul 10.00 sampai 14.00
+0|Kerja bakti hari Minggu jam 7 pagi, bawa sapu dan cangkul masing masing ya
+0|Posyandu balita dan lansia hari Kamis di balai RW, gratis, bawa buku KIA
+0|Hasil laboratorium sudah bisa diambil di loket 3 dengan membawa kartu berobat
+0|Jadwal kontrol Ibu Ratna tanggal 14 pukul 09.30 dengan dokter gigi. Balas YA untuk konfirmasi
+0|Obatnya diminum 3 kali sehari sesudah makan ya Bu, jangan lupa dihabiskan
+0|Selamat ulang tahun ya, semoga sehat dan panjang umur
+0|Selamat ya kamu juara 2 lomba puisi! Bangga banget, nanti traktir bakso
+0|Selamat Anda diterima sebagai mahasiswa baru. Daftar ulang dilakukan di kampus dengan membawa dokumen asli
+0|Terima kasih sudah melamar. Kami mengundang Anda wawancara hari Selasa pukul 10.00 di kantor kami, tanpa biaya apa pun
+0|Lowongan kasir minimarket dekat sekolah, lamaran diantar langsung ke toko, minta Bu Sari
+0|Gaji bulan ini sudah ditransfer, slip bisa dilihat di sistem HR
+0|Cuti Anda tanggal 24 sampai 26 telah disetujui atasan
+0|Tugas statistik dikumpul Senin, formatnya PDF, kirim lewat kelas online
+0|Woy link meet nya mana? udah pada masuk belum
+0|Ini foto foto liburan kemarin, aku taruh di folder bersama ya
+0|Barangnya masih ada kak, bisa COD di stasiun sore ini. Cek dulu barangnya baru bayar
+0|Sepedanya saya ambil ya Mas, nanti saya bayar tunai pas ketemu
+0|Kak pesanan kuenya sudah jadi, bisa diambil mulai jam 3. Sisa pembayarannya 120 ribu
+0|Laundry atas nama Joko sudah selesai, total 45.000, buka sampai jam 9 malam
+0|Servis motor sudah selesai Pak, ganti oli dan kampas rem, total 185 ribu
+0|Mobil travel jemput jam 5 pagi, titik kumpul depan masjid agung
+0|Tiket kereta Anda berhasil dipesan. Tunjukkan kode booking di stasiun
+0|Reservasi meja untuk 6 orang malam ini pukul 19.00 sudah kami catat
+0|Promo akhir pekan diskon 20% semua sepatu di toko kami, sampai Minggu. S&K berlaku
+0|Beli 2 gratis 1 untuk semua minuman hari ini di gerai terdekat. Syarat dan ketentuan berlaku
+0|Paket data 10GB berlaku 30 hari sudah aktif. Cek kuota di aplikasi operator
+0|Kuota Anda tersisa 500MB. Beli paket lewat aplikasi resmi
+0|Gratis ongkir untuk belanja minimal 50 ribu sampai akhir bulan di aplikasi
+0|Poin Anda bertambah 120 dari transaksi hari ini
+0|Bukti setor pajak tahunan Anda sudah kami terima. Terima kasih telah melapor
+0|Buku yang Anda pinjam jatuh tempo besok. Perpanjang di perpustakaan atau lewat situs perpustakaan
+0|Angsuran motor Anda jatuh tempo tanggal 5. Bayar lewat kanal resmi yang biasa Anda pakai
+0|Investasi itu ada risikonya, belajar dulu pelan pelan jangan ikut ikutan
+0|Kata bapak pinjaman koperasi bisa diajukan di kantor, bawa fotokopi KTP dan slip gaji
+0|KTP mu ketinggalan di fotokopian, udah aku ambilin
+0|Bawa KTP asli dan kartu keluarga ya Bu kalau mau urus di kelurahan
+0|Bun aku ganti nomor jadi yang ini, nanti malam aku telepon video ya biar yakin
+0|Nomor baru Mas Anto ini ya, yang lama sudah mati. Telepon aja kalau mau mastiin
+0|Kasihan ya Bu Tini, kena tipu undian katanya. Uangnya hilang dua juta
+0|Kemarin aku hampir kena, ada yang ngaku kurir minta ongkir. Untung aku telepon dulu
+0|Segera pulang ya, hujan deras dan jemuran belum diangkat
+0|Buruan sini filmnya udah mau mulai
+0|Jangan bilang siapa siapa ya, kita mau bikin kejutan ulang tahun buat Mama
+0|Jangan telepon dulu ya aku lagi di kelas, nanti jam 2 aku telepon balik
+0|Sahur sahur, jangan lupa niat puasa
+0|Pengajian rutin malam Jumat di rumah Pak Haji Mansur bakda isya
+0|Ibadah Minggu dimulai pukul 08.00, mohon hadir 15 menit sebelumnya
+0|Kucingnya sudah divaksin ya Kak, kontrol lagi bulan depan
+0|Genteng bocor di kamar belakang, bisa datang lihat besok Pak?
+0|Air galon 2 sama gas 1 ya Pak, antar ke rumah nomor 17, bayar di rumah
+0|Ongkos kirimnya 12 ribu ya Kak, bayar ke kurir pas barang sampai
+0|Dompet digital: Anda membayar Rp27.000 ke Warung Makan Sederhana. Lihat riwayat di aplikasi
+0|Donasi warga terkumpul Rp4.350.000, laporan lengkap ditempel di papan pengumuman masjid
+0|Anak anak sudah sampai di hotel, semuanya sehat, besok ke museum
+0|Kontrakan nya masih kosong Bu, boleh dilihat dulu sebelum memutuskan
+1|Resi tidak terbaca, buka file ini untuk melihat posisi barang. Status_Kiriman.apk
+1|Yth pelanggan, silakan instal aplikasi terlampir untuk mencetak kartu peserta. Kartu Peserta.apk
+1|Raup penghasilan tambahan cukup nonton iklan dan kasih rating hotel, dibayar harian, chat admin ya
+1|Dicari 20 orang untuk isi ulasan produk, bayaran 30 ribu per ulasan, tanpa pengalaman, hubungi admin telegram
+1|Kerja santai pakai HP, dalam sejam bisa dapat 200rb, langsung masuk rekening, buktikan sendiri
+1|Tugas VIP kakak belum selesai, kalau tidak setor hari ini saldo di sistem hangus
+1|Titip modal 3 juta seminggu balik 9 juta, nggak ada risiko, member kami sudah ratusan
+1|Modal kecil hasil besar, profit harian masuk terus, admin bantu dari nol sampai cair
+1|Pamanku jago trading emas, untungnya konsisten, kamu coba setor sedikit dulu nanti aku pandu
+1|Aku mau ajak kamu ikut platform investasi yang aku pakai, tiap hari pasti untung, daftar pakai link dariku
+1|Utang anda sudah jatuh tempo. Bila sore ini belum dibayar, data dan foto anda kami kirim ke atasan dan keluarga
+1|Bayar tagihanmu sekarang! atau kami telepon semua kontak kamu dan bilang kamu maling
+1|Petugas kejaksaan di sini. Kasus saudara bisa dihentikan kalau ada uang jaminan, jangan cerita ke keluarga
+1|Barang anda disita bea cukai karena tidak ada izin, bayar denda lewat transfer atau dipidana
+1|Ada paket atas nama anda berisi narkotika, untuk membersihkan nama silakan transfer uang jaminan
+1|Laptop sitaan bea cukai baru segel cuma 2,5 juta, bayar separuh dulu baru dikirim
+1|Jual HP black market murah, garansi, DP dulu lewat rekening, sisanya setelah barang sampai
+1|Kode QR pembayaran kami ganti, nama yang muncul memang beda tapi benar kok itu punya kami
+1|Bayar parkir sekarang lewat QR stiker baru ini ya, yang lama tidak berlaku
+1|Rekening toko pindah ya kak, mulai hari ini transfer ke atas nama pribadi admin
+1|Duitnya lebih kak, kebanyakan nol. Balikin selisihnya ke rekening kakak saya dong, saya tunggu
+1|Saya sudah bayar tapi uangnya tertahan, kakak harus transfer 300 ribu dulu supaya dana cair
+1|Tolong bacakan angka yang masuk di SMS, itu untuk membatalkan transaksi Bapak
+1|Angka 6 digit yang barusan masuk itu kode saya, salah kirim, minta tolong forward ya
+1|Aplikasi bank Bapak perlu diperbarui, ikuti panduan saya dan bagikan layar HP sekarang
+1|Buka aplikasi bankmu lalu bagikan layar, nanti saya bantu proses pengembalian dananya
+1|Data keluarga ibu tidak lengkap, isi nama ibu kandung, NIK, dan nomor rekening di data-warga.contoh
+1|Subsidi pupuk dan sembako dibuka, daftar dengan foto KTP dan nomor kartu di subsidi-kita.contoh
+1|Password anda kedaluwarsa hari ini, perbarui di sini atau akses ditutup akun-perbarui.contoh
+1|Yang butuh duit merapat, depo 10rb bisa wd jutaan, daftar gratis di hokiterus.contoh
+1|Situs terpercaya anti rungkad, bonus member baru 100 persen, main sekarang bosku
+1|Dek ini guru kamu, tolong beliin pulsa 100rb dulu nanti bapak ganti di sekolah, jangan bilang siapa siapa
+1|Aku dirampok di jalan, dompet hilang. Kirimin uang ke nomor dompet digital temanku ya, urgent
+1|Saya notaris, warisan keluarga bapak 2 miliar siap cair, bayar biaya akta 3 juta terlebih dahulu
+1|Pinjam 5 sampai 50 juta tanpa survei, cicilan ringan, cukup bayar asuransi pinjaman di depan
+0|Awas ya, kalau ada tautan bagi bagi hadiah di grup jangan diklik, itu bohong
+0|Info keamanan: jangan pasang aplikasi dari chat dan jangan bagikan layar ponsel kepada orang asing
+0|Bapak ibu, ada yang mengaku petugas bank keliling. Jangan kasih kode OTP ya
+0|Uang sewa bulan ini sudah saya transfer Bu, buktinya saya kirim. Mohon dicek mutasinya
+0|Transferan mbak sudah masuk, makasih ya. Barang saya kirim sore ini
+0|Mas, DP katering 500 ribu sudah kami terima. Pelunasan setelah acara selesai
+0|Iuran arisan jangan lupa ya ibu ibu, 100 ribu, kumpul di rumah Bu Wati Minggu ini
+0|Yang mau ikut patungan bunga untuk Bu Guru, kasih ke Rina paling lambat besok
+0|Kas RT bulan ini belum semua masuk, mohon segera diselesaikan ke bendahara ya bapak bapak
+0|Pulsa kamu udah aku isi 25rb ya, cek dulu masuk belum
+0|Tolong isiin token listrik dong Yah, udah bunyi terus dari tadi. Nomornya di meteran
+0|Kak boleh pinjam 50rb? besok pas ketemu di kampus aku balikin
+0|Masa pinjaman kunci aula sampai jam 5 sore, kembalikan ke satpam ya
+0|Pengembalian buku paling lambat Jumat, denda seribu per hari
+0|Kompensasi keterlambatan kereta dapat diambil di loket dengan menunjukkan tiket
+0|Vendor sudah kirim faktur, tolong diproses minggu depan setelah saya tanda tangan
+0|Slip setoran sudah saya fotokopi, aslinya di map biru meja Pak Darto
+0|Undangan pernikahan sudah dicetak, besok kita antar ke rumah saudara satu satu
+0|Kami mengundang warga hadir di balai desa hari Senin untuk musyawarah, tidak dipungut biaya
+0|Pendaftaran lomba tujuh belasan gratis, daftar ke Mas Eko karang taruna
+0|Hadiah lomba mewarnai dibagikan besok di sekolah, orang tua silakan hadir
+0|Adik menang lomba lari, dapat piala sama uang saku dari kelurahan
+0|HP papa lagi di servis, sementara pakai nomor ini. Nanti malam papa pulang jam 8
+0|Bensin naik lagi ya, untung kemarin sudah isi penuh
+0|Kapan kita tengok Pak Slamet di rumah sakit? operasinya lancar katanya
+0|Kartu berobat jangan ketinggalan, antre nomor 23 dokter anak
+0|Polsek mengimbau warga mengunci kendaraan. Laporkan hal mencurigakan ke pos terdekat
+0|Bayar pajak motor bisa di kantor samsat, bawa STNK dan KTP asli
+0|Pesanan bakso 10 porsi siap jam 12, bayar di tempat ya Kak
+0|Barang bisa dicoba dulu di toko, kalau rusak boleh ditukar dalam 7 hari dengan struk

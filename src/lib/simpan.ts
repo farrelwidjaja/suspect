@@ -23,7 +23,10 @@ export function useJawaban() {
   return { jawaban, jawab, ulang }
 }
 
-export const skorDari = (j: Jawaban) => SKENARIO.reduce((n, s) => n + (j[s.id] ? POIN[s.pilihan[j[s.id]].level] : 0), 0)
+export const poinDari = (j: Jawaban) => SKENARIO.reduce((n, s) => n + (j[s.id] ? POIN[s.pilihan[j[s.id]].level] : 0), 0)
+
+/** Skor akhir 0 sampai 100, berapa pun jumlah skenarionya. */
+export const skorDari = (j: Jawaban) => Math.round((poinDari(j) / (SKENARIO.length * POIN.aman)) * 100)
 
 export function useRute() {
   const ambil = () => location.hash.replace(/^#\/?/, '')

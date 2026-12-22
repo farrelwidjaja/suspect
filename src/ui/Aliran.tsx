@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import type { Langkah } from '../data/skenario.ts'
 import { rupiah } from '../data/skenario.ts'
 import type { Adegan, Bingkai, Simpul } from '../three/adegan.ts'
+import { bunyi } from '../lib/suara.ts'
+import { useHitung } from '../lib/gerak.ts'
 import { Ikon } from './Ikon.tsx'
 
 const NAMA: Record<Simpul, string> = { ponsel: 'Ponselmu', server: 'Server penipu', rekening: 'Rekening penipu', kontak: 'Kontakmu' }
 const RUTE_TEKS = {
   data: 'Data keluar dari ponselmu', uang: 'Uang keluar dari ponselmu',
-  kendali: 'Penipu masuk ke ponselmu', sebar: 'Menyebar ke kontakmu',
+  kendali: 'Penipu masuk ke ponselmu', sebar: 'Menyebar ke kontakmu', tahan: 'Serangan tertahan',
 } as const
 
 export function Aliran({ langkah, contoh = false }: { langkah: Langkah[]; contoh?: boolean }) {
@@ -38,7 +40,7 @@ export function Aliran({ langkah, contoh = false }: { langkah: Langkah[]; contoh
     import('../three/adegan.ts').then(({ Adegan }) => {
       if (batal) return
       let a: Adegan
-      try { a = new Adegan(el, tenang, taruh, setKini, contoh) } catch { setGagal(true); return }
+      try { a = new Adegan(el, tenang, taruh, (i) => { setKini(i); if (!contoh) bunyi(langkah[i].jenis) }, contoh) } catch { setGagal(true); return }
       adegan.current = a
       a.ukur()
       setSiap(true)
@@ -56,7 +58,8 @@ export function Aliran({ langkah, contoh = false }: { langkah: Langkah[]; contoh
   }, [langkah, contoh])
 
   const l = langkah[kini] ?? langkah[0]
-  const rugi = langkah.slice(0, kini + 1).reduce((n, x) => n + (x.rugi ?? 0), 0)
+  const total = langkah.slice(0, kini + 1).reduce((n, x) => n + (x.rugi ?? 0), 0)
+  const rugi = useHitung(total)
 
   return (
     <figure className={'aliran' + (contoh ? ' aliran-contoh' : '')}>
@@ -74,10 +77,10 @@ export function Aliran({ langkah, contoh = false }: { langkah: Langkah[]; contoh
           <div className="datar">
             <span className="lb">Ponselmu</span>
             <span className={'lb lb-muatan j-' + l.jenis}>{l.label}</span>
-            <span className="lb lb-server">{l.jenis === 'uang' ? NAMA.rekening : l.jenis === 'sebar' ? NAMA.kontak : NAMA.server}</span>
+            <span className="lb lb-server">{l.jenis === 'tahan' ? 'Ponselmu aman' : l.jenis === 'uang' ? NAMA.rekening : l.jenis === 'sebar' ? NAMA.kontak : NAMA.server}</span>
           </div>
         )}
-        {!contoh && rugi > 0 && <p className="rugi">Uang simulasi hilang <strong>{rupiah(rugi)}</strong></p>}
+        {!contoh && total > 0 && <p className="rugi">Uang simulasi hilang <strong>{rupiah(rugi)}</strong></p>}
       </div>
       {contoh ? (
         <figcaption><strong>{RUTE_TEKS[l.jenis]}.</strong> {l.teks}</figcaption>

@@ -1,0 +1,25 @@
+{
+  "data_latih": {
+    "nyata": 2019,
+    "tulisan_sendiri": 243
+  },
+  "uji_sms_nyata": {
+    "pesan": 505,
+    "penipuan": 121,
+    "presisi": 0.872,
+    "tangkapan": 0.901,
+    "f1": 0.886,
+    "salah_tuduh": 0.042,
+    "auc": 0.974
+  },
+  "uji_modus_baru": {
+    "pesan": 40,
+    "penipuan": 20,
+    "presisi": 0.826,
+    "tangkapan": 0.95,
+    "f1": 0.884,
+    "salah_tuduh": 0.2,
+    "auc": 0.938
+  },
+  "fitur": 7862
+}

@@ -14,7 +14,7 @@ export interface Aturan {
 export interface Temuan { aturan: Aturan; nomor: number; potongan: string[] }
 export interface Potong { teks: string; nomor?: number }
 export type Tingkat = 'rendah' | 'sedang' | 'tinggi'
-export interface Hasil { skor: number; tingkat: Tingkat; temuan: Temuan[]; potong: Potong[] }
+export interface Hasil { skor: number; tingkat: Tingkat; temuan: Temuan[]; potong: Potong[]; peluang?: number }
 
 const RAHASIA = String.raw`(?:otp|pin|cvv|cvc|password|kata sandi|kode verifikasi|kode masuk|kode rahasia|m-?pin)`
 const MINTA = String.raw`(?:kirim(?:kan)?|berikan|kasih|sebut(?:kan)?|balas|infokan|informasikan|masukkan|konfirmasi(?:kan)?|bagikan|ketik|isi(?:kan)?)`
@@ -93,7 +93,13 @@ function inang(tautan: string) {
 
 interface Rentang { mulai: number; akhir: number; aturan: Aturan }
 
-export function periksa(teks: string): Hasil {
+/**
+ * Suara model dalam skor akhir. Mulai 50% model cukup untuk memberi peringatan "perlu dicurigai",
+ * dan mulai 90% cukup untuk "risiko tinggi". Model tidak pernah mengurangi tanda bahaya yang ditemukan.
+ */
+export const suaraModel = (peluang: number) => (peluang < 0.5 ? 0 : 0.3 + (peluang - 0.5) * 0.75)
+
+export function periksa(teks: string, peluang?: number): Hasil {
   const rentang: Rentang[] = []
   for (const aturan of ATURAN) {
     for (const pola of aturan.pola) {
@@ -121,6 +127,7 @@ export function periksa(teks: string): Hasil {
   // Tiap tanda menambah sisa ruang menuju 100, jadi banyak tanda kecil pun menumpuk.
   let aman = 1
   for (const a of kena) aman *= 1 - a.bobot / 100
+  if (peluang !== undefined) aman *= 1 - suaraModel(peluang)
   const skor = Math.min(99, Math.round((1 - aman) * 100))
   const tingkat: Tingkat = skor >= 60 ? 'tinggi' : skor >= 30 ? 'sedang' : 'rendah'
 
@@ -141,5 +148,5 @@ export function periksa(teks: string): Hasil {
     aturan, nomor: i + 1,
     potongan: [...new Set(rentang.filter((r) => r.aturan === aturan).map((r) => teks.slice(r.mulai, r.akhir)))],
   }))
-  return { skor, tingkat, temuan, potong }
+  return { skor, tingkat, temuan, potong, peluang }
 }

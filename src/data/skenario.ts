@@ -1,6 +1,6 @@
 export type Aksi = 'klik' | 'balas' | 'abaikan' | 'verifikasi' | 'lapor'
 export type Level = 'aman' | 'cukup' | 'kurang' | 'bahaya'
-export type JenisLangkah = 'data' | 'uang' | 'kendali' | 'sebar'
+export type JenisLangkah = 'data' | 'uang' | 'kendali' | 'sebar' | 'tahan'
 
 export interface Langkah {
   jenis: JenisLangkah
@@ -25,6 +25,10 @@ export type Lampiran = { jenis: 'berkas' | 'foto' | 'qr'; nama: string; ket: str
 export interface Skenario {
   id: string
   modus: string
+  /** Pesan sungguhan yang diselipkan supaya pemain belajar membedakan, bukan sekadar curiga. */
+  asli?: boolean
+  /** Keadaan pemain yang perlu diketahui sebelum menilai pesan. */
+  latar?: string
   pengirim: string
   nomor: string
   inisial: string
@@ -37,7 +41,7 @@ export interface Skenario {
   tanda: { judul: string; isi: string }[]
   pilihan: Record<Aksi, Pilihan>
   /** Alur bahaya yang bisa ditonton setelah pemain memilih dengan aman. */
-  contohAksi: 'klik' | 'balas'
+  contohAksi?: 'klik' | 'balas'
 }
 
 export const POIN: Record<Level, number> = { aman: 10, cukup: 6, kurang: 3, bahaya: 0 }
@@ -367,6 +371,62 @@ export const SKENARIO: Skenario[] = [
     },
   },
   {
+    id: 'resi',
+    modus: 'Pesan kurir sungguhan',
+    asli: true,
+    latar: 'Minggu lalu kamu memesan pot bunga lewat aplikasi belanja dan sudah membayarnya.',
+    pengirim: 'Rudi, kurir',
+    nomor: '+62 8xx-0000-1182',
+    inisial: 'R',
+    kanal: 'Chat',
+    jam: '12.30',
+    cuplikan: 'Siang Kak, paket pot bunganya sudah sampai',
+    pesan: [
+      'Siang Kak, saya Rudi dari Ekspedisi Lintang. [[1|Paket pot bunga dari Toko Kenanga, resi LT-0000-1182]], sudah sampai.',
+      '[[2|Sudah lunas, tidak ada biaya lagi.]] Rumahnya kosong, [[3|boleh saya titip di satpam?]]',
+    ],
+    lampiran: { jenis: 'foto', nama: 'Foto paket.jpg', ket: '0,3 MB', tanda: 4 },
+    tanda: [
+      { judul: 'Isinya cocok dengan pesananmu', isi: 'Nama barang, nama toko, dan nomor resinya disebut, jadi bisa kamu cocokkan.' },
+      { judul: 'Tidak meminta uang', isi: 'Kurir palsu biasanya berujung pada biaya tambahan. Yang ini tidak.' },
+      { judul: 'Permintaannya wajar', isi: 'Ia hanya bertanya di mana paket boleh dititipkan.' },
+      { judul: 'Lampirannya gambar biasa', isi: 'Akhiran .jpg berarti gambar. Tetap baca akhiran berkas sebelum membukanya.' },
+    ],
+    pilihan: {
+      klik: {
+        label: 'Buka fotonya',
+        detail: 'Lihat foto paket di depan pos satpam',
+        level: 'cukup',
+        judul: 'Aman, itu memang foto',
+        isi: 'Berkas .jpg tidak memasang apa-apa di ponselmu. Kurirnya masih menunggu jawaban, jadi balas juga pesannya.',
+      },
+      balas: {
+        detail: '“Boleh, titip di satpam. Terima kasih”',
+        level: 'aman',
+        judul: 'Tepat, tidak semua pesan itu penipuan',
+        isi: 'Isinya cocok dengan pesananmu dan tidak meminta uang atau data. Waspada bukan berarti menolak semua orang.',
+      },
+      abaikan: {
+        detail: 'Diamkan, takut penipuan',
+        level: 'kurang',
+        judul: 'Paketmu dibawa kembali ke gudang',
+        isi: 'Berhati-hati itu baik. Tetapi pesan ini bisa dicek dalam semenit lewat resinya, jadi tidak perlu didiamkan.',
+      },
+      verifikasi: {
+        detail: 'Cocokkan resinya di aplikasi belanja',
+        level: 'aman',
+        judul: 'Tepat, dan ternyata pesannya asli',
+        isi: 'Resi dan nama tokonya sama. Memeriksa dulu selalu aman, baik pesannya asli maupun palsu.',
+      },
+      lapor: {
+        detail: 'Laporkan nomornya ke aduannomor.id',
+        level: 'kurang',
+        judul: 'Kurir yang jujur ikut terlapor',
+        isi: 'Laporan akan paling berguna kalau tanda bahayanya jelas. Periksa dulu, baru melapor.',
+      },
+    },
+  },
+  {
     id: 'loker',
     modus: 'Lowongan kerja palsu',
     pengirim: 'HRD Graha Semesta',
@@ -616,6 +676,65 @@ export const SKENARIO: Skenario[] = [
     },
   },
   {
+    id: 'otp',
+    modus: 'SMS kode OTP sungguhan',
+    asli: true,
+    latar: 'Kamu baru saja menekan tombol bayar untuk sepatu Rp240.000 di aplikasi belanja.',
+    pengirim: 'Bank Arunika',
+    nomor: 'ARUNIKA',
+    inisial: 'A',
+    kanal: 'SMS',
+    jam: '17.05',
+    cuplikan: 'Kode OTP untuk pembayaran Rp240.000',
+    pesan: [
+      '[[1|Kode OTP 000000 untuk pembayaran Rp240.000 di Toko Langkah.]] Berlaku 5 menit.',
+      '[[2|JANGAN BERIKAN kode ini kepada siapa pun, termasuk petugas bank.]] [[3|Bukan transaksi Anda? Telepon nomor di balik kartu.]]',
+    ],
+    tanda: [
+      { judul: 'Kamu sendiri yang memintanya', isi: 'Kodenya datang tepat setelah kamu menekan bayar, dan jumlahnya cocok. Jangan hanya melihat nama pengirim, karena nama itu bisa dipalsukan.' },
+      { judul: 'Melarangmu membagikan kode', isi: 'Pesan asli menyuruhmu merahasiakan kode. Penipu menyuruhmu mengirimkannya.' },
+      { judul: 'Mengarahkan ke nomor resmi', isi: 'Tidak ada tautan. Kamu diminta menelepon nomor yang sudah tercetak di kartumu.' },
+    ],
+    pilihan: {
+      klik: {
+        label: 'Pakai kodenya',
+        detail: 'Ketik sendiri di halaman pembayaran tadi',
+        level: 'aman',
+        judul: 'Tepat, kode dipakai di tempatnya',
+        isi: 'OTP aman selama kamu sendiri yang mengetiknya, di halaman yang kamu buka sendiri.',
+      },
+      balas: {
+        label: 'Teruskan kodenya',
+        detail: 'Kirim ke penjual supaya cepat diproses',
+        level: 'bahaya',
+        judul: 'Pesannya asli, tapi kodemu bocor',
+        isi: 'Penjual tidak pernah membutuhkan OTP-mu. Begitu kode berpindah tangan, orang lain bisa menyetujui transaksi atas namamu.',
+        alur: [
+          { jenis: 'data', label: 'Kode OTP', teks: 'Kode yang kamu teruskan kini dipegang orang lain.' },
+          { jenis: 'uang', label: 'Rp1.900.000', teks: 'Kode itu dipakai untuk menyetujui transaksi yang bukan milikmu.', rugi: 1900000 },
+        ],
+      },
+      abaikan: {
+        detail: 'Biarkan kodenya kedaluwarsa',
+        level: 'cukup',
+        judul: 'Aman, hanya pembayarannya yang batal',
+        isi: 'Tidak ada yang hilang. Kamu tinggal mengulang pembayaran kalau masih mau membeli sepatunya.',
+      },
+      verifikasi: {
+        detail: 'Cocokkan jumlah dan nama toko sebelum memakainya',
+        level: 'aman',
+        judul: 'Tepat, baca dulu baru pakai',
+        isi: 'Kalau jumlah atau nama tokonya berbeda, jangan pakai kodenya dan telepon bank.',
+      },
+      lapor: {
+        detail: 'Laporkan sebagai penipuan',
+        level: 'kurang',
+        judul: 'Ini pesan asli dari bank',
+        isi: 'Kamu yang memicunya saat membayar. Yang perlu dilaporkan adalah orang yang meminta kode itu darimu.',
+      },
+    },
+  },
+  {
     id: 'diretas',
     modus: 'Akun teman diretas, minta pulsa',
     pengirim: 'Dewi (teman SMA)',
@@ -678,6 +797,11 @@ export const SKENARIO: Skenario[] = [
       },
     },
   },
+]
+
+/** Adegan pendek saat pemain menahan serangan. */
+export const TAHAN: Langkah[] = [
+  { jenis: 'tahan', label: 'Tertahan', teks: 'Pesannya berhenti di perisaimu. Data dan uangmu tetap di ponselmu.' },
 ]
 
 export const rupiah = (n: number) => 'Rp' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')

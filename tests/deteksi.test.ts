@@ -1,15 +1,21 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { periksa } from '../src/lib/deteksi.ts'
-import { SKENARIO, URUTAN_AKSI, POIN } from '../src/data/skenario.ts'
+import { readFileSync } from 'node:fs'
+import { SKENARIO, URUTAN_AKSI } from '../src/data/skenario.ts'
+import { buatModel } from '../src/lib/model.ts'
+
+const baca = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8')
+const model = buatModel(JSON.parse(baca('../src/lib/model.json')))
 
 const polos = (s: string) => s.replace(/\[\[\d+\|(.*?)\]\]/g, '$1')
 
-test('setiap skenario di permainan terbaca berisiko tinggi', () => {
+test('penipuan di permainan terbaca tinggi, pesan asli tidak', () => {
   for (const s of SKENARIO) {
     const teks = [...s.pesan.map(polos), s.lampiran?.nama ?? ''].join('\n')
-    const h = periksa(teks)
-    assert.ok(h.skor >= 60, `${s.id}: ${h.skor}`)
+    const h = periksa(teks, model.nilai(teks).peluang)
+    if (s.asli) assert.notEqual(h.tingkat, 'tinggi', `${s.id}: ${h.skor}`)
+    else assert.equal(h.tingkat, 'tinggi', `${s.id}: ${h.skor}`)
   }
 })
 
@@ -36,7 +42,8 @@ test('potongan sorotan menyusun kembali teks asli', () => {
 
 test('isi skenario lengkap dan konsisten', () => {
   assert.ok(SKENARIO.length >= 8)
-  assert.equal(SKENARIO.length * POIN.aman, 100)
+  assert.equal(SKENARIO.length, 12)
+  assert.equal(SKENARIO.filter((s) => s.asli).length, 2)
   for (const s of SKENARIO) {
     const nomor = [...s.pesan.join(' ').matchAll(/\[\[(\d+)\|/g)].map((m) => +m[1])
     if (s.lampiran?.tanda) nomor.push(s.lampiran.tanda)
@@ -47,7 +54,8 @@ test('isi skenario lengkap dan konsisten', () => {
       assert.equal(p.level === 'bahaya', !!p.alur, `${s.id}/${a}: alur hanya untuk pilihan berbahaya`)
       for (const l of p.alur ?? []) assert.equal(l.jenis === 'uang', !!l.rugi, `${s.id}/${a}`)
     }
-    assert.ok(s.pilihan[s.contohAksi].alur, s.id)
+    if (!s.asli) assert.ok(s.pilihan[s.contohAksi!].alur, s.id)
+    assert.ok(URUTAN_AKSI.some((a) => s.pilihan[a].level === 'aman'), s.id)
   }
 })
 
@@ -57,4 +65,19 @@ test('semua tautan di skenario memakai akhiran fiktif', () => {
     for (const m of JSON.stringify(s).matchAll(/\b[a-z0-9-]+\.(?:com|id|net|xyz|contoh|co|ly)\b/g))
       assert.ok(m[0].endsWith('.contoh') || izin.test(m[0]), m[0])
   }
+})
+
+test('model di peramban sama dengan model hasil pelatihan', () => {
+  for (const [teks, p] of JSON.parse(baca('./model-acuan.json')) as [string, number][])
+    assert.ok(Math.abs(model.nilai(teks).peluang - p) < 0.001, `${teks}: ${model.nilai(teks).peluang} vs ${p}`)
+})
+
+test('aturan dan model digabung pada set uji yang tidak dipakai melatih', () => {
+  const uji = baca('../ml/uji_modern.txt').split('\n').filter((l) => /^[01]\|/.test(l)).map((l) => [l.slice(2), l[0] === '1'] as const)
+  const hasil = uji.map(([t, tipu]) => ({ t, tipu, h: periksa(t, model.nilai(t).peluang) }))
+  const ditandai = hasil.filter((x) => x.tipu && x.h.tingkat !== 'rendah').length
+  const dituduh = hasil.filter((x) => !x.tipu && x.h.tingkat === 'tinggi').length
+  console.log(`penipuan ditandai ${ditandai}/${hasil.filter((x) => x.tipu).length}, pesan wajar dituduh tinggi ${dituduh}, sedang ${hasil.filter((x) => !x.tipu && x.h.tingkat === 'sedang').length} dari ${hasil.filter((x) => !x.tipu).length}`)
+  for (const x of hasil) if (x.tipu === (x.h.tingkat === 'rendah')) console.log(' ', x.tipu, x.h.skor, x.t)
+  assert.ok(ditandai >= 18 && dituduh <= 1)
 })

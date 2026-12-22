@@ -37,10 +37,10 @@ function KodeQr() {
   )
 }
 
-export function Pesan({ s, tanda = false }: { s: Skenario; tanda?: boolean }) {
+export function Pesan({ s, tanda = false, muncul = false }: { s: Skenario; tanda?: boolean; muncul?: boolean }) {
   const l = s.lampiran
   return (
-    <div className="gelembung-daftar">
+    <div className={'gelembung-daftar' + (muncul ? ' muncul' : '') + (s.asli ? ' wajar' : '')}>
       {s.pesan.map((p, i) => <p key={i} className="gelembung">{isi(p, tanda)}</p>)}
       {l && (
         <div className={'gelembung lampiran' + (tanda && l.tanda ? ' kena' : '')}>
