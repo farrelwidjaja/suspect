@@ -14,7 +14,7 @@ No account needed. Built for ForgeHacks December 2026. The app opens in Indonesi
 
 From 22 November 2024 to 30 November 2025, the Indonesia Anti-Scam Centre (IASC) received **373,129 scam reports** with **Rp8.2 trillion** in total reported losses. **Rp389.3 billion** was successfully blocked, or about 4.76 percent.
 
-Update: up to 30 November 2026, IASC recorded **780,706 reports** and **Rp950.98 billion** in blocked funds. No percentage is given for this newer period, because we found no official total of losses for it.
+Update: up to 30 November 2026, IASC recorded **780,706 reports** and **Rp950.98 billion** in blocked funds. No percentage is given for this newer period, because we found no official total of losses for it. Both sets of figures count from 22 November 2024 but end on different dates, so they should not be read as a trend.
 
 Our view: it is better to stop a scam before the money is sent than to try to block it afterwards. That is why SUSPECT exists.
 
@@ -67,7 +67,7 @@ flowchart TB
 
 Paste a suspicious message and the app returns a risk score from 0 to 100, the words that influenced the AI most and how strongly, in plain words, and an explanation of every red flag it highlights.
 
-The AI reads **Indonesian only**, because that is what it was trained on. In the English version the interface is English, the example messages stay in Indonesian with a translation, and the app says so before you start. A message in another language gets no score, rather than a misleading one. The app still lists the red flags its rules recognise and tells the user to be careful. For English these are simple patterns for common signs, and their accuracy has not been measured. For other languages only links and .apk files are recognised.
+The AI reads **Indonesian only**, because that is what it was trained on. In the English version the interface is English, the example messages stay in Indonesian with a translation, and the app says so before you start. A message in another language gets no score, rather than a misleading one. Every result states whether the message was treated as Indonesian. The app still lists the red flags its rules recognise and tells the user to be careful. For English these are simple patterns for common signs, and their accuracy has not been measured. For other languages only links and .apk files are recognised.
 
 ![Message checker with highlighted red flags](docs/message-check.png)
 

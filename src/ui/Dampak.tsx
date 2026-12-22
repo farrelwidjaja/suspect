@@ -14,7 +14,7 @@ export function Dampak({ judul }: { judul: string }) {
       <p>{t.dampakPeriode}</p>
       <dl className="angka-resmi">{t.dampak.map(([angka, arti]) => <div key={angka}><dt>{arti}</dt><dd>{angka}</dd></div>)}</dl>
       <Sumber potong={t.dampakSumber} tautan={[U.ojk, U.persen]} />
-      <div className="dampak-baru"><p>{t.dampakBaru}</p><Sumber potong={t.dampakBaruSumber} tautan={[U.ojk2026, U.periode2026]} /></div>
+      <div className="dampak-baru"><p>{t.dampakBaru}</p><Sumber potong={t.dampakBaruSumber} tautan={[U.ojk2026, U.periode2026]} /><p>{t.dampakBeda}</p></div>
       <p className="dampak-tutup">{t.dampakTutup}</p>
     </>
   )

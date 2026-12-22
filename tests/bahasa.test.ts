@@ -55,6 +55,7 @@ test('angka dampak persis sama pada kedua bahasa', () => {
 
 test('pembaruan November 2026 memuat angka dan periodenya, tanpa persentase baru', () => {
   assert.match(TEKS.id.beranda.dampakBaru, /30 November 2026.*780\.706.*Rp950,98 miliar/); assert.match(TEKS.en.beranda.dampakBaru, /30 November 2026.*780,706.*Rp950\.98 billion/)
+  assert.match(TEKS.id.beranda.dampakBeda, /jangan dibaca sebagai tren/); assert.match(TEKS.en.beranda.dampakBeda, /not be read as a trend/)
   assert.doesNotMatch(TEKS.id.beranda.dampakBaru + TEKS.en.beranda.dampakBaru, /persen|percent|%/)
 })
 

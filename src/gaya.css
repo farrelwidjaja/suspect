@@ -275,6 +275,7 @@ textarea::placeholder { color: var(--redup); }
 .nilai-angka strong { margin-right: 0.06em; font-size: 3.2rem; line-height: 1; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .t-tinggi { background: var(--bahaya); color: #fff; } .t-sedang { background: #ffd666; color: #2b1d00; } .t-rendah { background: #d6efdf; color: #06301f; } .t-asing { background: var(--biru-latar); color: #0d3666; }
 .meter { height: 8px; border-radius: 8px; background: rgb(0 0 0 / 0.18); margin: 6px 0; overflow: hidden; } .meter i { display: block; height: 100%; border-radius: 8px; background: currentColor; transition: width 0.7s var(--luncur); }
+.jalur { font-weight: 600; }
 .pendapat, .temuan-kotak { display: grid; gap: 12px; }
 .bobot { width: 100%; border-collapse: collapse; } .bobot caption { text-align: left; font-weight: 700; padding-bottom: 6px; }
 .bobot th { text-align: left; font-weight: 600; width: 38%; padding: 5px 10px 5px 0; line-height: 1.25; overflow-wrap: anywhere; } .bobot th span { display: block; font-weight: 450; color: var(--redup); font-size: var(--t-label); }

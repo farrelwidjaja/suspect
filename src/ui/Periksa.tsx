@@ -58,6 +58,7 @@ export function Periksa() {
         </form>
         <section ref={hasilRef} aria-live="polite" className="periksa-hasil">
           {!h && <div className="menunggu"><span className="keadaan-ikon"><Ikon nama="periksa" besar={28} /></span><h2>{t.menungguJudul}</h2><p>{diperiksa && model === undefined ? t.memuat : t.menunggu}</p></div>}
+          {h && <p className="jalur">{asing ? t.jalur.asing : n ? t.jalur.indonesia : t.jalur.tanpaAi}</p>}
           {h && asing && <div className="nilai t-asing"><h2>{t.asingJudul}</h2><p>{t.asingIsi}</p><p><strong>{h.temuan.length ? t.asingAda(h.temuan.length) : t.asingKosong}</strong></p></div>}
           {h && !asing && <>
             <div className={'nilai t-' + h.tingkat}>
