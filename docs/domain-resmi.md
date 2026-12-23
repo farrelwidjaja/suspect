@@ -15,6 +15,8 @@ Semua domain `.go.id` diperlakukan sebagai situs pemerintah, karena akhiran itu 
 
 ## Tidak dimasukkan
 
+Domain yang tidak bisa kami buka tidak masuk daftar, dengan satu pengecualian: kanal pelaporan resmi `ojk.go.id`, `cekrekening.id`, dan `aduannomor.id` tetap dimasukkan walau menolak dibuka, karena ke sanalah aplikasi ini mengarahkan korban untuk melapor, dan ketiganya selalu dihitung terpisah.
+
 Merek ini tidak bisa kami periksa, jadi tidak ada di daftar:
 
 - Situsnya menolak dibuka atau galat: Bank Mega, Panin, UOB, MyPertamina, UPS, Permata Bank, Traveloka, Bukalapak, Pos Indonesia.
