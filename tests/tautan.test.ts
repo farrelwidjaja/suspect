@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import { UJI_TAUTAN } from '../src/data/ai.ts'
 import { CONTOH_TAUTAN } from '../src/data/contoh.ts'
 import { readFileSync } from 'node:fs'
-import { JUMLAH_DIBUKA, JUMLAH_DOMAIN, JUMLAH_KANAL, MEREK } from '../src/data/domain.ts'
+import { BELUM_DIPERIKSA, JUMLAH_DIBUKA, JUMLAH_DOMAIN, JUMLAH_KANAL, MEREK } from '../src/data/domain.ts'
 import { TEKS } from '../src/data/teks.ts'
-import { BOBOT, bacaPuny, jarak, periksaTautan, periksaTempelan, pratinjauPendek, type IdTanda } from '../src/lib/tautan.ts'
+import { BOBOT, bacaPuny, jarak, merekTanpaPembanding, periksaTautan, periksaTempelan, pratinjauPendek, type IdTanda } from '../src/lib/tautan.ts'
 import { ANEH, ANEH_BARU, DI_LUAR_BARU, DI_LUAR_DAFTAR, PEMENDEK_BARU, RESMI, RESMI_BARU, TIRUAN, TIRUAN_BARU } from './set-tautan.ts'
 import { jumlah, ukur } from './ukur-tautan.ts'
 
@@ -83,3 +83,12 @@ test('tautan tiruan di set uji tidak bisa dibuka', () => {
   for (const [t] of [...TIRUAN, ...TIRUAN_BARU, ...PEMENDEK_BARU]) assert.ok(/\.contoh(?:[:/]|$)/.test(t) || /\[\.\]/.test(t) || /192\.0\.2|203\.0\.113|198\.51\.100|3221226219/.test(t) || t.includes('fiktifsuspect'), t)
 })
 test('jarak ejaan menghitung huruf tertukar sebagai satu', () => { assert.equal(jarak('tokopedia', 'tokopeida'), 1); assert.equal(jarak('gopay', 'gopey'), 1) })
+
+test('merek yang belum bisa diperiksa disebut di layar tanpa mengubah vonis', () => {
+  const m = (t: string) => merekTanpaPembanding(periksaTautan(t))
+  for (const [t, n] of [['https://paypal-login.contoh', 'PayPal'], ['https://paypa1.contoh/verify', 'PayPal'], ['https://\u0440aypal.contoh/login', 'PayPal'], ['https://arnazon-refund.contoh', 'Amazon'], ['https://aman.contoh/amazon/masuk', 'Amazon'], ['https://ups-paket-tertahan.contoh', 'UPS'], ['https://klaim-permatabank.contoh', 'Permata Bank'], ['https://www.linkedin.com/login', 'LinkedIn'], ['https://wise.com/login', 'Wise']] as const) assert.equal(m(t), n, t)
+  // Kata biasa, merek yang sudah punya pembanding, dan domain resmi tidak diberi keterangan ini
+  for (const t of ['https://start-ups.contoh/groups', 'https://otherwise.contoh', 'https://kaitan.contoh/ups', 'https://finance-kampus.contoh', 'https://www.ui.ac.id/', 'https://bca-paypal.contoh', 'https://www.bca.co.id/?x=paypal', 'bukan alamat']) assert.equal(m(t), undefined, t)
+  const catatan = baca('../docs/domain-resmi.md'); for (const x of BELUM_DIPERIKSA) { assert.ok(catatan.split('## Tidak dimasukkan')[1].split('## Yang sudah')[0].includes(x.nama), x.nama); assert.ok(!MEREK.some((y) => y.nama === x.nama), x.nama) }
+  assert.equal(BELUM_DIPERIKSA.length, 19)
+})

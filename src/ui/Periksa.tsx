@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ATURAN_INGGRIS } from '../data/aturan.en.ts'
+import { GABUNGAN_EN } from '../data/ai.ts'
 import { CONTOH } from '../data/contoh.ts'
 import { kenaliBahasa, useBahasa } from '../lib/bahasa.ts'
 import { periksa } from '../lib/deteksi.ts'
@@ -51,7 +52,10 @@ function PeriksaPesan() {
   const hasilRef = useRef<HTMLElement>(null)
   // Model bahasa tampilan dimuat lebih dulu, lalu model bahasa satunya, supaya keduanya tetap bekerja kalau internet diputus.
   const [model, setModel] = useState<Partial<Record<BahasaModel, Model | null>>>({})
-  const bahasa = useMemo(() => kenaliBahasa(diperiksa), [diperiksa])
+  const dikenali = useMemo(() => kenaliBahasa(diperiksa), [diperiksa])
+  // Pesan campuran bisa salah dikenali, jadi pengguna boleh menggantinya. Pilihannya hanya berlaku untuk pesan ini.
+  const [dipilih, setDipilih] = useState<BahasaModel>()
+  const bahasa = dipilih ?? dikenali
   const perlu = diperiksa && bahasa !== 'lain' ? bahasa : b
   useEffect(() => { muatModel(perlu).then((m) => setModel((x) => ({ ...x, [perlu]: m })), () => setModel((x) => ({ ...x, [perlu]: null }))).then(() => muatModel(perlu === 'en' ? 'id' : 'en')).catch(() => {}) }, [perlu])
   const asing = bahasa === 'lain', siap = asing ? null : model[bahasa]
@@ -67,6 +71,7 @@ function PeriksaPesan() {
   const arti = CONTOH[b === 'en' ? 'id' : 'en'].find((c) => c.teks === teks)?.arti
   const jalankan = (x: string) => {
     bunyi('ketuk')
+    setDipilih(undefined)
     setDiperiksa(x.trim())
     requestAnimationFrame(() => requestAnimationFrame(() => {
       const halus = !gerakTenang()
@@ -93,17 +98,24 @@ function PeriksaPesan() {
         </form>
         <section ref={hasilRef} aria-live="polite" className="periksa-hasil">
           {!h && <div className="menunggu"><span className="keadaan-ikon"><Ikon nama="periksa" besar={28} /></span><h2>{t.menungguJudul}</h2><p>{diperiksa ? t.memuat : t.menunggu}</p></div>}
-          {h && <p className="jalur"><Ikon nama="ai" besar={20} /><span>{!asing && !n ? t.jalurTanpaAi : t.jalur[bahasa]}</span></p>}
+          {h && <div className="jalur">
+            <p><Ikon nama="ai" besar={20} /><span>{!asing && !n ? t.jalurTanpaAi : t.jalur[bahasa]}</span></p>
+            <div className="ganti-bahasa" role="group" aria-labelledby="ganti-bahasa">
+              <span id="ganti-bahasa">{t.ganti}</span>
+              {(b === 'en' ? ['en', 'id'] as const : ['id', 'en'] as const).map((k) => <button key={k} type="button" aria-pressed={bahasa === k} onClick={() => { bunyi('ketuk'); setDipilih(k) }}>{t.gantiKe[k]}</button>)}
+            </div>
+          </div>}
           {h && asing && <div className="nilai t-asing"><h2>{t.asingJudul}</h2><p>{t.asingIsi}</p><p><strong>{h.temuan.length ? t.asingAda(h.temuan.length) : t.asingKosong}</strong></p></div>}
           {h && !asing && <>
-            <div className={'nilai t-' + h.tingkat} key={diperiksa}>
+            <div className={'nilai t-' + h.tingkat} key={bahasa + diperiksa}>
               <Meter skor={h.skor} tingkat={h.tingkat} dari={t.dari} />
               <div><h2>{h.skor > 0 ? t.tingkat[h.tingkat].judul : t.takAda}</h2>
                 <p>{t.tingkat[h.tingkat].isi}</p></div>
             </div>
+            {bahasa === 'en' && n && h.tingkat !== 'tinggi' && <div className="ingat-inggris"><Ikon nama="seru" besar={24} /><p><strong>{t.ingatJudul}</strong> {t.ingat(GABUNGAN_EN.penipuan - GABUNGAN_EN.ditandai, GABUNGAN_EN.penipuan)}</p></div>}
             <div className="pendapat">
               <h3>{t.pendapat}</h3>
-              {n && <div className="peta-kotak" key={'p' + diperiksa}>
+              {n && <div className="peta-kotak" key={'p' + bahasa + diperiksa}>
                 <i className="sinar" aria-hidden="true" />
                 <h4>{t.peta}</h4>
                 <PetaKata teks={diperiksa} peta={n.peta} bahasa={perlu} />

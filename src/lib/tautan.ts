@@ -2,7 +2,7 @@
  * Pemeriksa tautan. Hanya membaca tulisan alamatnya di perangkat: tautan tidak pernah dibuka dan tidak ada permintaan keluar.
  * Ini aturan yang bisa dijelaskan satu per satu, bukan AI yang dilatih, dan aplikasi mengatakannya kepada pengguna.
  */
-import { MEREK, type Merek } from '../data/domain.ts'
+import { BELUM_DIPERIKSA, MEREK, type Merek } from '../data/domain.ts'
 
 export type IdTanda = 'merek' | 'ejaan' | 'subdomain' | 'negara' | 'aksara' | 'aksaralain' | 'siluman' | 'ip' | 'pengguna' | 'skema' | 'pendek' | 'obrolan' | 'akhiran' | 'umpan' | 'umpanganda' | 'umpanjalur' | 'strip' | 'angka' | 'panjang' | 'http' | 'apk' | 'berkasganda' | 'berkasinang' | 'port' | 'alih' | 'numpang' | 'masuknumpang' | 'merekjalur' | 'rahasia' | 'asing'
 /** Golongan kata umpan, supaya alasannya bisa menjelaskan kenapa kata itu dipakai. */
@@ -282,4 +282,15 @@ export function pratinjauPendek(domain: string, jalur: string): string | undefin
   const kode = jalur.replace(/\/+$/, '')
   if (!/^\/[\w-]+$/.test(kode)) return
   return domain === 'bit.ly' ? `bit.ly${kode}+` : domain === 'tinyurl.com' ? `preview.tinyurl.com${kode}` : domain === 'is.gd' ? `is.gd${kode}-` : undefined
+}
+
+/** Nama merek yang tertulis di alamat, tetapi domain resminya belum bisa kami periksa. Hanya untuk keterangan di layar, tidak mengubah skor atau vonis. */
+export function merekTanpaPembanding(h: HasilTautan): string | undefined {
+  if (h.jenis !== 'tautan' || h.vonis === 'resmi' || h.ditiru) return
+  const rapikan = (t: string) => kerangka(t.toLowerCase()), sama = (t: string) => angkaJadiHuruf(t).replace(/[1i|]/g, 'l')
+  const kata = (t: string) => rapikan(t).split(/[^\p{L}\p{N}]+/u).filter(Boolean)
+  const situs = h.bagian.filter((x) => x.jenis === 'sub').map((x) => x.teks).join('') + h.domain
+  const inang = kata(situs), semua = [...inang, ...kata(buka(h.bagian.filter((x) => x.jenis === 'jalur' || x.jenis === 'parameter').map((x) => x.teks).join(' ')).slice(0, 2000))]
+  const label = kata(h.domain)[0], berumpan = inang.some((k) => UMPAN.includes(k))
+  return BELUM_DIPERIKSA.find((m) => m.kunci.some((k) => (m.samar ? label === k || (berumpan && inang.includes(k)) : semua.some((w) => sama(w).includes(sama(k))))))?.nama
 }

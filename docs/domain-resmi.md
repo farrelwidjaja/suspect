@@ -21,7 +21,7 @@ Merek ini tidak bisa kami periksa, jadi tidak ada di daftar:
 - Tidak bisa dibuka dengan alat yang kami pakai: LinkedIn, Binance, Wise, Western Union, PayPal, Amazon, Upwork.
 - Terbuka, tetapi judul halamannya tidak menyebut mereknya: KAI, Smartfren, Agoda.
 
-Pemeriksa tidak menganggap situs-situs ini palsu. Vonisnya "hati-hati", sama seperti domain lain yang tidak dikenal. Akibatnya, tiruan merek-merek ini tidak akan disertai domain resmi pembanding.
+Pemeriksa tidak menganggap situs-situs ini palsu. Vonisnya "hati-hati", sama seperti domain lain yang tidak dikenal. Akibatnya, tiruan merek-merek ini tidak akan disertai domain resmi pembanding. Kalau namanya tertulis di alamat, aplikasi mengatakan bahwa merek itu belum ada di daftar. Keterangan itu tidak mengubah skor atau vonis.
 
 ## Yang sudah diperiksa
 

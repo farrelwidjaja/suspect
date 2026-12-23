@@ -123,3 +123,14 @@ export const MEREK: Merek[] = [
 export const JUMLAH_DOMAIN = MEREK.reduce((n, m) => n + m.domain.length, 0)
 export const JUMLAH_KANAL = MEREK.reduce((n, m) => n + (m.kanal ? m.domain.length : 0), 0)
 export const JUMLAH_DIBUKA = JUMLAH_DOMAIN - JUMLAH_KANAL
+
+/**
+ * Merek yang sering ditiru tetapi domain resminya tidak bisa kami periksa (alasannya di docs/domain-resmi.md).
+ * Hanya dipakai untuk memberi tahu pengguna bahwa pembandingnya tidak ada. Tidak memengaruhi skor atau vonis.
+ * samar: nama yang juga kata atau singkatan biasa, jadi hanya disebut kalau berdiri sendiri di nama situs atau ditemani kata umpan.
+ */
+export const BELUM_DIPERIKSA: { nama: string; kunci: string[]; samar?: boolean }[] = [
+  { nama: 'PayPal', kunci: ['paypal'] }, { nama: 'Amazon', kunci: ['amazon'] }, { nama: 'LinkedIn', kunci: ['linkedin'] }, { nama: 'Binance', kunci: ['binance'] }, { nama: 'Western Union', kunci: ['westernunion'] }, { nama: 'Upwork', kunci: ['upwork'] },
+  { nama: 'Traveloka', kunci: ['traveloka'] }, { nama: 'Bukalapak', kunci: ['bukalapak'] }, { nama: 'Pos Indonesia', kunci: ['posindonesia', 'posind'] }, { nama: 'Permata Bank', kunci: ['permatabank'] }, { nama: 'Bank Mega', kunci: ['bankmega'] }, { nama: 'MyPertamina', kunci: ['mypertamina', 'pertamina'] }, { nama: 'Smartfren', kunci: ['smartfren'] },
+  { nama: 'Agoda', kunci: ['agoda'], samar: true }, { nama: 'Panin', kunci: ['panin', 'paninbank'], samar: true }, { nama: 'UOB', kunci: ['uob'], samar: true }, { nama: 'UPS', kunci: ['ups'], samar: true }, { nama: 'Wise', kunci: ['wise'], samar: true }, { nama: 'KAI', kunci: ['kai', 'keretaapi'], samar: true },
+]

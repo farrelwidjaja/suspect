@@ -357,7 +357,13 @@ textarea::placeholder { color: var(--redup); }
 .meter { position: relative; width: 116px; aspect-ratio: 1; } .meter svg { width: 100%; height: 100%; transform: rotate(135deg); } .meter circle { fill: none; stroke: currentColor; stroke-opacity: 0.2; stroke-width: 11; stroke-linecap: round; } .meter .isi { stroke-opacity: 1; }
 .m-tinggi .isi { stroke: #ffc83d; } .m-sedang .isi { stroke: #a13d00; } .m-rendah .isi { stroke: #00875f; } .m-ai { color: var(--kobalt-tua); } .m-ai .isi { stroke: var(--kobalt); }
 .nilai-angka { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; } .nilai-angka strong { font-size: 2.3rem; line-height: 1; font-weight: 800; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; } .nilai-angka span { font-size: 0.82rem; font-weight: 600; line-height: 1.2; max-width: 6.4em; }
-.jalur { font-weight: 600; display: flex; gap: 10px; align-items: flex-start; } .jalur svg { flex: none; margin-top: 2px; color: var(--kobalt); }
+.jalur { display: grid; gap: 10px; } .jalur > p { font-weight: 600; display: flex; gap: 10px; align-items: flex-start; }
+.ganti-bahasa { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .ganti-bahasa > span { color: var(--redup); font-size: 0.97rem; margin-right: 2px; } @media (max-width: 639px) { .ganti-bahasa > span { flex: 1 0 100%; } }
+.ganti-bahasa button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: #fff; box-shadow: inset 0 0 0 1.5px #c5d6cc; font-weight: 600; font-size: 0.97rem; cursor: pointer; } .ganti-bahasa button[aria-pressed='true'] { background: var(--kobalt); color: #fff; box-shadow: none; }
+.ingat-inggris { display: grid; grid-template-columns: auto 1fr; gap: 12px; background: var(--awas-latar); color: #4d2f00; border-radius: 22px; padding: 16px 18px; } .ingat-inggris svg { margin-top: 1px; }
+.tanpa-banding { background: var(--awas-latar); color: #4d2f00; display: grid; gap: 8px; }
+.tanda-baris { display: block; width: fit-content; margin-top: 5px; padding: 3px 10px; border-radius: 10px; background: var(--awas-latar); color: #4d2f00; font-size: 0.9rem; font-weight: 600; }
+.jalur svg { flex: none; margin-top: 2px; color: var(--kobalt); }
 .pendapat, .temuan-kotak { display: grid; gap: 14px; }
 .peta-kotak { position: relative; overflow: hidden; display: grid; gap: 10px; background: #f3f6ff; border-radius: 20px; padding: 16px; }
 .bobot { width: 100%; border-collapse: collapse; } .bobot caption { text-align: left; font-weight: 700; padding-bottom: 6px; }

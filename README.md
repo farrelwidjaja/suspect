@@ -70,7 +70,7 @@ flowchart TB
 
 Paste a suspicious message and the app returns a risk score from 0 to 100, the words that influenced the AI most and how strongly, in plain words, and an explanation of every red flag it highlights.
 
-It reads **English and Indonesian**. The app recognises the language of the message you paste, says which one it found, and uses the model trained for that language. The reasons appear in the language of the interface, whatever language the message is in. A message in any other language gets no score rather than a misleading one: the app says plainly that the language is not supported yet, and still lists the red flags its rules recognise.
+It reads **English and Indonesian**. The app recognises the language of the message you paste, says which one it found, and uses the model trained for that language. If a mixed message is recognised wrongly, one tap checks it as the other language. The reasons appear in the language of the interface, whatever language the message is in. A message in any other language gets no score rather than a misleading one: the app says plainly that the language is not supported yet, and still lists the red flags its rules recognise.
 
 ![Message checker with highlighted red flags](docs/message-check.png)
 
@@ -115,6 +115,7 @@ Many scams are not a message but a site: a copy that looks right under an addres
 - takes the whole address apart (connection, subdomain, owner's domain, ending, page and extra data) and highlights who really owns the site
 - recognises the brand being copied and puts the official domain next to it, with a button that opens the official site from our list
 - explains every reason in plain language: lookalike spelling, added words, hyphens, a brand in the subdomain, letters from other alphabets, raw IP addresses, sign-in, prize and bill bait, files in disguise such as `.jpg.apk`, and sign-in pages on free hosting
+- says so when an address contains a well-known brand whose official domain we could not verify, such as PayPal or Amazon, so a missing comparison is not mistaken for a clean result
 - gives one of three verdicts: **official**, **caution** or **dangerous**. An unknown domain is always a caution, and no link is ever called certainly safe
 - explains that a short link hides its destination, and how to check it without opening it
 

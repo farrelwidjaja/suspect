@@ -50,9 +50,10 @@ export function TentangAi() {
         <div className="tabel-uji"><table>
           <thead><tr>{t.kolom.map((k) => <th key={k} scope="col">{k}</th>)}</tr></thead>
           <tbody>{([[t.barisSms, UJI.uji_sms_nyata], [t.barisBaru, UJI.uji_modus_baru], [t.barisSmsEn, UJI_EN.uji_sms_nyata], [t.barisBaruEn, UJI_EN.uji_modus_baru]] as const).map(([nama, u]) => (
-            <tr key={nama}><th scope="row">{nama}</th>{[ribu(u.pesan), persen(u.tangkapan), persen(u.presisi), persen(u.salah_tuduh)].map((x, i) => <td key={i} data-label={t.kolom[i + 1]}>{x}</td>)}</tr>
+            <tr key={nama}><th scope="row">{nama}{nama === t.barisSmsEn && <span className="tanda-baris">{t.terlaluBagus}</span>}</th>{[ribu(u.pesan), persen(u.tangkapan), persen(u.presisi), persen(u.salah_tuduh)].map((x, i) => <td key={i} data-label={t.kolom[i + 1]}>{x}</td>)}</tr>
           ))}</tbody>
         </table></div>
+        <p className="catatan"><strong>{t.barisSmsEn}:</strong> {t.terlaluBagusKet}</p>
       </section>
 
       <section><h2>{t.tautanJudul}</h2><p>{t.tautanIsi}</p>

@@ -4,7 +4,7 @@ import { JUMLAH_DIBUKA, JUMLAH_DOMAIN, MEREK } from '../data/domain.ts'
 import { useBahasa } from '../lib/bahasa.ts'
 import { gerakTenang } from '../lib/gerak.ts'
 import { bunyi } from '../lib/suara.ts'
-import { periksaTempelan, pratinjauPendek, type HasilTautan, type Vonis } from '../lib/tautan.ts'
+import { merekTanpaPembanding, periksaTempelan, pratinjauPendek, type HasilTautan, type Vonis } from '../lib/tautan.ts'
 import { Ikon } from './Ikon.tsx'
 import type { Titipan } from './Periksa.tsx'
 
@@ -46,6 +46,7 @@ export function PeriksaTautan({ awal }: { awal?: Titipan }) {
     requestAnimationFrame(() => requestAnimationFrame(() => hasilRef.current?.scrollIntoView({ behavior: gerakTenang() ? 'auto' : 'smooth', block: 'nearest' })))
   }
   const merek = h.jenis === 'tautan' ? (h.vonis !== 'resmi' && h.ditiru) || MEREK.find((m) => m.nama === h.resmi) : undefined
+  const tanpaPembanding = merekTanpaPembanding(h)
   const pratinjau = h.jenis === 'tautan' && h.pendek ? pratinjauPendek(h.domain, h.bagian.find((x) => x.jenis === 'jalur')?.teks ?? '') : undefined
   return (
     <div className="periksa-kolom">
@@ -80,6 +81,7 @@ export function PeriksaTautan({ awal }: { awal?: Titipan }) {
               <p className="catatan">{t.banding.ket}</p>
             </div>
           )}
+          {tanpaPembanding && <div className="kartu tanpa-banding"><h3>{t.tanpaBanding.judul(tanpaPembanding)}</h3><p>{t.tanpaBanding.isi(tanpaPembanding)}</p></div>}
           <div className="kartu bedah">
             <h3>{t.bedah}</h3>
             <p className="alamat-urai" key={diperiksa}>{h.bagian.map((x, i) => <span key={i} className={'u-' + x.jenis} style={{ animationDelay: `${i * 90}ms` }}>{potong(x.teks, 160)}</span>)}</p>
