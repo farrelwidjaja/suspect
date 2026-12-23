@@ -70,7 +70,7 @@ const ID = {
 
   pesan: {
     dari: 'Pesan dari ', smsDari: 'SMS dari ', hariIni: 'Hari ini', kembali: 'Kembali ke kotak masuk',
-    tanya: 'Apa yang kamu lakukan?', sebentar: 'Baca dulu pesannya', dariSepuluh: (n: number) => `${n} dari 10 poin`, pilihanmu: 'Pilihanmu: ',
+    tanya: 'Apa yang kamu lakukan?', lewati: 'Lewati', lewatiPenuh: 'Lewati, tampilkan semua pesan sekarang', sebentar: 'Baca dulu pesannya', dariSepuluh: (n: number) => `${n} dari 10 poin`, pilihanmu: 'Pilihanmu: ',
     intip: { berkas: 'Lihat yang terjadi kalau kamu membuka berkasnya', qr: 'Lihat yang terjadi kalau kamu membayarnya', tautan: 'Lihat yang terjadi kalau kamu mengeklik tautannya', balas: 'Lihat yang terjadi kalau kamu menurutinya' },
     tanda: 'Tanda bahaya di pesan ini', wajar: 'Kenapa pesan ini wajar',
     lebihBaik: 'Lebih baik:', laluLapor: (t: string) => `${t}, lalu laporkan.`,
@@ -313,7 +313,7 @@ const EN: Teks = {
 
   pesan: {
     dari: 'Message from ', smsDari: 'SMS from ', hariIni: 'Today', kembali: 'Back to the inbox',
-    tanya: 'What do you do?', sebentar: 'Read the message first', dariSepuluh: (n) => `${n} of 10 points`, pilihanmu: 'Your choice: ',
+    tanya: 'What do you do?', lewati: 'Skip', lewatiPenuh: 'Skip, show all messages now', sebentar: 'Read the message first', dariSepuluh: (n) => `${n} of 10 points`, pilihanmu: 'Your choice: ',
     intip: { berkas: 'See what happens if you open the file', qr: 'See what happens if you pay', tautan: 'See what happens if you tap the link', balas: 'See what happens if you do as they say' },
     tanda: 'Red flags in this message', wajar: 'Why this message is genuine',
     lebihBaik: 'Better:', laluLapor: (t) => `${t}, then report it.`,

@@ -19,6 +19,8 @@ export function Hasil({ jawaban, ulang }: { jawaban: Jawaban; ulang: () => void 
   return <Selesai jawaban={jawaban} ulang={ulang} />
 }
 
+/** Mulai skor ini hasilnya dirayakan dengan piala dan pita. */
+const RAYAKAN = 50
 const WARNA_PITA = ['#ffc83d', '#ff5a4f', '#2ad1e8', '#ffffff', '#7be0b0', '#ff8a3d']
 /** Perayaan singkat, satu kali, tanpa menghalangi isi layar. Untuk skor di bawah 50 tidak dirayakan, karena pemain baru saja banyak tertipu. */
 function Pita() {
@@ -83,10 +85,11 @@ function Selesai({ jawaban, ulang }: { jawaban: Jawaban; ulang: () => void }) {
   return (
     <main className="halaman hasil">
       <div className="hasil-atas">
-        {skor >= 50 && <Pita />}
+        {skor >= RAYAKAN && <Pita />}
         <section ref={plat} className={'sertifikat s-' + tingkat} onPointerMove={miring} onPointerLeave={tegak}>
           <i className="kilap" aria-hidden="true" />
-          <span className="medali" aria-hidden="true"><Ikon nama="piala" besar={30} /></span>
+          {/* Piala hanya untuk skor yang dirayakan, sama seperti pitanya */}
+          {skor >= RAYAKAN && <span className="medali" aria-hidden="true"><Ikon nama="piala" besar={30} /></span>}
           <h1>{t.judul}</h1>
           <div className="dial">
             <svg viewBox="0 0 240 240" aria-hidden="true">{level.map((l, i) => <path key={i} d={busur(i, level.length, 120, 106)} stroke={WARNA_DIAL[l]} style={{ animationDelay: `${i * 70}ms` }} />)}</svg>

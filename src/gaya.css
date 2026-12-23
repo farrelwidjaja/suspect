@@ -241,13 +241,15 @@ sup { display: inline-grid; place-items: center; min-width: 1.6em; height: 1.6em
 
 /* Pilihan: di ponsel duduk di bagian bawah layar, dalam jangkauan ibu jari */
 .pilihan { padding: 20px 12px calc(16px + var(--aman-bawah)); display: grid; gap: 8px; background: var(--kartu); border-radius: 28px 28px 0 0; margin-top: -14px; position: relative; box-shadow: 0 -18px 40px -30px rgb(15 42 32 / 0.6); }
-.pilihan h3 { margin: 0 6px 4px; }
-.pilihan button { display: flex; align-items: center; gap: 13px; text-align: left; padding: 8px 14px 8px 8px; min-height: 62px; background: var(--cekung); border: 0; box-shadow: inset 0 0 0 1.5px #c5d6cc; border-radius: 20px; cursor: pointer; line-height: 1.32; font-size: 0.95rem; transition: opacity 0.3s, background 0.18s, box-shadow 0.18s, transform 0.2s var(--luncur); }
-.pilihan button:hover:enabled { box-shadow: inset 0 0 0 2px var(--plat); background: #fff; transform: translateY(-1px); } .pilihan button:active:enabled { transform: scale(0.98); }
+.pilihan-kepala { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: 0 6px; } .pilihan-kepala h3 { margin: 0; outline-offset: 6px; }
+/* Tingginya sudah disiapkan oleh .pilihan-kepala, jadi hilangnya tombol tidak menggeser apa pun */
+.lewati-jeda { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px 0 18px; border: 0; border-radius: 22px; background: var(--kobalt-latar); color: #14216e; font-weight: 700; font-size: 1rem; cursor: pointer; }
+.pilihan > button { display: flex; align-items: center; gap: 13px; text-align: left; padding: 8px 14px 8px 8px; min-height: 62px; background: var(--cekung); border: 0; box-shadow: inset 0 0 0 1.5px #c5d6cc; border-radius: 20px; cursor: pointer; line-height: 1.32; font-size: 0.95rem; transition: opacity 0.3s, background 0.18s, box-shadow 0.18s, transform 0.2s var(--luncur); }
+.pilihan > button:hover:enabled { box-shadow: inset 0 0 0 2px var(--plat); background: #fff; transform: translateY(-1px); } .pilihan > button:active:enabled { transform: scale(0.98); }
 .pilihan strong { display: block; font-size: 1.02rem; }
 .pilihan-ikon { flex: none; width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; color: #fff; background: var(--plat); transition: transform 0.3s var(--lenting); }
-.pilihan button:nth-of-type(1) .pilihan-ikon { background: #c22a3a; } .pilihan button:nth-of-type(2) .pilihan-ikon { background: #8a5a00; } .pilihan button:nth-of-type(3) .pilihan-ikon { background: #56697a; } .pilihan button:nth-of-type(4) .pilihan-ikon { background: var(--plat); } .pilihan button:nth-of-type(5) .pilihan-ikon { background: var(--kobalt); }
-.pilihan button:disabled { opacity: 0.4; cursor: default; }
+.pilihan > button:nth-of-type(1) .pilihan-ikon { background: #c22a3a; } .pilihan > button:nth-of-type(2) .pilihan-ikon { background: #8a5a00; } .pilihan > button:nth-of-type(3) .pilihan-ikon { background: #56697a; } .pilihan > button:nth-of-type(4) .pilihan-ikon { background: var(--plat); } .pilihan > button:nth-of-type(5) .pilihan-ikon { background: var(--kobalt); }
+.pilihan > button:disabled { opacity: 0.4; cursor: default; }
 .pilihan .ditekan { background: #fff; box-shadow: inset 0 0 0 2.5px var(--plat); } .pilihan .ditekan .pilihan-ikon { transform: scale(1.12) rotate(-6deg); }
 
 .vonis { position: relative; overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; padding: 22px var(--tepi); color: #fff; }
@@ -316,7 +318,6 @@ mark.aktif .alamat { color: inherit; }
 .sertifikat::before { content: ''; position: absolute; inset: 10px; border-radius: 24px; border: 1.5px solid rgb(255 214 110 / 0.75); pointer-events: none; }
 .kilap { position: absolute; inset: 0; z-index: -1; background: radial-gradient(18rem 18rem at var(--kx) var(--ky), rgb(255 255 255 / 0.28), transparent 62%); }
 .medali { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; color: #4a2f00; background: linear-gradient(150deg, #fff0b8, #ffc83d 45%, #e09a00); box-shadow: 0 0 0 5px rgb(255 200 61 / 0.25), 0 14px 26px -10px rgb(0 0 0 / 0.7); animation: cap 0.6s 0.5s var(--lenting) backwards; }
-.s-pemula .medali { background: linear-gradient(150deg, #eef3f1, #b9c9c1); box-shadow: 0 0 0 5px rgb(255 255 255 / 0.16); color: #24453a; }
 .sertifikat h1 { font-size: 1.35rem; letter-spacing: -0.02em; }
 .dial { position: relative; width: min(230px, 64vw); aspect-ratio: 1; margin: 4px 0 2px; }
 .dial svg { position: absolute; inset: 0; } .dial path { fill: none; stroke-width: 14; stroke-linecap: round; animation: muncul 0.35s backwards; }
@@ -447,7 +448,7 @@ textarea::placeholder { color: var(--redup); }
   .baca { background: var(--kartu); border-radius: 36px; overflow: clip; box-shadow: var(--bayang-tinggi); min-height: calc(100dvh - 116px); display: flex; flex-direction: column; } .baca.kosong { display: grid; place-items: center; }
   .baca-kepala { padding: 16px 28px; } .kembali { display: none; }
   .percakapan { padding: 22px 28px 44px; flex: 1; } .percakapan .gelembung { font-size: 1.04rem; }
-  .pilihan { padding: 26px 28px 30px; grid-template-columns: 1fr 1fr; gap: 12px; } .pilihan h3 { grid-column: 1 / -1; margin: 0 0 2px; } .pilihan button { min-height: 74px; } .pilihan button:last-child { grid-column: 1 / -1; }
+  .pilihan { padding: 26px 28px 30px; grid-template-columns: 1fr 1fr; gap: 12px; } .pilihan-kepala { grid-column: 1 / -1; margin: 0; } .pilihan > button { min-height: 74px; } .pilihan > button:last-child { grid-column: 1 / -1; }
   .vonis { padding: 30px 32px; gap: 22px; } .vonis h3 { font-size: 2rem; } .vonis-lencana { width: 68px; height: 68px; border-radius: 24px; }
   .panggung { height: 460px; }
   .baca .aliran figcaption { padding: 12px 18px 18px; }
