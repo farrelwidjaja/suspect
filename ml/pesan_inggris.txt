@@ -1,0 +1,458 @@
+# English messages written for this project. 0 = genuine, 1 = scam. Every name, number and link is fictional.
+0|Your one-time code is 482913. Never share it with anyone, including our staff.
+0|604218 is your verification code. It expires in 10 minutes. Do not share this code.
+0|Use 771205 to sign in to your account. If you did not request this, you can ignore this message.
+0|Your login code: 330914. We will never call to ask for it.
+0|Security code 558210. Only enter this on our website or app. Don't give it to anyone.
+0|Your passcode for the payment of $42.10 to Green Grocer is 118842. If you didn't make this purchase, call the number on the back of your card.
+0|OTP for your transaction of Rs. 1,250 at Metro Mart is 902144. Do not share it with anyone. The bank never asks for your OTP.
+0|We noticed a new sign-in to your account from Chrome on Windows. If this was you, no action is needed.
+0|Your password was changed at 14:05. If this wasn't you, open the app and go to Settings, then Security.
+0|You asked to reset your password. The code is 220731. If you did not ask for it, your account is still safe and you can ignore this.
+0|Your card ending 4821 was used for $18.40 at Corner Cafe on 12 May.
+0|A payment of £35.00 to City Gym left your account today. Your balance is £612.44.
+0|You have received $250.00 from Daniel Moore. It is now available in your account.
+0|Your salary of $2,480.00 has been credited to account ending 7710.
+0|Your credit card statement is ready. The minimum payment is $35, due on 28 June. View it in the app.
+0|Reminder: your credit card payment of $120.55 is due on Friday. Autopay is on, so you don't need to do anything.
+0|Your direct debit of £48.20 to Northline Energy will be taken on 1 March.
+0|Transfer successful. You sent $75.00 to Maya Collins. Reference: dinner.
+0|Your new debit card is on its way and should arrive in 5 to 7 working days. Activate it in the app when you get it.
+0|Scam warning from your bank: we will never ask you to move money to a safe account. If someone does, hang up.
+0|Stay safe: criminals may pretend to be us. We never text links asking for your password or PIN.
+0|Your fixed deposit has matured. Visit any branch or open the app to choose what to do next.
+0|Your branch on Hill Street will be closed on Monday for the public holiday. The app and ATMs work as usual.
+0|Thanks for calling us today. How did we do? Reply with a number from 1 to 5. Texts are free.
+0|Your parcel was delivered today at 13:22 and left with your neighbour at number 14.
+0|Your parcel is out for delivery and will arrive between 10:15 and 12:15 today. No need to be in, we can leave it in your safe place.
+0|We've received your return. Your refund of $39.99 will reach your card in 3 to 5 business days.
+0|Your order #48210 has shipped. Track it in the app or at parcel-line.contoh/track.
+0|Hi, your groceries are arriving between 6 and 7 pm. Your driver is Tom. There is one substitution: semi-skimmed milk instead of whole.
+0|Your click and collect order is ready. Bring your order number and photo ID to the desk by Saturday.
+0|Sorry we missed you. We left your parcel at the post office on King Street. Please bring ID to collect it.
+0|Your package is delayed because of the weather. The new delivery date is Thursday. We're sorry about that.
+0|Your driver is 3 stops away.
+0|Your takeaway has been picked up and is on its way. Track your rider in the app.
+0|Your ride is arriving in 2 minutes. White Toyota, plate ends in 442. Driver: Samuel.
+0|Receipt for your trip: $14.20, charged to your saved card. Thanks for riding with us.
+0|Reminder: you have an appointment with Dr. Lewis on Tuesday 4 June at 9:30 am. Reply C to confirm or R to reschedule.
+0|Your dental check-up is due. Call us on the usual number to book a time that suits you.
+0|Your prescription is ready to collect at Park Pharmacy. We are open until 7 pm.
+0|Your blood test results are back and look normal. The doctor will discuss them at your next visit.
+0|Your eye test is tomorrow at 11:00. Please bring your current glasses.
+0|The clinic is running about 20 minutes late today. Sorry for the wait.
+0|Vaccination clinic this Saturday from 9 am to 1 pm at the community hall. No booking needed.
+0|Your vet appointment for Bella is confirmed for Friday at 4:15 pm.
+0|School will close at 1 pm today because of the storm. Please collect your child from the main gate.
+0|Reminder: parents' evening is on Wednesday from 5 to 8 pm. Book your slots on the school portal.
+0|Please send Leo in with a packed lunch tomorrow for the museum trip.
+0|Year 5 swimming starts on Monday. Children need a towel, goggles and a hat.
+0|The library books you borrowed are due back on 14 October. You can renew them online or at the desk.
+0|Your car is ready to pick up. The total is $310 for the service and two new tyres. We close at 5:30.
+0|Your car insurance renews on 3 August. Your documents are in your online account. You don't need to do anything if you're happy.
+0|Your vehicle's annual inspection is due next month. Book at any approved garage.
+0|Boarding for flight GA 512 to Denpasar starts at 18:40 at gate 7.
+0|Your flight on 9 July now departs at 07:55 instead of 07:30. Your booking is unchanged.
+0|Online check-in is open for your flight tomorrow. Check in through the app.
+0|Your hotel booking is confirmed for two nights from 12 April. Check-in is from 3 pm. We look forward to seeing you.
+0|Your train tickets are in the app. Platform numbers appear 20 minutes before departure.
+0|Your table for four is booked for 7:30 pm on Saturday. Call us if your plans change.
+0|Tickets for tonight's show are attached to your account. Doors open at 7.
+0|Your electricity bill is $84.10, due on 20 September. Pay in the app or at any counter you normally use.
+0|Planned maintenance: water will be off on Oak Road from 9 am to 2 pm on Thursday. Sorry for the trouble.
+0|Your internet will be upgraded overnight between 1 and 4 am. You may lose connection for a few minutes.
+0|You've used 80% of your data this month. Your allowance renews on the 1st.
+0|Your phone plan renews tomorrow for $15. Make sure you have enough credit, or change your plan in the app.
+0|Your top-up of $10 was successful. Thank you.
+0|Polling stations are open today from 7 am to 10 pm. Bring photo ID.
+0|Your passport application has been received. Processing takes about three weeks. We will text you when it is posted.
+0|Your tax return has been received. You can check its status by signing in to your account the way you usually do.
+0|Rubbish collection moves to Wednesday this week because of the holiday.
+0|Severe weather warning for your area until 9 pm. Stay indoors if you can and avoid flooded roads.
+0|Your membership renews on 5 January for $29. You can cancel any time in your account settings.
+0|Our winter sale starts today. Up to 30% off coats and boots in all stores until Sunday. Reply STOP to opt out.
+0|Members get early access this weekend: 20% off everything in store with your loyalty card. Text STOP to opt out.
+0|New season trainers just landed. Come and try them at our Market Street store.
+0|Happy birthday from all of us at Bean House! Show this text for a free coffee this week.
+0|You have earned 120 points. You can use them at the till on your next visit.
+0|Thanks for your order! We'll text you when it's on its way.
+0|Your subscription has been cancelled as you asked. You can keep watching until 30 November.
+0|Your free trial ends in 3 days. After that it's $9.99 a month. Cancel any time in Settings.
+0|Your appointment with the bank adviser is confirmed for Monday at 10. Please bring your ID.
+0|Thank you for your application. We'd like to invite you to an interview at our office on 18 March at 2 pm. Please reply to confirm.
+0|Thanks for applying. We've decided to go ahead with other candidates this time, and we wish you well.
+0|Your payslip for October is now available on the HR portal.
+0|Reminder: please submit your timesheet by 5 pm today.
+0|The office is closed on Friday. Please take your laptop home on Thursday.
+0|Hi team, the 3 pm meeting has moved to room 4B. Same link for those joining online.
+0|Can you send me the updated slides before lunch? I'll add the numbers from finance.
+0|Running 10 minutes late, sorry. Please start without me.
+0|I've shared the budget sheet with you. Have a look when you get a chance, no rush.
+0|Could you approve my leave request in the system when you have a minute? Thanks!
+0|The client signed the contract this morning. Great work everyone.
+0|Don't forget the fire drill at 11. Leave by the stairs, not the lift.
+0|Hey, are we still on for dinner tonight?
+0|I'm at the station, where are you?
+0|Happy birthday! Hope you have a brilliant day. See you on Saturday.
+0|Mum, I'll be home around 8. Can you save me some dinner?
+0|Hi Mum, landed safely. The weather is lovely here. Will call you tonight.
+0|Dad, can you pick me up from practice at 6? Coach says we finish early.
+0|Love you, have a good day at work.
+0|Can you grab milk and eggs on your way home?
+0|I got a new phone case, look how cute it is!
+0|My phone is about to die, I'll text you when I get home.
+0|My phone was playing up earlier, sorry I missed your call. What's up?
+0|I got a new number with my new job but I'll keep this one too. Call me on whichever you like.
+0|Thanks for lending me the money last week. I've just sent it back to you, let me know when it arrives.
+0|You owe me $12 for pizza, no rush, whenever is fine.
+0|I paid the electrician, it was 90 in the end. We can split it when I see you.
+0|Can you send me your bank details again so I can pay you back for the tickets? I'll call you first to check.
+0|I've transferred the rent for May. Could you confirm when you see it?
+0|Hi, it's your landlord. The plumber is coming on Thursday at 10. Is someone going to be home?
+0|Hi, is the bike still for sale? I could come and look at it tomorrow after work and pay in cash.
+0|Yes, the sofa is still available. You can come and see it any evening this week.
+0|Great, see you at 6 outside the coffee shop. I'll be wearing a red jacket.
+0|Hello, this is Anna from the flower shop. Your bouquet is ready and we close at 6 today.
+0|Hi, it's Mark from the garage. We found a problem with the brakes. Give us a call when you can.
+0|Hi, this is Priya from next door. Your cat is in our garden again, she's fine!
+0|Is it OK if the kids stay over on Friday? We'll drop them back on Saturday morning.
+0|Thank you so much for the gift, the kids love it!
+0|Congratulations on the new job! You deserve it. Drinks on me this Friday.
+0|Congratulations to you both! What wonderful news about the baby.
+0|We won! 3-1 in the end. What a match.
+0|I've booked the tickets for the concert, your seat is next to mine.
+0|Don't forget to lock the back door before you leave.
+0|Can you call Grandma? She says her tablet isn't working again.
+0|If anyone texts you asking for a code, don't give it to them. It happened to my uncle last week.
+0|Be careful, someone is sending fake messages pretending to be me. I would never ask you for money by text.
+0|Do you want to join our book club? We meet on the first Tuesday of the month at the library.
+0|Yoga is cancelled tonight, the teacher is ill. Back to normal next week.
+0|Football training is moved to pitch 2. Bring a dark and a light shirt.
+0|I saw the photos, they're beautiful. Can you send me the one with the whole family?
+0|Your photos are ready to collect at the shop. The total is $22.
+0|Thank you for your donation of $25. Your receipt has been emailed to you.
+0|Your gift card balance is $18.50. It has no expiry date.
+0|We're sorry you had a problem with your order. We've refunded you $12.40. You don't need to do anything.
+0|Your warranty registration is complete. Keep your receipt somewhere safe.
+0|Your application for a parking permit has been approved. The permit starts on 1 April.
+0|Your loan repayment of $210 was received on 5 June. Thank you.
+0|Your mortgage payment will change from July because interest rates changed. A letter with the details is in the post.
+0|We've paused your card because you reported it lost. A new one is on its way to your home address.
+0|You turned off notifications for card payments. You can turn them back on in the app at any time.
+0|Did you just try to pay $310.00 at Home Depot? Reply YES or NO. We will never ask for your PIN or password.
+0|We declined a payment of $890 on your card ending 1120 because it looked unusual. If it was you, reply Y and try again.
+0|Your ID document expires next month. Please bring a new one to any branch when you have it.
+0|Important: our phone lines are down this morning. Please use chat in the app instead.
+0|Reminder: the course fee of $150 is due by the first day of term. You can pay at the front desk.
+0|Your exam results are available from 8 am on Thursday in the student portal.
+0|Orientation starts at 9 am in the main hall. Lunch is included.
+0|Your visa appointment is on 22 May at 10:20. Bring your passport, a photo and the confirmation letter.
+0|Your toll account was charged $6.30 for a trip on 14 June. Your balance is $33.70.
+0|Your bus pass expires in 7 days. You can renew it at the station or in the app.
+0|Your donation appointment is on Saturday at 10. Drink plenty of water and eat before you come.
+0|Hi, it's Ben from table tennis. Are you free to play on Thursday evening?
+0|Do you still need help moving on Sunday? I can bring the van at 10.
+0|I'm sending you the address now. It's the blue door, second floor.
+0|What time does the shop close today?
+0|Sorry, who is this? I've lost my contacts.
+0|I think you have the wrong number, but no worries.
+0|The wifi password for the guest room is on the fridge.
+0|The keys are with the porter. Tell him you're staying in 3C.
+0|Your repair is booked for Monday between 8 and 12. The engineer will call you half an hour before.
+0|Your invoice for March is attached. Payment terms are 30 days as usual. Thanks for your business.
+0|Hi, just checking you got my invoice from last week. Happy to resend it if not.
+0|We've updated our terms. The main change is how we handle returns. You can read them on our website.
+0|You're in the queue for tickets. Keep this page open and don't refresh.
+0|You signed in with a new device. Approve it in the app if it was you.
+0|Your two-step verification is now on. Keep your backup codes somewhere safe and private.
+0|Your storage is 90% full. Delete some files or choose a bigger plan in Settings.
+0|Your order from Lin's Kitchen is being prepared. Estimated arrival 19:45.
+0|Hi, your food is at the reception. Enjoy your meal!
+0|Your account manager has changed. From Monday your contact is Julia Grant. Nothing else changes.
+0|The bank will be closed on Monday. Cash machines and the app will work as normal.
+0|Your cheque for $480 has cleared.
+0|Your refund request was approved. $56.00 will return to the card you paid with. No action needed.
+0|Free eye test for children this month at all our stores. Book in store or by phone.
+0|We're hiring baristas for our Bridge Street cafe. Drop off your CV in person or email it to us.
+0|The job starts on 1 September. Your contract is in the post, please sign it and bring it on your first day.
+0|I invested in an index fund ten years ago and it's been slow but fine. Talk to a licensed adviser first.
+0|Bitcoin is down again today, glad I only put in what I could afford to lose.
+0|Can you lend me your drill this weekend?
+0|Hi love, could you transfer me 40 for the school trip when you get a sec? I'll remind you tonight at home.
+0|Hey, I sent you the money for the gig, check your account when you can.
+0|I've left your birthday present with your sister, she'll bring it on Sunday.
+1|Hi Mum, my phone fell in the sink, this is my temporary number. Can you message me on here please? x
+1|Hey Dad, it's me. I broke my phone so I'm using a friend's. I need to pay a bill today, can you help? I'll pay you back tomorrow.
+1|Mum I've got a new number, save it. I can't get into my banking app on this phone. Could you pay something for me quickly?
+1|Grandma it's me. I had an accident and I need money for the hospital right now. Please don't tell Mum, she'll panic.
+1|Hi, it's your son. I'm stuck abroad and lost my wallet. Send 600 to my friend's account and I'll explain later.
+1|I'm in a meeting and can't talk. I need you to buy 5 gift cards for clients. Scratch them and send me photos of the codes. Keep it quiet for now.
+1|This is your manager. Are you free? I need a quick favour, buy some vouchers and I will reimburse you this afternoon.
+1|Hello, please update our bank account for the next invoice. The old account is being audited. New details are below, pay today please.
+1|Hi, I'm Sarah from a recruitment agency. We have a part-time remote job, 1 hour a day, $150 to $400 daily. Message me on WhatsApp if interested.
+1|Like hotel photos and get paid $5 per like. No experience, no interview. Withdraw the same day. Add our receptionist on Telegram.
+1|Your resume was recommended by several agencies. Flexible work from home, train for free, daily pay from 200 dollars. Reply YES for details.
+1|To unlock the next set of tasks you need to top up 100 USDT. You will get it back with 30% commission once the set is complete.
+1|Your task balance is negative. Recharge $320 to continue and withdraw your earnings.
+1|Our analyst group made 38% last week. Join free, we send signals every morning. Only 6 seats left.
+1|I made enough to quit my job trading with this mentor. Start with just $250 and see returns in 24 hours, zero risk.
+1|Send 0.1 BTC to this wallet and get 0.2 back. Celebration giveaway, one hour only.
+1|My uncle works at an exchange and gives me insider tips. I can guide you step by step, you can start small.
+1|Hi, is this Dr Chen? Oh sorry, wrong number. You seem kind though. Where are you from? I'm Lily, I run a fashion business in Singapore.
+1|It must be fate that we met by accident. I usually relax by trading gold in the evening, I can teach you if you like.
+1|I really want to meet you but my flight ticket is not paid yet. Can you help me with 400? I'll pay you back when I see you.
+1|I'm a soldier overseas and I have a box with cash that I want to send you. The courier needs a clearance payment first.
+1|I'm interested in your item. I can't come so I will send a courier with the cash. Just enter your card on this page to receive the payment.
+1|I've paid for the item, but the money is on hold until you confirm your card at safe-pay-hold.contoh.
+1|Hi, I sent you a 6-digit code by mistake, can you forward it to me? It's urgent.
+1|We're from the marketplace support team. Your listing will be removed unless you confirm the code we just texted you.
+1|This is the fraud department. Someone is trying to take money from your account. Move your savings to the safe account we have opened for you.
+1|A payment of $1,299 is pending on your card. If this was not you, call this number now to cancel.
+1|Your computer has a virus and is sending out your data. Call our technicians and allow them to connect to your screen.
+1|Install this support app so our engineer can fix your refund. Read me the 9-digit number on your screen.
+1|You have been overpaid by $480 by mistake. Please send back the difference today or we will have to report it.
+1|Your parcel could not be delivered because the house number is missing. Update your address and pay $1.99 at parcel-update.contoh.
+1|Customs is holding your package. Pay the duty of $2.45 within 24 hours or it will be sent back: customs-release.contoh
+1|You have an unpaid toll of $6.99. Pay now to avoid a $50 late fee: toll-notice.contoh
+1|Final reminder about your parking fine. Settle it today or your licence will be suspended.
+1|There is a warrant in your name for unpaid taxes. Pay by gift card now to stop the arrest.
+1|You are owed a tax rebate of $347.20. Enter your card details to receive it.
+1|You qualify for a government cost of living grant. Fill in your bank login so we can pay you today.
+1|Your cloud storage payment failed. Your photos will be deleted tonight. Update your card at cloud-billing.contoh
+1|Your streaming account is on hold. Confirm your payment details to keep watching.
+1|Someone in France signed in to your account. If this is not you, secure it here straight away: login-secure.contoh
+1|Your mailbox is full and incoming mail is being rejected. Sign in to upgrade your storage.
+1|Your SIM will be deactivated tomorrow. Register your ID number and date of birth to keep your number.
+1|Congratulations, your number was picked in our anniversary draw. Pay a small processing charge to receive your new phone.
+1|You're our lucky visitor! Answer three questions and get a $500 supermarket voucher. Just pay for shipping.
+1|You inherited 4.5 million dollars from a relative. I am the lawyer handling it, reply with your full name and account number.
+1|You are pre-approved for a $10,000 loan, bad credit OK. Pay $120 insurance first and the money arrives in an hour.
+1|We can erase your debt completely. Send your social security number to get started.
+1|Your flat application is accepted. Send the deposit today to hold it, I'm abroad so I'll post you the keys.
+1|This puppy is free, you only cover the transport cost. Payment by transfer, he can be there tomorrow.
+1|Please open the invitation attached and install it to see the address. Wedding_Invitation.apk
+1|Look at this photo, is this you? photo-view.contoh
+1|Vote for my niece in the dance contest please, just log in with your phone number and the code: vote-dance.contoh
+1|Your child has been in an accident. The hospital needs a deposit before surgery. Transfer now, there's no time.
+1|We have your video from your webcam. Send $900 in bitcoin within 48 hours or everyone in your contacts will see it.
+1|Your card points worth $96 expire today. Redeem them for cash here: points-redeem.contoh
+1|Refund for your cancelled order is ready. Scan the QR code and enter your PIN to receive the money.
+1|I accidentally sent money to your number. Can you please return it to this account? I need it for my mother's medicine.
+1|Dear customer, your KYC is incomplete and your account will be frozen tonight. Complete it here: kyc-complete.contoh
+1|Hello friend, I have a business proposal worth 12 million. Everything is legal and stays between us.
+1|Charity appeal: children need your help tonight. Only gift cards or crypto are accepted.
+0|Here is your code: 915 204. It works once and only for you. Keep it to yourself.
+0|Never share this code: 447120. Our staff will not ask for it.
+0|Code 3381 for your login. Didn't try to sign in? No action is needed, nobody can get in without this code.
+0|Your refund has been processed and will show on your statement within a week.
+0|We've sent $15.00 back to your card for the missing item. Sorry about that.
+0|Your booking was cancelled as you requested. You have not been charged.
+0|The seller cancelled your order. You won't be charged, and any hold on your card will disappear in a few days.
+0|Your payment didn't go through because the card has expired. Next time you open the app you can add a new one.
+0|Your new phone number is now linked to your bank account. If you didn't change it, visit a branch or call the number on your card.
+0|Reminder from your bank: check who you're paying before you send money. Fraudsters often rush you.
+0|Your savings goal is complete! You have put aside $1,000.
+0|You're invited to our housewarming on Saturday from 4 pm. Bring nothing but yourselves.
+0|Wedding details: ceremony at 2 pm at St Mary's, dinner from 6 at the Garden Hotel. Let us know if you have allergies.
+0|I'm using my work phone this week because mine is being repaired. My usual number is back on Friday, no need to save this one.
+0|Mum, I'm using Jake's phone, mine has no battery. We're at the cinema and will be back by ten.
+0|Dad, the garage says the car needs a new battery. Is it OK to use the joint account?
+0|Grandma, thank you for the birthday money! I'm going to buy a bike with it.
+0|Grandpa is out of hospital and feeling much better. Visiting is fine from tomorrow.
+0|The hospital called, the operation went well. You can visit between 2 and 4.
+0|Can you buy a gift card for Emma's birthday while you're in town? Around 20 is fine, we'll all chip in.
+0|Please could you check the attached invoice before I pay it? It looks higher than last month.
+0|Our bank details have not changed. If you get a message saying they have, please ring us first.
+0|The flat viewing is on Tuesday at 5:30. I'll meet you at the front door with the agent.
+0|The deposit for the flat is held in a protected scheme. You'll get the certificate by post.
+0|The table is yours if you want it. Pay when you collect it, cash or transfer, whatever is easier.
+0|I can hold the chair until Saturday. Come and have a look first, no deposit needed.
+0|I'm selling two tickets for Friday at face value. We can meet at the entrance and go in together.
+0|Your courier will call you from an unknown number when he arrives.
+0|The electrician can come on Friday, he will turn the power off for about an hour.
+0|Scheduled power cut on 8 May from 1 am to 3 am for maintenance on your street.
+0|Your bill is higher this month because of the cold weather. Here are some tips for using less energy.
+0|We've moved your payment date to the 5th as you asked.
+0|Your online course starts on Monday. The first video is already in your account.
+0|You finished lesson 12. Five more minutes a day is enough to keep your streak.
+0|Your team made it to the final. Kick-off is at 3 on Sunday.
+0|The dog ate my homework, literally. Can you send me a photo of yours?
+0|Crypto tax guide: you can find the forms on the tax office website. Ask an accountant if you're unsure.
+0|My cousin works in insurance, she can explain the policy if you like.
+0|We're looking for volunteers for the beach clean-up on Sunday. Gloves and bags provided.
+0|Thank you for joining the savings club. The next meeting is at Rose's place on the 12th.
+0|Someone handed in your wallet. Come to the front desk with ID and we'll give it back.
+0|Your child's report card can be collected from the school office from Monday.
+0|There's a problem with your tax form. We've sent you a letter that explains what to do. You have 30 days.
+0|Your app is out of date. You can update it from the app store when it suits you.
+0|Your phone's software update is ready to install. It will run overnight while your phone is charging.
+1|Hi mum it's me. My phone is smashed and this is my new number for now. Are you busy? I need a favour x
+1|Hi dad, saved up all day trying to reach you, my old number doesn't work anymore. Text me here please.
+1|Hello Mum, can you add this number on WhatsApp? I dropped my mobile in the bath. I'll explain everything.
+1|Granny, I crashed the car and the police are holding me. I need money for the lawyer. Please keep this between us.
+1|Uncle, I've been arrested and they only accept payment tonight. Don't tell my parents, I'm so ashamed.
+1|I'm at the airport and they won't let me board without paying a fine. Can you send it to this account now?
+1|The house is still available but many people want it. Transfer one month's rent today and I'll take it off the market.
+1|I can't show you the room because I work abroad. My agent will send you the keys when the deposit arrives.
+1|Holiday villa at half price if you pay by bank transfer today instead of through the website.
+1|I'd like to buy your sofa. My shipping agent will collect it, but you have to accept the payment through this link first.
+1|I've sent the payment for your camera, check your email. You need to pay the $30 business account upgrade to release it.
+1|I'm buying it for my cousin, can you send your card number so I can pay you directly?
+1|Your power supply will be disconnected at 9:30 tonight. Contact our electricity officer immediately on this number.
+1|Dear consumer, your previous month's bill was not updated and the line will be cut tonight. Call the officer.
+1|Your gas supply will stop tomorrow unless you pay by voucher today.
+1|Triple your coins in one hour. Send ETH to the address below and we send it back three times over.
+1|Turn $500 into $5,000 in two days. Our expert trades for you, you only need to deposit.
+1|I made $3,000 this week from my phone. I'll show you how, just message me the word INFO.
+1|We need people to test apps from home. Salary paid every evening, first you pay for the training kit.
+1|You passed the interview by chat! Buy your work laptop from our supplier, we'll refund you in your first salary.
+1|Receive money into your account and pass it on, keep 10% for yourself. Easy work, no questions.
+1|Process payments from home using your own bank account and earn a commission on each transfer.
+1|Hi, this is the CEO. I need a wire sent before the end of the day. It's confidential, reply here and don't call.
+1|Quick one, can you pay this supplier for me now? I'm boarding a plane and can't speak. Account details below.
+1|HR here. Your salary account needs to be confirmed again, log in at payroll-check.contoh before noon.
+1|I'm calling from your phone company. You'll get a code in a moment, read it to me so we can upgrade your plan.
+1|Can you get the code that came to your phone? It's for my account, I typed the wrong number.
+1|I entered your number by mistake when I signed up. Please send me the 6 numbers you received.
+1|Your account will be deleted for breaking copyright rules. Appeal within 24 hours: appeal-form.contoh
+1|You've been given a blue verification badge. Confirm your login to receive it: badge-verify.contoh
+1|Your crypto wallet needs to be synchronised. Enter your 12 recovery words to keep your coins.
+1|Withdraw your balance of $18,420 now. Pay the 5% tax first and the funds are released.
+1|Your frozen funds can be recovered. Our agents got back money for hundreds of scam victims, pay only a small fee to start.
+1|We found the scammer who took your money. Send us your account details and we'll return it.
+1|My darling, the bank blocked my card and I'm stuck at the hotel. Could you help me one last time?
+1|I trust you more than anyone. Let's build our future together, I've opened a trading account for us, you only need to add funds.
+1|You sound interesting. I'm new in town and don't have friends here yet. Do you also invest?
+1|Hi, are you Jenny's piano teacher? My assistant must have saved the number wrong. Well, nice to meet you anyway.
+1|Police notice: a parcel in your name contains illegal items. Stay on the line and don't talk to anyone about this case.
+1|This is immigration. Your visa will be cancelled unless you pay a fine of $800 by phone today.
+1|You have been selected for jury duty and missed the date. Pay the penalty now to avoid arrest.
+1|Relief funds are ready for you. Send your full name, date of birth and bank card photo to receive them.
+1|Final step to get your grant: buy a $100 card and send us the numbers on the back.
+1|Free iPhone for the first 100 people! Just pay delivery at gift-phone.contoh
+1|You have (1) package waiting. Use your code to choose a delivery slot: waiting-box.contoh
+1|Your driver could not find your house. Reschedule here, a small fee applies: new-slot.contoh
+1|Scan this code to pay your parking, the machine is broken. park-pay.contoh
+1|Your QR payment failed. Scan again and approve the request with your PIN.
+0|Your one-time password is 118203. Do not share it with anyone, even if they say they work for the bank.
+0|One-time code 905 331 for your payment of $18.99 to Book Barn. Don't tell anyone this code, not even our staff.
+0|294410 is your one-time code to approve a payment of £64.00. Only use it if you are paying right now. Never read it out on a call.
+0|Your bank: use code 7721 to confirm your transfer of $200 to Mia Wong. If you are not making a transfer, do not share the code and call us on the number on your card.
+0|OTP 663108 for online purchase of INR 2,499 at Style Hub. Valid for 5 mins. DO NOT share with anyone. Bank staff will never ask for it.
+0|Verification code: 20418. Do not give this code to anyone.
+0|Your account verification code is 7702. If you didn't request it, please ignore this text.
+0|Do not share this code with anyone. Your sign-in code is 550127.
+0|Card payment code 339 018. Amount: $75.20. Keep this code private.
+0|Your code is 1182. Enter it in the app to finish setting up your new phone.
+0|Bank alert: a transfer of $500.00 to A. Rahman was made from your account at 10:42. If you don't recognise it, call the number on the back of your card.
+0|Bank alert: your balance is below $50.00. You asked us to let you know.
+0|Bank alert: $1,150.00 rent was paid from your account ending 3341.
+0|You made a withdrawal of $60.00 at the ATM on Main Street at 17:20.
+0|Your card was used abroad for the first time. If this was you, enjoy your trip. If not, lock the card in the app.
+0|Card locked at your request. Unlock it any time in the app.
+0|Your card has been unlocked. You can use it again now.
+0|Your account details were updated today at a branch. If this wasn't you, please visit us or call the number on your card.
+0|Your transfer of $300.00 is scheduled for 1 July. You can cancel it in the app until the day before.
+0|Your refund of $12.00 from Bean House has arrived in your account.
+0|We've refunded $24.00 to the card you used. It can take up to 5 days to appear.
+0|A refund for your cancelled train ticket is on its way to your original payment card.
+0|Your code for collecting the parcel is 4471. Show it at the counter, not to anyone else.
+0|Your locker code is 80215. Your parcel will be kept for 3 days.
+0|Your booking code is QX7M2. Show it at the entrance.
+0|The door code for the flat is 2580. Please don't share it with guests who aren't staying.
+0|To protect your account, we added an extra step to sign in. You will get a code by text each time you use a new device.
+0|Your verification is complete. Thank you, there is nothing else to do.
+0|Your account application has been approved. Welcome! Your card will arrive by post in about a week.
+0|Your monthly statement is ready. Sign in to the app as usual to read it.
+0|Security tip: a real bank will not rush you, will not ask for your code, and will not mind if you hang up and call back.
+0|If you get a call about a payment you don't recognise, hang up and dial the number on your card yourself.
+0|Your direct debit was returned because there wasn't enough money in the account. We'll try again on Monday.
+0|Your account will be charged $4.99 on 3 May for your music plan. You can change or cancel it in Settings.
+1|Hi there, we have openings for people who can leave Google reviews from home. $5 to $15 for each review, paid the same day. Interested?
+1|Hello, I'm Tina from the HR team. We need online helpers for simple tasks, about an hour a day, and you can earn 100 to 300 USDT.
+1|Are you looking for extra income? Help hotels raise their score on your phone. Payment every evening. Reply and I'll explain.
+1|Good morning! Is now a good time to talk about a flexible online position? Wages are paid daily in crypto.
+1|You only have to subscribe to channels and send screenshots. Each one pays $3. Shall we begin?
+1|Your trial task was paid. To move to the bigger tasks, buy a package of $80 and earn much more.
+1|Upgrade your membership level to unlock higher commission. Level 2 costs $200 and pays for itself in two days.
+1|All members of this group have already withdrawn their profit. You're the only one who hasn't deposited yet.
+1|My teacher shares one stock every morning and it always goes up. He takes a few students, I can introduce you.
+1|I turned 200 into 2,600 in one week with this trader. Want me to put you in touch with him?
+1|My cousin's broker doubled her savings last month. There's still room in his group if you're quick.
+1|Do you follow the crypto market? I've had a good month and I'm happy to share what I do.
+1|Sorry to message out of the blue, I found your number in my old contacts. I'm Vivian, I work in jewellery. How is your day?
+1|Hello, are we meeting at the golf club on Sunday? Oh, I must have the wrong person. You seem nice though, what's your name?
+1|I think I know you from the running club? Anyway, I'm Amy. Have you ever thought about investing in gold?
+1|You're the kindest person I've talked to in years. When this contract ends I'm coming straight to you. Can you help me with the flight?
+1|My love, my wages are held until the ship reaches port. Could you lend me 300 until then? I promise to pay you back.
+1|I want to send you a present but the delivery company asks you to pay the import charge first. It's a surprise, don't be angry.
+1|I've never felt this way about anyone I haven't met. I hate to ask, but my daughter is sick and I can't reach my bank.
+1|Are you at your desk? I need some store cards for a client gift and I'm tied up. I'll pay you back today.
+1|Please pick up four $50 gift cards on your way, scratch off the back and text me pictures. It's a surprise for the staff.
+1|I'm in a long meeting so no calls please. Can you handle a small purchase for me and send me the numbers on the cards?
+1|It's your boss. My phone is almost dead, just get the vouchers and send me the codes, I'll explain later.
+1|IT support here. We're changing the mail server today, reply with your username and password so your inbox is moved.
+1|Your colleague asked us to reset your account. Tell us your current password to finish.
+1|This is the help desk. We noticed a problem with your login, what is your password so we can test it?
+1|The room is still free but there are other people interested. Pay the first month and the deposit now and I'll keep it for you.
+1|I'll reserve the flat for you if you send the holding deposit this afternoon. Viewings aren't possible at the moment.
+1|The landlord lives overseas. You can move in on Monday as soon as the rent is paid to this account.
+1|Your loan has been approved. You only need to pay a refundable guarantee before we send the cash.
+1|Get $5,000 today, no paperwork. A small security payment is needed before we release the loan.
+1|We can lend to anyone. Pay the first instalment in advance to show that you're serious.
+1|You have been picked to try our new headphones for free. You only pay the postage.
+1|Our store is giving away 50 blenders to celebrate. Answer the survey and cover $4 for delivery.
+1|You're today's winner at the supermarket! The trolley of groceries is yours once you pay the handling cost.
+1|A message with a code was sent to you by accident, please tell me what it says.
+1|Did you just get a text with some numbers? They're for me, could you pass them on?
+1|I'm trying to get back into my account and chose you as my trusted friend. Send me the code you receive.
+1|Auntie, I'm in hospital and the doctors want to be paid first. Can you send it now? I'll give it back next week.
+1|I've been robbed on holiday and the embassy is closed. Could you send me 700 through a money transfer shop?
+1|We've noticed illegal activity from your internet address. Pay the fine today and the case will be closed.
+1|Somebody used your name to rent a car that was found with drugs in it. To prove you're innocent, move your money to the court account.
+1|Don't tell your bank why you're moving the money, the staff may be part of the fraud.
+1|Don't speak to anyone at the branch about this. It's part of a secret investigation and you're helping us.
+1|We're the refund team. Tell us your online banking name and password and the money will be with you tonight.
+1|A compensation payment is waiting for you. Log in with your bank to accept it: payout-accept.contoh
+1|From today please send your rent to our new account. The number is below. Ignore the old one.
+1|Our supplier account has changed because of an audit. Please use the new details for this month's payment.
+1|Pay by scanning the code on this message and we'll stop the technician from cutting you off.
+1|Your water will be turned off this afternoon because of an unpaid balance. Pay now by card over the phone.
+1|I paid you twice by mistake and I'm short for rent. Please send half back to this number, not the old one.
+1|Can you please help me vote for my daughter? You'll get a number by text, just send it to me.
+1|Your followers will be lost! Someone reported your page. File an objection here now: page-object.contoh
+1|Your phone is running slowly because of a virus. Download the cleaner before your pictures are deleted.
+1|Unclaimed funds of $3 million are in your late uncle's name. I'm his banker, let's split it.
+1|Your car was photographed in the toll lane without payment. Pay $5.10 now, or $60 later: lane-toll.contoh
+0|Our savings account now pays 3% a year. Ask at any branch or read the details on our website.
+0|Interest rates on our fixed deposits went up this week. Your current deposit is not affected.
+0|Your insurance claim has been settled. $420.00 was paid to the account you gave us.
+0|Your claim is approved. We'll pay the repair shop directly, so you don't have to do anything.
+0|Buy one get one free on all plants this weekend at our garden centre. Text STOP to opt out.
+0|Free delivery on orders over $40 until Sunday. See you in store or in the app. STOP to unsubscribe.
+0|Three for two on sun cream at all our shops this week. Reply STOP if you don't want these texts.
+0|My old number was stolen, so please ignore any message from it. I'll call you tonight so you know it's really me.
+0|Someone hacked my account. If you get a strange message asking for money, it isn't me.
+0|Please ignore the email from me this morning, my account was hacked. Don't open the link.
+0|We're looking for a babysitter for Saturday evening, about four hours. Do you know anyone?
+0|The cafe is looking for weekend staff. $15 an hour, come by with your CV if you know someone.
+0|I earned a bit extra this month by working two Saturdays. Let's go out for dinner.
+0|My review of the restaurant is online now. The soup was great, the service not so much.
+0|We finally found a flat! We signed the contract at the agency and get the keys on Friday.
+0|The other couple took the room, sorry. I'll let you know if another one comes up.
+0|Can you lend me 20 until tomorrow? I left my wallet at your place.
+0|Mei says hi! She's the one from the hiking group, remember?
+0|I got your number from Laura. She said you teach guitar, do you have space for a beginner?
+0|I met someone at the running club, we're going for coffee on Sunday.
+0|The boss is buying lunch for everyone today. Pizza or noodles?
+0|Could you pick up the cake on your way? It's already paid for.
+0|I need the numbers for the sales report by four, can you send them over?
+0|IT will replace your laptop on Tuesday. Please save your files on the shared drive before then.
+0|If you forgot your password, use the reset page on the company portal. IT will never ask you for it.
+0|The gold ring you ordered is ready. Come by any day before six to try it on.
+0|I'm at sea until Friday with no signal, talk soon. Love you.
+0|The school fundraiser raised $2,300. Thank you to everyone who voted and baked!
+0|We're sorry about yesterday's power cut. You'll get a $10 credit on your next bill, no action needed.
+0|Your level 2 swimming badge is ready to collect. Well done!
+0|You were chosen for the school choir! Rehearsals start next Tuesday.
+0|You've been picked for the first team on Saturday. Meet at the pitch at nine.

@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ATURAN_INGGRIS } from '../data/aturan.en.ts'
+import { GABUNGAN_EN } from '../data/ai.ts'
 import { CONTOH } from '../data/contoh.ts'
-import { bukanIndonesia, useBahasa } from '../lib/bahasa.ts'
+import { kenaliBahasa, useBahasa } from '../lib/bahasa.ts'
 import { periksa } from '../lib/deteksi.ts'
 import { gerakTenang } from '../lib/gerak.ts'
-import { muatModel, type Model } from '../lib/model.ts'
+import { muatModel, type BahasaModel, type Model } from '../lib/model.ts'
 import { bunyi } from '../lib/suara.ts'
 import { BobotKata } from './BobotKata.tsx'
 import { Ikon } from './Ikon.tsx'
@@ -37,7 +38,6 @@ export function Periksa({ bagian }: { bagian?: string }) {
         </nav>
         <h1>{t.judul}</h1>
         <p className="pembuka">{t.pembuka}</p>
-        {!tautan && T.cek.batasJudul && <p className="info"><strong>{T.cek.batasJudul}</strong> {T.cek.batasIsi}</p>}
       </header>
       {tautan ? <PeriksaTautan awal={awal} /> : <PeriksaPesan />}
     </main>
@@ -50,21 +50,28 @@ function PeriksaPesan() {
   const [teks, setTeks] = useState('')
   const [diperiksa, setDiperiksa] = useState('')
   const hasilRef = useRef<HTMLElement>(null)
-  const [model, setModel] = useState<Model | null | undefined>()
-  useEffect(() => { muatModel().then(setModel, () => setModel(null)) }, [])
-  const asing = useMemo(() => bukanIndonesia(diperiksa), [diperiksa])
+  // Model bahasa tampilan dimuat lebih dulu, lalu model bahasa satunya, supaya keduanya tetap bekerja kalau internet diputus.
+  const [model, setModel] = useState<Partial<Record<BahasaModel, Model | null>>>({})
+  const dikenali = useMemo(() => kenaliBahasa(diperiksa), [diperiksa])
+  // Pesan campuran bisa salah dikenali, jadi pengguna boleh menggantinya. Pilihannya hanya berlaku untuk pesan ini.
+  const [dipilih, setDipilih] = useState<BahasaModel>()
+  const bahasa = dipilih ?? dikenali
+  const perlu = diperiksa && bahasa !== 'lain' ? bahasa : b
+  useEffect(() => { muatModel(perlu).then((m) => setModel((x) => ({ ...x, [perlu]: m })), () => setModel((x) => ({ ...x, [perlu]: null }))).then(() => muatModel(perlu === 'en' ? 'id' : 'en')).catch(() => {}) }, [perlu])
+  const asing = bahasa === 'lain', siap = asing ? null : model[bahasa]
   const [n, h, ms] = useMemo(() => {
-    if (!diperiksa || model === undefined) return [null, null, 0] as const
+    if (!diperiksa || siap === undefined) return [null, null, 0] as const
     const awal = performance.now()
-    const n = model && !asing ? model.nilai(diperiksa) : null
-    const h = periksa(diperiksa, n?.peluang, asing)
+    const n = siap ? siap.nilai(diperiksa) : null
+    const h = periksa(diperiksa, n?.peluang, bahasa)
     return [n, h, performance.now() - awal] as const
-  }, [diperiksa, model, asing])
+  }, [diperiksa, siap, bahasa])
   const adaTautan = h && diperiksa.match(RE_TAUTAN)?.[0].replace(/[.,;:!?)]+$/, '')
   const aturan = (id: string, asal: { judul: string; kenapa: string }) => (b === 'en' ? ATURAN_INGGRIS[id] : asal)
-  const arti = CONTOH.find((c) => c.teks === teks)?.arti
+  const arti = CONTOH[b === 'en' ? 'id' : 'en'].find((c) => c.teks === teks)?.arti
   const jalankan = (x: string) => {
     bunyi('ketuk')
+    setDipilih(undefined)
     setDiperiksa(x.trim())
     requestAnimationFrame(() => requestAnimationFrame(() => {
       const halus = !gerakTenang()
@@ -75,40 +82,50 @@ function PeriksaPesan() {
       <div className="periksa-kolom">
         <form onSubmit={(e) => { e.preventDefault(); if (teks.trim()) jalankan(teks) }}>
           <label htmlFor="pesan">{t.isi}</label>
-          <textarea id="pesan" lang="id" rows={7} value={teks} maxLength={5000} onChange={(e) => setTeks(e.target.value)} placeholder={t.tempat} />
-          {b === 'en' && arti && <p className="arti"><strong>{t.arti}:</strong> {arti}</p>}
+          <textarea id="pesan" rows={7} value={teks} maxLength={5000} onChange={(e) => setTeks(e.target.value)} placeholder={t.tempat} />
+          {arti && <p className="arti"><strong>{t.arti}:</strong> {arti}</p>}
           <div className="baris-tombol">
             <button type="submit" className="tombol utama" disabled={!teks.trim()}>{t.tombol}</button>
             {teks && <button type="button" className="tombol polos" onClick={() => { setTeks(''); setDiperiksa('') }}>{t.kosongkan}</button>}
           </div>
           <p className="coba">{t.coba}</p>
-          <div className="contoh-pesan">
-            {CONTOH.map((c) => <button key={c.nama.id} type="button" className="tombol tipis" onClick={() => { setTeks(c.teks); jalankan(c.teks) }}>{c.nama[b]}</button>)}
-          </div>
+          {(b === 'en' ? ['en', 'id'] as const : ['id', 'en'] as const).map((k) => (
+            <div key={k} className="contoh-kelompok" role="group" aria-label={t.kelompok[k]}>
+              <p>{t.kelompok[k]}</p>
+              <div className="contoh-pesan">{CONTOH[k].map((c) => <button key={c.nama.id} type="button" className="tombol tipis" onClick={() => { setTeks(c.teks); jalankan(c.teks) }}>{c.nama[b]}</button>)}</div>
+            </div>
+          ))}
         </form>
         <section ref={hasilRef} aria-live="polite" className="periksa-hasil">
-          {!h && <div className="menunggu"><span className="keadaan-ikon"><Ikon nama="periksa" besar={28} /></span><h2>{t.menungguJudul}</h2><p>{diperiksa && model === undefined ? t.memuat : t.menunggu}</p></div>}
-          {h && <p className="jalur">{asing ? t.jalur.asing : n ? t.jalur.indonesia : t.jalur.tanpaAi}</p>}
+          {!h && <div className="menunggu"><span className="keadaan-ikon"><Ikon nama="periksa" besar={28} /></span><h2>{t.menungguJudul}</h2><p>{diperiksa ? t.memuat : t.menunggu}</p></div>}
+          {h && <div className="jalur">
+            <p><Ikon nama="ai" besar={20} /><span>{!asing && !n ? t.jalurTanpaAi : t.jalur[bahasa]}</span></p>
+            <div className="ganti-bahasa" role="group" aria-labelledby="ganti-bahasa">
+              <span id="ganti-bahasa">{t.ganti}</span>
+              {(b === 'en' ? ['en', 'id'] as const : ['id', 'en'] as const).map((k) => <button key={k} type="button" aria-pressed={bahasa === k} onClick={() => { bunyi('ketuk'); setDipilih(k) }}>{t.gantiKe[k]}</button>)}
+            </div>
+          </div>}
           {h && asing && <div className="nilai t-asing"><h2>{t.asingJudul}</h2><p>{t.asingIsi}</p><p><strong>{h.temuan.length ? t.asingAda(h.temuan.length) : t.asingKosong}</strong></p></div>}
           {h && !asing && <>
-            <div className={'nilai t-' + h.tingkat} key={diperiksa}>
+            <div className={'nilai t-' + h.tingkat} key={bahasa + diperiksa}>
               <Meter skor={h.skor} tingkat={h.tingkat} dari={t.dari} />
               <div><h2>{h.skor > 0 ? t.tingkat[h.tingkat].judul : t.takAda}</h2>
                 <p>{t.tingkat[h.tingkat].isi}</p></div>
             </div>
+            {bahasa === 'en' && n && h.tingkat !== 'tinggi' && <div className="ingat-inggris"><Ikon nama="seru" besar={24} /><p><strong>{t.ingatJudul}</strong> {t.ingat(GABUNGAN_EN.penipuan - GABUNGAN_EN.ditandai, GABUNGAN_EN.penipuan)}</p></div>}
             <div className="pendapat">
               <h3>{t.pendapat}</h3>
-              {n && <div className="peta-kotak" key={'p' + diperiksa}>
+              {n && <div className="peta-kotak" key={'p' + bahasa + diperiksa}>
                 <i className="sinar" aria-hidden="true" />
                 <h4>{t.peta}</h4>
-                <PetaKata teks={diperiksa} peta={n.peta} />
+                <PetaKata teks={diperiksa} peta={n.peta} bahasa={perlu} />
                 <p className="peta-arti"><span className="turun"><i />{t.petaArti[0]}</span><span className="naik"><i />{t.petaArti[1]}</span></p>
                 <p className="catatan">{t.petaCatatan}</p>
                 <p className="pindai-waktu"><Ikon nama="kilat" besar={18} />{t.waktu(tulisMs(ms, b))}</p>
               </div>}
               {n ? <>
                 <p>{t.peluang}<strong>{Math.min(99, Math.max(1, Math.round(n.peluang * 100)))}%</strong>{n.peluang >= 0.5 ? t.peluangTinggi : t.peluangRendah}</p>
-                {n.kata.length > 0 && <><BobotKata kata={n.kata} /><p className="catatan">{t.bobot} <a href="#/ai">{t.bobotAngka}</a>.</p></>}
+                {n.kata.length > 0 && <><BobotKata kata={n.kata} bahasa={perlu} /><p className="catatan">{t.bobot} <a href="#/ai">{t.bobotAngka}</a>.</p></>}
               </> : <p>{t.gagal}</p>}
               {n && <p className="lokal"><Ikon nama="verifikasi" besar={22} /><span>{t.lokal} {t.permintaan(permintaanKeluar())}</span></p>}
             </div>
@@ -116,7 +133,7 @@ function PeriksaPesan() {
           {h && (!asing || h.temuan.length > 0) && (
             <div className="temuan-kotak">
               <h3>{t.temuan}</h3>
-              <p className="gelembung sorot" lang="id">{h.potong.map((p, i) => p.nomor ? <Sorot key={i} teks={p.teks} nomor={p.nomor} /> : <span key={i}>{p.teks}</span>)}</p>
+              <p className="gelembung sorot" lang={asing ? undefined : bahasa}>{h.potong.map((p, i) => p.nomor ? <Sorot key={i} teks={p.teks} nomor={p.nomor} /> : <span key={i}>{p.teks}</span>)}</p>
               {h.temuan.length > 0
                 ? <ol className="temuan">{h.temuan.map((x) => { const a = aturan(x.aturan.id, x.aturan); return <li key={x.aturan.id}><span className="no" aria-hidden="true">{x.nomor}</span>{' '}<div><strong>{a.judul}</strong>{' '}<p>{a.kenapa}</p></div></li> })}</ol>
                 : <p>{h.skor > 0 ? t.tanpaTemuan : t.takAda + '.'}</p>}

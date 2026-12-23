@@ -1,5 +1,5 @@
 /**
- * Model pengenal penipuan: regresi logistik yang dilatih oleh ml/latih.py.
+ * Dua model pengenal penipuan berukuran kecil, satu untuk tiap bahasa: regresi logistik yang dilatih oleh ml/latih.py dan ml/latih_inggris.py.
  * Bobotnya ikut terpasang bersama aplikasi, jadi perhitungannya terjadi di perangkat ini.
  */
 interface Bobot { b: number; s: number; f: string; w: number[] }
@@ -12,13 +12,17 @@ export interface Model { nilai(teks: string): Penilaian }
 
 const TAUTAN = /https?:?\/{0,2}\S+|www\.\S+|\b(?:[a-z0-9-]+\.)+(?:com|co|id|net|org|info|biz|me|io|ly|gl|app|dev|link|xyz|top|site|online|click|live|shop|store|vip|icu|cc|tk|ml|ga|cf|gq|web|contoh)\b(?:\/\S*)?/g
 
-/** Samakan bentuk pesan. HARUS sama persis dengan ratakan() di ml/latih.py. */
-export function ratakan(teks: string): string[] {
-  return teks.toLowerCase().replaceAll('phonenumber', ' 081200000000 ')
+const TAUTAN_EN = /https?:?\/{0,2}\S+|www\.\S+|\b(?:[a-z0-9-]+\.)+(?:com|co|id|net|org|info|biz|me|io|ly|gl|app|dev|link|xyz|top|site|online|click|live|shop|store|vip|icu|cc|tk|ml|ga|cf|gq|web|contoh|uk|gov|edu|au|nz|sg|za|cfd|sbs|buzz|fun|page)\b(?:\/\S*)?/g
+const UANG_EN = /[$£€₹]\s?\d[\d.,]*(?:\s?(?:k|m|million|crore|lakh)\b)?|\b(?:rs|inr|usd|gbp|eur|aud|cad|ngn)\.?\s?\d[\d.,]*|\b\d[\d.,]*\s?(?:dollars?|pounds?|euros?|rupees|usd|gbp|inr|usdt|btc)\b/g
+export type BahasaModel = 'id' | 'en'
+
+/** Samakan bentuk pesan. HARUS sama persis dengan ratakan() di ml/latih.py, atau ratakan_inggris() di ml/latih_inggris.py. */
+export function ratakan(teks: string, b: BahasaModel = 'id'): string[] {
+  const awal = teks.toLowerCase().replaceAll('phonenumber', ' 081200000000 ')
     .replace(/\S*\.apk\b/g, ' zapk ')
-    .replace(TAUTAN, ' zurl ')
+    .replace(b === 'en' ? TAUTAN_EN : TAUTAN, ' zurl ')
     .replace(/([a-z])\.(?=[a-z])/g, '$1')
-    .replace(/\brp\.?\s*[\d.,]+|\b\d+(?:[.,]\d+)?\s?(?:rb|ribu|jt|juta|milyar|miliar)\b/g, ' zuang ')
+  return (b === 'en' ? awal.replace(UANG_EN, ' zuang ') : awal.replace(/\brp\.?\s*[\d.,]+|\b\d+(?:[.,]\d+)?\s?(?:rb|ribu|jt|juta|milyar|miliar)\b/g, ' zuang '))
     .replace(/\+?\d[\dx\s-]{7,}[\dx]/g, ' ztelp ')
     .replace(/\d+/g, ' zangka ')
     .match(/[a-z]+/g) ?? []
@@ -44,12 +48,15 @@ export const PENGGANTI: Record<string, { id: string; en: string }> = {
 }
 /** Kata sambung tidak ditampilkan sebagai alasan karena tidak membantu pembaca. */
 export const UMUM = new Set(['yang', 'atau', 'untuk', 'dari', 'dengan', 'anda', 'kamu', 'kami', 'saya', 'akan', 'dapat', 'bisa', 'pada', 'juga', 'nanti', 'sudah', 'kakak', 'ini', 'itu', 'dan', 'saja', 'kak', 'pun'])
+const UMUM_EN = new Set('the and you your yours are is was were be been being have has had for from with that this these those it its of to in on at by or if as an a we our us i me my he she they them his her their will would can could do does did not no so but just than then there here when what who how all any some out up off over re ve ll am im also'.split(' '))
+export const kataUmum = (b: BahasaModel) => (b === 'en' ? UMUM_EN : UMUM)
 
-export function buatModel(m: Bobot): Model {
+export function buatModel(m: Bobot, b: BahasaModel = 'id'): Model {
+  const umum = kataUmum(b)
   const bobot = new Map(m.f.split('|').map((f, i) => [f, m.w[i]]))
   return {
     nilai(teks) {
-      const kata = ratakan(teks)
+      const kata = ratakan(teks, b)
       const andil = new Array<number>(kata.length).fill(0)
       let jumlah = 0, aktif = 0
       for (const [f, asal] of fitur(kata)) {
@@ -62,7 +69,7 @@ export function buatModel(m: Bobot): Model {
       // Andil tiap kata memakai skala yang sama dengan z, jadi jumlah semua andil ditambah m.b persis sama dengan z.
       const skala = m.s / Math.sqrt(Math.max(1, aktif))
       const per = new Map<string, number>()
-      kata.forEach((k, i) => { if (!UMUM.has(k) && (k.length > 2 || k in PENGGANTI)) per.set(k, (per.get(k) ?? 0) + andil[i] * skala) })
+      kata.forEach((k, i) => { if (!umum.has(k) && (k.length > 2 || k in PENGGANTI)) per.set(k, (per.get(k) ?? 0) + andil[i] * skala) })
       const atas = [...per].map(([k, v]) => ({ kata: k, andil: v })).filter((x) => Math.abs(x.andil) >= 0.05).sort((a, b) => Math.abs(b.andil) - Math.abs(a.andil)).slice(0, 6)
       const kali = new Map<string, number>(), peta = new Map<string, number>()
       kata.forEach((k, i) => { kali.set(k, (kali.get(k) ?? 0) + 1); peta.set(k, (peta.get(k) ?? 0) + andil[i] * skala) })
@@ -72,6 +79,6 @@ export function buatModel(m: Bobot): Model {
   }
 }
 
-let janji: Promise<Model> | undefined
-/** Dimuat sebagai bagian aplikasi (bukan lewat permintaan data) saat layar periksa dibuka. */
-export const muatModel = () => (janji ??= import('./model.json').then((x) => buatModel(x.default as Bobot)))
+const janji: Partial<Record<BahasaModel, Promise<Model>>> = {}
+/** Dimuat sebagai bagian aplikasi (bukan lewat permintaan data). Kalau gagal, permintaan berikutnya mencoba lagi. */
+export const muatModel = (b: BahasaModel): Promise<Model> => (janji[b] ??= (b === 'en' ? import('./model.en.json') : import('./model.json')).then((x) => buatModel(x.default as Bobot, b)).catch((e) => { delete janji[b]; throw e }))

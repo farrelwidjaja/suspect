@@ -54,3 +54,56 @@ export const TIRUAN: Uji[] = [
 /** Masukan aneh yang tidak boleh menimbulkan galat. */
 export const ANEH: string[] = ['', '   ', 'halo apa kabar', 'https://', 'http:///', '....', '-.-', '@', '://', 'bca', 'www.', 'https://' + 'a'.repeat(5000) + '.contoh', 'https://bca.co.id/' + 'x/'.repeat(4000),
   'HTTPS://WWW.BCA.CO.ID/', 'WwW.ToKoPeDiA.cOm', 'bca.co.id', 'www.dana.id/promo', '\u0000\u0001', '\u{1F600}\u{1F600}', 'https://[::1]/login', 'https://%62%63%61.contoh', 'javascript:alert(1)', 'mailto:halo@bca.co.id', 'https://bca.co.id:99999/', '<script>alert(1)</script>', 'https://xn--', 'https://....contoh..']
+
+/* ---------------------------------------------------------------------------------------------------------------------
+ * Tambahan fase 6. Ditulis dan di-commit SEBELUM mesinnya diubah. Set di atas sudah pernah dilihat hasilnya,
+ * jadi hasil set baru ini dilaporkan terpisah: hanya set inilah yang belum pernah memengaruhi mesin baru.
+ * ------------------------------------------------------------------------------------------------------------------- */
+
+/** Domain resmi yang baru masuk daftar. Harapan: resmi. Benar karena disusun dari daftar yang sama, jadi bukan ukuran ketepatan. */
+export const RESMI_BARU: Uji[] = [
+  ['https://www.maybank.co.id/id/ebanking', 'bank'], ['https://www.jenius.com/', 'bank'], ['https://www.smbci.com/', 'bank'], ['https://www.allobank.com/', 'bank'], ['https://blubybcadigital.id/', 'bank'], ['https://www.bankneocommerce.co.id/id/home', 'bank'],
+  ['https://www.superbank.id/', 'bank'], ['https://www.bankjakarta.co.id/', 'bank'], ['https://www.hsbc.co.id/en-id/', 'bank'], ['https://www.pegadaian.co.id/promo-pegadaian', 'bank'], ['https://www.visa.co.id/', 'bank'], ['https://www.mastercard.com/us/en.html', 'bank'],
+  ['https://www.grab.com/id/', 'layanan'], ['https://taximaxim.com/id', 'layanan'], ['https://kredivo.com/', 'layanan'], ['https://bibit.id/', 'investasi'], ['https://ajaib.co.id/', 'investasi'], ['https://indodax.com/', 'investasi'],
+  ['https://www.garuda-indonesia.com/oc/en/', 'layanan'], ['https://www.booking.com/', 'global'], ['https://www.zalora.co.id/', 'marketplace'], ['https://alfagift.id/', 'marketplace'], ['https://www.klikindomaret.com/', 'marketplace'],
+  ['https://www.ninjaxpress.co/id-id', 'kurir'], ['https://spx.co.id/id', 'kurir'], ['https://www.dhl.com/us-en/home.html?locale=true', 'kurir'], ['https://www.usps.com/', 'kurir'], ['https://www.royalmail.com/', 'kurir'],
+  ['https://im3.id/portal/id/indexpersonal', 'layanan'], ['https://www.bpjsketenagakerjaan.go.id/', 'pemerintah'], ['https://www.youtube.com/', 'global'], ['https://x.com/', 'global'], ['https://store.steampowered.com/', 'global'], ['https://outlook.live.com/mail/', 'global'],
+]
+
+/** Tautan tiruan fiktif yang baru. Harapan: berbahaya. */
+export const TIRUAN_BARU: Uji[] = [
+  // Merek dengan tambahan kata atau tanda hubung
+  ['https://grab-voucher-gratis.contoh/klaim', 'merek dan kata umpan'], ['https://kredivo-cs-resmi.contoh', 'merek dan kata umpan'], ['https://pegadaian-lelang-2026.contoh', 'merek dan kata umpan'], ['https://usps-redelivery.contoh/pay', 'merek dan kata umpan'],
+  ['https://royalmail-unpaid-fee.contoh/parcel', 'merek dan kata umpan'], ['https://netflix-billing-update.contoh/login', 'merek dan kata umpan'], ['https://my-dhl-parcel.contoh/track', 'merek dan kata umpan'], ['https://spx-alamat-salah.contoh', 'merek dan kata umpan'], ['https://bpjs-cair-tunai.contoh/daftar', 'merek dan kata umpan'],
+  // Ejaan mirip
+  ['https://gojeck.contoh/login', 'ejaan mirip'], ['https://netfliix.contoh', 'ejaan mirip'], ['https://rnandiri.contoh/masuk', 'ejaan mirip'], ['https://akuIaku.contoh/pinjaman', 'ejaan mirip'], ['https://1ndomaret.contoh/undian', 'ejaan mirip'], ['https://dicsord.contoh/nitro', 'ejaan mirip'],
+  // Subdomain menipu
+  ['https://www.bri.co.id.layanan-tarif.contoh/setuju', 'subdomain menipu'], ['https://login.microsoft.com.mail-session.contoh', 'subdomain menipu'], ['https://shopee.co.id-voucher.contoh/klaim', 'subdomain menipu'], ['https://usps.com-tracking-update.contoh/address', 'subdomain menipu'],
+  // Halaman masuk palsu di layanan gratisan
+  ['https://fiktifsuspect-bca-login.web[.]app', 'layanan gratisan'], ['https://fiktifsuspect-verify-account.vercel[.]app/login', 'layanan gratisan'], ['https://fiktifsuspect-klaim-hadiah.netlify[.]app/', 'layanan gratisan'], ['https://fiktifsuspect.github[.]io/instagram/login.html', 'layanan gratisan'], ['https://docs.google.com/forms/d/e/fiktifsuspect-verifikasi-rekening-bri/viewform', 'layanan gratisan'],
+  // Menyamar sebagai berkas
+  ['https://undangan-digital.contoh/Undangan_Pernikahan.pdf.apk', 'menyamar berkas'], ['https://cek-surat.contoh/Surat_Tilang.pdf.exe', 'menyamar berkas'], ['https://foto-paket.contoh/lihat_foto_paket.jpg.apk?dl=1', 'menyamar berkas'], ['https://fiktifsuspect-tagihan[.]zip', 'menyamar berkas'], ['https://surat-tilang.pdf-elektronik.contoh/buka', 'menyamar berkas'],
+  // Huruf dari alfabet lain, IP, dan trik alamat
+  ['https://\u0440aypal.contoh/login', 'aksara lain'], ['https://sh\u03BFpee.contoh', 'aksara lain'], ['http://3221226219/login', 'IP mentah'], ['https://www.google.com@fiktif-masuk.contoh/verify', 'trik @'], ['https://www.google.com/url?q=https://fiktif-klaim.contoh/login', 'pengalihan'],
+  // Kata umpan bahasa Inggris tanpa merek
+  ['https://secure-account-update.contoh/login', 'kata umpan'], ['https://claim-your-reward.contoh/verify?user=1', 'kata umpan'], ['https://unpaid-toll-notice.contoh/pay', 'kata umpan'], ['https://parcel-held-fee.contoh/address', 'kata umpan'],
+  // Sengaja sulit
+  ['https://hotel-rating-team.contoh/join', 'sulit'], ['https://e-tilang-nasional.contoh', 'sulit'], ['https://kurir-cepat.contoh/alamat', 'sulit'], ['https://quick-gain.contoh', 'sulit'], ['https://lumbung-rejeki.contoh/daftar', 'sulit'],
+]
+
+/** Pemendek dan tautan ringkas. Tujuannya memang tidak bisa diketahui dari tulisannya. Harapan: hati-hati, dengan penjelasan cara memeriksanya. */
+export const PEMENDEK_BARU: Uji[] = [
+  ['https://bit[.]ly/fiktifsuspect-a1', 'pemendek'], ['https://tinyurl[.]com/fiktifsuspect-b2', 'pemendek'], ['https://s[.]id/fiktifsuspect-c3', 'pemendek'], ['https://cutt[.]ly/fiktifsuspect-d4', 'pemendek'], ['https://is[.]gd/fiktifsuspect_e5', 'pemendek'],
+  ['https://rb[.]gy/fiktifsuspect-f6', 'pemendek'], ['https://t[.]ly/fiktifsuspect-g7', 'pemendek'], ['https://linktr[.]ee/fiktifsuspect', 'pemendek'], ['https://shorturl[.]at/fiktifsuspect', 'pemendek'], ['https://ow[.]ly/fiktifsuspect', 'pemendek'],
+]
+
+/** Situs sungguhan yang tidak ada di daftar. Beberapa sengaja memuat potongan nama merek. Harapan: hati-hati, tidak pernah berbahaya. */
+export const DI_LUAR_BARU: Uji[] = [
+  ['https://www.bbc.com/news', 'berita'], ['https://edition.cnn.com/', 'berita'], ['https://www.liputan6.com/', 'berita'], ['https://www.tribunnews.com/', 'memuat tri'], ['https://www.brilio.net/', 'memuat bri'], ['https://www.tempo.co/', 'berita'],
+  ['https://www.itb.ac.id/', 'kampus'], ['https://ugm.ac.id/id/', 'kampus'], ['https://stackoverflow.com/questions', 'global'], ['https://www.mozilla.org/id/', 'global'], ['https://www.python.org/downloads/', 'global'], ['https://www.nike.com/id/', 'global'],
+  ['https://www.ikea.co.id/', 'belanja'], ['https://www.gramedia.com/', 'belanja'], ['https://www.halodoc.com/', 'kesehatan'], ['https://www.alodokter.com/', 'kesehatan'], ['https://www.ruangguru.com/', 'pendidikan'], ['https://www.bluebirdgroup.com/', 'transportasi'],
+  ['https://www.linkedin.com/login', 'halaman masuk asli'], ['https://www.binance.com/en/login', 'halaman masuk asli'], ['https://wise.com/login', 'halaman masuk asli'], ['https://www.ups.com/track', 'kurir'], ['https://www.agoda.com/', 'perjalanan'], ['https://www.kai.id/', 'perjalanan'],
+  ['https://www.smartfren.com/', 'layanan'], ['https://grabcad.com/', 'memuat grab'], ['https://www.visahq.com/', 'memuat visa'], ['https://www.zoominfo.com/', 'memuat zoom'], ['https://www.danareksa.co.id/', 'memuat dana'], ['https://my-portfolio-2026.vercel.app/', 'hosting gratis'],
+]
+
+export const ANEH_BARU: string[] = ['https://bca.co.id?x=1#y', 'https://bca.co.id#@contoh', 'https://a.b.c.d.e.f.g.h.contoh', 'http://0x7f000001/', 'http://127.1/', 'https://\u202Emoc.acb.contoh', 'https://bca\u200B.co.id/', 'bca . co . id', 'https:\\\\bca.co.id\\login', 'ftp://berkas.contoh/a.zip', 'https://user:pass@contoh.contoh/', 'https://contoh.contoh/?a=' + '%'.repeat(500), 'tel:+62811', '\u0628\u0646\u0643.contoh', 'https://\u94F6\u884C.contoh/\u767B\u5F55', 'https://-bca-.contoh', '\n\n\nhttps://bca.co.id\n\n', 'https://bca.co.id/ https://bca-hadiah.contoh/', 'https://contoh.contoh/' + 'a.apk/'.repeat(300)]

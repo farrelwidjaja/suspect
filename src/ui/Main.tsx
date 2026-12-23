@@ -51,7 +51,7 @@ export function Main({ id, jawaban, jawab }: { id?: string; jawaban: Jawaban; ja
   )
 }
 
-/** Gelembung datang satu per satu seperti di chat. Jawaban baru bisa dipilih setelah semuanya terbaca. Mengetuk percakapan melewati jedanya. */
+/** Gelembung datang satu per satu seperti di chat. Jawaban baru bisa dipilih setelah semuanya terbaca. Tombol Lewati, atau mengetuk percakapannya, langsung menampilkan semuanya. */
 function useDatang(jumlah: number, sms: boolean) {
   const [n, setN] = useState(() => (gerakTenang() ? jumlah : 0))
   useEffect(() => {
@@ -84,6 +84,7 @@ function Baca({ s, aksi, jawaban, jawab }: { s: Skenario; aksi?: Aksi; jawaban: 
   const { T, S, tahan } = useBahasa()
   const t = T.pesan
   const hasil = useRef<HTMLHeadingElement>(null)
+  const tanya = useRef<HTMLHeadingElement>(null)
   const baru = useRef(false)
   const [intip, setIntip] = useState(false)
   const [ditekan, setDitekan] = useState<Aksi>()
@@ -132,7 +133,10 @@ function Baca({ s, aksi, jawaban, jawab }: { s: Skenario; aksi?: Aksi; jawaban: 
           <Pesan s={s} tampil={datang} />
         </div>
         <div className={'pilihan' + (ditekan ? ' sudah-tekan' : '')}>
-          <h3>{t.tanya}</h3>
+          <div className="pilihan-kepala">
+            <h3 ref={tanya} tabIndex={-1}>{t.tanya}</h3>
+            {!lengkap && <button type="button" className="lewati-jeda" aria-label={t.lewatiPenuh} onClick={() => { lewati(); tanya.current?.focus({ preventScroll: true }) }}>{t.lewati}<Ikon nama="lanjut" besar={18} /></button>}
+          </div>
           {URUTAN_AKSI.map((a) => (
             <button key={a} type="button" className={ditekan === a ? 'ditekan' : ''} disabled={!lengkap || (!!ditekan && ditekan !== a)} onClick={() => pilih(a)}>
               <span className="pilihan-ikon"><Ikon nama={a} /></span>

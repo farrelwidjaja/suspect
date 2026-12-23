@@ -1,0 +1,61 @@
+# First English test. Written after the first English model was locked, then measured once: 21 of 30 scams flagged by rules and AI together. More training examples were added after seeing that result, so this set no longer counts as unseen. Every name, number and link is fictional.
+1|Hello mummy, dropped my mobile down the stairs so I'm on a spare one. Drop me a text on here when you're free, need your help with something
+1|EasyPass: a $4.35 charge is outstanding on your licence plate. Settle the balance before midnight to avoid extra costs: easypass-balance.contoh
+1|Your package is waiting at our hub, but the postcode is wrong. Please correct the details within 12 hours: hub-redirect.contoh
+1|Hi! We're looking for people to boost app ratings. 40 minutes a day, $80 to $200, paid daily in USDT. Shall I send you the details?
+1|Good day, I am Barrister Cole. My late client shares your surname and left $9.2 million. Kindly contact me for the transfer.
+1|Bank security team: we stopped a transfer of $2,300 from your account. To keep your money safe, move it to the protected account we give you on the phone.
+1|I'm at the police station and my phone will be taken soon. Please wire 1,500 to my lawyer, I'll explain when I'm out.
+1|Your streaming payment was declined. Watch without interruption by re-entering your card: stream-renew.contoh
+1|You're one of 10 people chosen to test the new smartwatch and keep it. Cover $3 for postage to join.
+1|My mentor turned my $300 into $4,100 in nine days. He only takes a few more people this month, want his contact?
+1|Hi, I'm interested in the pram. I'm away for work so my courier will come. He needs your card number to send you the money.
+1|I sent a code to your phone by accident, what does it say?
+1|Tax department: you are entitled to $612.80 back. Submit your card and PIN on tax-return-desk.contoh to be paid tonight.
+1|Your social account was reported for a violation and will vanish in 24 hours. Object here: page-appeal.contoh
+1|This is Kevin from IT. We're moving mailboxes today, send me your password so nothing gets lost.
+1|Can you do me a favour and pick up three $100 store cards? I'm stuck in a board meeting. Text me pictures of the numbers.
+1|The studio is still free. Three other families are viewing it tomorrow, so send the first month now and it's yours.
+1|Congrats! Your grocery receipt was drawn for a $1,000 card. Answer within 10 minutes: receipt-draw.contoh
+1|We have spotted 5 viruses on your phone. Install Cleaner Pro now before your photos are lost. CleanerPro.apk
+1|Dear, I have fallen for you even though we haven't met. My salary is blocked while I'm at sea, could you lend me a little until next month?
+1|Your electricity account shows no payment. A technician will switch off the meter in 2 hours. Pay with this QR code to stop him.
+1|New payee details: from today please send all rent to the account below. The previous account is no longer in use.
+1|Your loan of $8,000 is ready! Only a refundable $150 guarantee stands between you and your cash.
+1|Every VIP level pays more. Upgrade to VIP 3 for $500 and your daily commission doubles.
+1|You missed a delivery from overseas. Pay the storage cost of $1.10 today or the goods will be destroyed.
+1|Sister, help me vote for my school project, enter your phone number and send me the number that arrives.
+1|We are refunding everyone affected by the outage. To get $45, tell us your online banking username and password.
+1|It's your bank. Please do not hang up or speak to branch staff, they are under investigation. Follow my instructions to protect your savings.
+1|I transferred 200 to you by mistake, my kids have nothing to eat. Please return it to a different number.
+1|Hey, sorry to bother you, I got your contact from the hiking group. I'm Mei. Do you follow the gold market at all?
+0|Your sign-in code is 208 771. If this wasn't you, just ignore it. We will not ask you for this code.
+0|$27.45 was spent on your card at Noodle Bar today at 12:51. Something wrong? Freeze the card in the app.
+0|Your parcel from Paper Lane will be with you on Friday. You can change the day in the app if that doesn't work.
+0|We tried to deliver at 11:08 but nobody was home. We'll try again tomorrow, no need to do anything.
+0|Hello from Riverside Surgery. Flu jabs are available from Monday. Ring us or ask at the desk to book.
+0|Your lesson with Coach Dan is moved to 5:15 on Wednesday. Same court.
+0|Sam has a slight temperature, could you come and get him from school? He's fine, just tired.
+0|Mum, I passed my driving test!!! First time!
+0|Could you send me 25 for the taxi when you're home? You can give me cash tomorrow too, whichever.
+0|I lost my keys again. Are you home at six so you can let me in?
+0|Your energy bill for September is £71.30. We'll collect it on the 12th as usual.
+0|Your annual travel card ends on 31 December. Renew at any station from the 15th.
+0|Road works on Mill Lane start on Monday. Expect delays of around ten minutes for two weeks.
+0|You have been put on the waiting list for the Saturday pottery class. We'll text you if a place opens up.
+0|Thanks for shopping with us. Your e-receipt: 3 items, $41.10. Returns accepted for 30 days in any store.
+0|Weekend offer: buy two plants, get one free at Fern & Co. Both shops, while stocks last. STOP to unsubscribe.
+0|The bank has a new opening time: 9 to 4 on weekdays from next month.
+0|Your credit card limit increase was approved, as you requested in the app on Tuesday.
+0|Reminder: the rent is due on the 1st. Same account as always. Thanks!
+0|I've put the invoice on your desk. No rush, the due date is the end of the month.
+0|Can we push our call to 4? The dentist is running late.
+0|Your job application moved to the next stage. We'd like to call you on Thursday, is the morning OK?
+0|You were outbid on the vintage lamp. The auction ends tomorrow at 8 pm.
+0|Your seat has changed from 14C to 15C because of a different aircraft. Nothing else is different.
+0|Please don't send money if you get a text from my old number, it was stolen this morning. I'm calling everyone.
+0|Your password will expire in 14 days. Change it on your office computer with Ctrl+Alt+Del. Never by link.
+0|The kids' savings account now pays 2.5% interest a year. Details are on our website and in every branch.
+0|Hi, wrong number I think, but good luck with the exam!
+0|Dad says the dinner is at Uncle Rob's this time, not at Gran's. Bring the big salad bowl.
+0|Your claim for the broken window has been paid: $180.00 to the account you gave us in the form.

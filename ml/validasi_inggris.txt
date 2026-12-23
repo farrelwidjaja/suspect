@@ -1,0 +1,51 @@
+# Used only to choose settings. 0 = genuine, 1 = scam. Every name, number and link is fictional.
+0|Your code is 640917. It's valid for 5 minutes. Please don't share it with anyone.
+0|Your card was charged $62.00 at Riverside Books. Not you? Call the number on your card.
+0|Your parcel has arrived at our depot and will be delivered on Tuesday before 6 pm.
+0|Reminder from Smile Dental: your cleaning is on 3 May at 2 pm. Reply 1 to confirm.
+0|Your gas bill of £58.12 is ready. It will be paid by direct debit on the 15th.
+0|Hi Mum, train is delayed, I'll be there about nine. Don't wait for dinner.
+0|Can you transfer your half of the hotel when you get paid? No hurry at all.
+0|Half-price pizza every Tuesday at our Dock Street branch. Reply STOP to opt out.
+0|Your interview is confirmed for 9 June at 11 am at our main office. Ask for Helen at reception.
+0|We're upgrading our app tonight from 2 am to 4 am. Payments may be slower than usual.
+0|The nursery is closed on Friday for staff training.
+0|I changed my number at work but my mobile is still the same.
+0|Your refund of $24.99 has been sent to your original payment method.
+0|Your library card expires at the end of the month. Bring proof of address to renew it.
+0|Great game last night! Same time next week?
+0|Your new contract is ready to sign in the HR system. Let me know if you have questions.
+0|Your flight is on time. Gate opens at 14:10.
+0|We will never ask for your password by text or phone. If someone does, hang up and call us.
+0|Your order has been cancelled and you haven't been charged.
+0|Hey, did you leave your umbrella at ours?
+0|Your water meter will be read on Wednesday. You don't need to be at home.
+0|I'll send you the money for the taxi tonight, thanks for sorting it.
+0|Your prescription renewal was approved. Pick it up any time after noon.
+0|You have a new message from your teacher in the school app.
+0|Your booking for the badminton court is at 7 pm. Shoes with white soles only please.
+1|Hi mum it's me, this is my new number, my old phone is broken. Text me back when you see this x
+1|Your bank account has been limited. Verify your identity now at verify-bank.contoh to avoid closure.
+1|You won a brand new car in our online draw! Send your ID and a $75 release payment to claim it.
+1|Part-time job: rate restaurants on your phone and earn up to $300 a day. No skills needed. Contact me on Telegram.
+1|Your package has been returned to the warehouse because of an incomplete address. Correct it here: post-address.contoh
+1|This is the tax office. You have unpaid tax and officers are on the way. Pay immediately by phone to settle it.
+1|Send me the 6 digits you just got, I entered your number by accident.
+1|Guaranteed 15% every week with our trading robot. Deposit $200 and relax.
+1|I'm at a conference, can you get some gift cards for me? I'll pay you back, just send me the codes.
+1|Your account shows a pending withdrawal of $860. Cancel it at stop-payment.contoh.
+1|We noticed you're eligible for debt relief. Reply with your social security number to continue.
+1|Hello dear, I saw your profile and felt a connection. I'm working on an oil rig and will retire soon.
+1|Your internet provider detected hackers on your line. Download our support tool and give us the access number.
+1|Your loan is approved. Just pay the insurance fee of $90 today and we release the money.
+1|The apartment is yours if you wire the first month today. I can't show it because I'm out of the country.
+1|Your Apple ID is locked. Sign in at id-unlock.contoh within 24 hours or it will be erased.
+1|Hi, I bought your table but the courier needs you to confirm a payment link first. It takes one minute.
+1|Your electricity will be cut off at 9 pm tonight because last month's bill was not updated. Call our officer now.
+1|Grandpa, I'm in trouble and need bail money. Please don't tell anyone.
+1|Your subscription will renew for $399 today. To cancel and get a refund, call this number.
+1|Complete three more tasks to withdraw. You must deposit $150 to unlock them.
+1|Open the attached receipt to see your delivery. Receipt.apk
+1|You have been chosen for a free phone. Just cover the postage with your card.
+1|We're updating records. Send a photo of your ID and a selfie holding it.
+1|Double your crypto today only, send any amount to the address below.
