@@ -79,7 +79,7 @@ function App() {
     <KonteksBahasa.Provider value={isi}>
       <a className="lewati" href="#isi" onClick={(e) => { e.preventDefault(); const m = document.querySelector<HTMLElement>('main'); m?.setAttribute('tabindex', '-1'); m?.focus() }}>{T.langsungKeIsi}</a>
       <header className="atas">
-        <a href="#/" className="merek"><img src="./favicon.svg" alt="" width="34" height="34" />SUSPECT</a>
+        <a href="#/" className="merek"><img src="./logo-216.webp" alt="" width="34" height="34" />SUSPECT</a>
         <nav aria-label={T.menu}>
           {NAV.map((n) => <a key={n} href={'#/' + n} aria-current={bagian === n || (n === 'main' && bagian === 'hasil') ? 'page' : undefined}><Ikon nama={n} /><span>{T[n]}</span></a>)}
         </nav>
