@@ -51,7 +51,7 @@ svg { flex: none; }
 /* ---------- Bilah atas. Di ponsel menunya menjadi dok melayang dekat ibu jari ---------- */
 .atas { position: relative; z-index: 20; height: 62px; padding: 0 var(--tepi); display: flex; align-items: center; justify-content: space-between; gap: var(--j3); }
 .merek { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.16rem; letter-spacing: -0.01em; color: var(--tinta); text-decoration: none; min-height: 44px; }
-.merek img { border-radius: 10px; box-shadow: 0 6px 14px -6px rgb(0 90 60 / 0.6); }
+.merek img { border-radius: 8px; box-shadow: 0 6px 14px -6px rgb(28 21 82 / 0.6); }
 .atas-kanan { display: flex; align-items: center; gap: var(--j1); }
 .atas nav { position: fixed; z-index: 20; inset: auto 12px calc(10px + var(--aman-bawah)); display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 6px; border-radius: 26px; background: #fff; box-shadow: 0 0 0 1px rgb(15 42 32 / 0.08), 0 18px 40px -14px rgb(28 21 82 / 0.42); }
 .atas nav a { position: relative; display: grid; justify-items: center; align-content: center; gap: 1px; padding: 6px 2px 5px; font-size: 0.82rem; font-weight: 700; line-height: 1.25; color: var(--redup); text-decoration: none; min-height: 54px; border-radius: 20px; transition: background 0.25s, color 0.2s; }

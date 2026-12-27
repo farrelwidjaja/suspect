@@ -1,3 +1,5 @@
+<img src="public/logo-216.webp" alt="" width="96" height="96">
+
 # SUSPECT
 
 **A practice simulator for facing scams. You can be scammed safely here before you face the real thing, and two of the twelve messages are genuine, so you learn to tell them apart instead of suspecting everything.**
